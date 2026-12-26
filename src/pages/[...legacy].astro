@@ -1,0 +1,27 @@
+---
+import { consoleAddress } from '../domain/console-address.mjs';
+import { PUBLIC_CONTENT_ROUTES } from '../domain/routes-manifest';
+
+export function getStaticPaths() {
+  return PUBLIC_CONTENT_ROUTES.filter(({ path }) => path !== '/').map(({ path }) => {
+    const target = consoleAddress(path);
+    if (!target) throw new Error(`Alias sin destino: ${path}`);
+    return { params: { legacy: path.slice(1, -1) }, props: { target } };
+  });
+}
+
+const { target } = Astro.props;
+---
+<!doctype html>
+<html lang="es" data-console-redirect>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medallo City Navigator</title>
+    <meta name="robots" content="noindex" />
+    <script is:inline src="/consola-ruta.js"></script>
+    <noscript><meta http-equiv="refresh" content={`0; url=${target}`} /></noscript>
+    <link rel="canonical" href={target} />
+  </head>
+  <body hidden><p><a href={target}>Medallo City Navigator está en el inicio</a></p></body>
+</html>

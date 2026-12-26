@@ -1,0 +1,15 @@
+---
+import { crossingMembers } from '../../data/lector/cruces';
+---
+<details id="vm-cross" hidden data-members={JSON.stringify(crossingMembers)}>
+ <summary class="mc-key"><span data-in="git">Comparar tiempos</span><span data-in="circuit">Seguir otra ruta</span><span data-in="machine">Seguir la figura</span></summary>
+ <div class="vm-cross-body">
+  <nav aria-label="Vistas del cruce">{[['circuit','Circuito'],['git','Historial'],['machine','Maquinaria']].map(([mode,label])=><a data-cross-mode={mode} href={'/?mode='+mode}>{label}</a>)}</nav>
+  <p role="status" class="vm-cross-state"></p>
+  <section data-in="git"><h3>Tiempos de las voces</h3>
+   <p>Cada marca sitúa una edición entre 1919 y 2025. Las voces sin fecha quedan fuera de la escala.</p>
+   {['Primera voz','Segunda voz'].map(label => <div class="vm-lane"><label>{label}<select></select></label><div aria-live="polite"></div></div>)}
+  </section>
+  <div class="vm-route"></div>
+ </div>
+</details>

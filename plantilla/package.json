@@ -1,0 +1,15 @@
+{
+  "name": "grafo-de-ciudad",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Plantilla mínima para leer una ciudad como un grafo que se abre escuchando",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "start": "node herramientas/servidor.mjs",
+    "validar": "node herramientas/validar.mjs",
+    "construir": "node herramientas/construir.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

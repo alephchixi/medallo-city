@@ -1,0 +1,18 @@
+---
+/* El Método corrido: el mismo cuerpo del log. */
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import { compiledContent } from '../../texts/metodo/log-de-reversa.md';
+import { entriesOf, logAnchors } from '../../graph/reading';
+
+let heading = 0;
+const method = (await compiledContent()).replace(/<h2 id="[^"]*"/g, () => `<h2 id="${logAnchors[heading++]}"`);
+const parts = entriesOf('metodo').filter((e) => logAnchors.includes(e.anchor));
+---
+<ReadingLayout title="El Método · Lectura completa · Medallo City Navigator" description="Log de reversa: cómo se oyó la ciudad y cómo tomó forma la consola.">
+  <header slot="top">
+    <h1>El Método</h1>
+    <p class="sub">Log de reversa: cómo se oyó la ciudad y cómo tomó forma la consola.</p>
+    <nav aria-label="Contenido" id="contenido"><ul>{parts.map((e) => <li><a href={'#' + e.anchor}>{e.title}</a></li>)}</ul></nav>
+  </header>
+  <Fragment set:html={method} />
+</ReadingLayout>

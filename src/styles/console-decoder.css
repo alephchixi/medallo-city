@@ -1,0 +1,419 @@
+/* Ahora, Señales, Monitor y Bitácora: cuatro partes que siempre caben enteras; donde no hay ancho para las
+ * cuatro, las que sobran van en pestañas. Toma los colores del acabado (console-finishes.css). */
+
+.machine-console .mc-decoder {
+  --d: 1; --row: calc(27px * var(--d)); --head: calc(28px * var(--d)); --art: calc(84px * var(--d)); --film: calc(104px * var(--d));
+  grid-column: 1 / -1; grid-row: 3; display: grid; min-width: 0; min-height: 0; padding: 0; overflow: hidden;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.05fr) minmax(0, 1.85fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  font: calc(12px * var(--d))/1.35 var(--font-mono); color: var(--c-text);
+}
+.machine-console .mc-decoder :is(.mc-dec-now, .mc-dec-col) { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.machine-console .mc-decoder .mc-dec-col { border-left: 1px solid var(--rule); }
+.machine-console .mc-decoder .mc-dec-tabs { display: none; }
+
+/* 1 · las cabeceras */
+.machine-console .mc-decoder .mc-col-head { position: relative; flex: none; display: flex; align-items: center; gap: 10px; min-height: var(--head); padding: 2px 10px; border-bottom: 1px solid var(--rule); background: var(--recess); }
+.machine-console .mc-decoder .mc-col-head :is(h2, h3) { margin: 0; font: 600 calc(11px * var(--d))/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--pilot); white-space: nowrap; }
+.machine-console .mc-decoder .mc-col-head > small { margin-left: auto; font: calc(11px * var(--d))/1.2 var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+.machine-console .mc-decoder .mc-speakers { display: flex; gap: 7px; align-items: center; margin-left: auto; }
+.machine-console .mc-decoder .mc-speakers [data-speaker] { display: block; width: calc(10px * var(--d)); height: calc(10px * var(--d)); border: 2px solid var(--lip); border-radius: 50%; background: radial-gradient(circle, var(--glass) 0 33%, var(--lip) 35% 50%, var(--seam) 66%); transform: scale(calc(1 + var(--speaker-level, 0) * .3)); box-shadow: 0 0 calc(var(--speaker-level, 0) * 8px) var(--pilot); }
+.machine-console .mc-decoder .mc-share-open { display: none; }
+
+/* 2 · Ahora: qué suena, cuánto falta y los mandos */
+.machine-console .mc-decoder .mc-now-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(7px * var(--d)); padding: calc(9px * var(--d)) calc(12px * var(--d)) calc(6px * var(--d)); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--lip) var(--glass); }
+.machine-console .mc-decoder .mc-signal-head { flex: none; display: flex; align-items: flex-start; gap: 8px; }
+.machine-console .mc-decoder #dec-track { flex: 1; min-width: 0; margin: 0; padding-top: 2px; font: 600 calc(16px * var(--d))/1.2 var(--font-condensed); color: var(--ink); overflow-wrap: anywhere; }
+.machine-console .mc-decoder .mc-credit-btn { --key: calc(24px * var(--d)); flex: none; padding: 0; }
+.machine-console .mc-decoder .mc-now-main { flex: 1 0 auto; display: flex; align-items: center; gap: calc(12px * var(--d)); min-width: 0; }
+.machine-console .mc-decoder .mc-signal-deck { flex: none; max-width: 100%; }
+.machine-console .mc-decoder .mc-signal-deck:not(:has(#dec-cover:not([hidden]), .xp-deck:not([hidden]) :is(#xp-external-player, .xp-failure):not([hidden]))) { display: none; }
+.machine-console .mc-decoder #dec-cover { display: block; width: var(--art); height: var(--art); object-fit: cover; border: 1px solid var(--lip); border-radius: 3px; background: var(--recess); }
+.machine-console .mc-decoder #dec-cover[hidden], .machine-console .mc-decoder .mc-signal-deck:has(#xp-external-player:not([hidden], [data-float]), .xp-failure:not([hidden])) #dec-cover { display: none; }
+#xp-external-player { background: #000; }
+.machine-console .mc-decoder .mc-signal-deck:has(#xp-external-player:not([hidden], [data-float])) { flex: 0 1 calc(var(--film) * 16 / 9); min-width: 0; }
+#xp-external-player iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
+#xp-external-player iframe[hidden] { display: none; }
+/* Un video que espera su toque sale a un tamaño en que el toque lo pone en marcha, sin tapar la lista */
+#xp-external-player[data-float] { position: fixed; z-index: 45; left: var(--x); top: var(--y); width: var(--w); border: 1px solid var(--pilot, var(--c-brass-hi)); border-radius: 6px; background: var(--glass, #071715); box-shadow: 0 8px 28px #000c; overflow: hidden; }
+#xp-external-player[data-float]::before { content: attr(data-said); display: block; padding: 7px 10px; color: var(--ink, #e4dcb7); font: 600 12px/16px var(--font-mono); }
+.machine-console .mc-decoder .xp-deck { min-width: 0; }
+.machine-console .mc-decoder .xp-deck > .xp-deck-transport { display: none; }
+
+.machine-console .mc-decoder .dc-progress { flex: 1 1 116px; min-width: 104px; display: flex; flex-direction: column; justify-content: center; gap: calc(8px * var(--d)); }
+.machine-console .mc-decoder #dec-left { margin: 0; font: calc(13px * var(--d))/1.35 var(--font-sans); color: var(--c-text); }
+.machine-console .mc-decoder #dec-left b { display: block; margin-bottom: 2px; font: 600 calc(27px * var(--d))/1 var(--font-mono); letter-spacing: -.03em; color: var(--pilot); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.machine-console .mc-decoder .dc-progress:is([data-state="done"], [data-state="passed"], [data-state="later"]) #dec-left { font: 600 calc(14px * var(--d))/1.3 var(--font-sans); color: var(--ink); }
+.machine-console .mc-decoder .dc-progress[data-state="done"] #dec-left::before { content: '✓ '; content: '✓ ' / ''; color: var(--pilot); }
+.machine-console .mc-decoder #dec-bar { appearance: none; display: block; width: 100%; height: calc(10px * var(--d)); overflow: hidden; border: 1px solid var(--lip); border-radius: 999px; background: var(--recess); }
+.machine-console .mc-decoder #dec-bar::-webkit-progress-bar { background: var(--recess); }
+.machine-console .mc-decoder #dec-bar::-webkit-progress-value { border-radius: 999px; background: repeating-linear-gradient(90deg, transparent 0 9px, var(--glass) 9px 11px), var(--pilot); }
+.machine-console .mc-decoder #dec-bar::-moz-progress-bar { background: var(--pilot); }
+.machine-console .mc-decoder .dc-progress[data-state="idle"] #dec-bar { visibility: hidden; }
+
+.machine-console .mc-decoder .dc-after { flex: none; display: flex; align-items: center; gap: 4px 10px; min-height: calc(26px * var(--d)); font: calc(12px * var(--d))/1.35 var(--font-sans); color: var(--c-dim); }
+.machine-console .mc-decoder .dc-after p { flex: 1; min-width: 0; margin: 0; }
+.machine-console .mc-decoder .dc-after :is([hidden], p:empty), .machine-console .mc-decoder .dc-after #dec-keep:not([hidden]) + #sp-new { display: none; }
+.machine-console .mc-decoder #sp-new { color: var(--ink); }
+.machine-console .mc-decoder #dec-found { --key: calc(26px * var(--d)); flex: none; margin-left: auto; text-transform: none; letter-spacing: 0; font-size: calc(12px * var(--d)); }
+
+.machine-console .mc-decoder .xp-failure { display: grid; gap: 6px; font: calc(13px * var(--d))/1.4 var(--font-sans); color: var(--c-text); }
+.machine-console .mc-decoder .xp-failure[hidden] { display: none; }
+.machine-console .mc-decoder .xp-failure p { margin: 0; color: var(--c-fault); }
+.machine-console .mc-decoder .xp-failure-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.machine-console .mc-decoder .xp-failure button { min-height: 26px; padding: 2px 10px; border: 1px solid var(--pilot); border-radius: 4px; background: transparent; color: var(--pilot); font: inherit; cursor: pointer; }
+.machine-console .mc-decoder .xp-failure button:hover { background: var(--wash); }
+.machine-console .mc-decoder .xp-failure button[hidden] { display: none; }
+.machine-console .mc-decoder .xp-failure a { color: var(--pilot); }
+.machine-console .mc-decoder .mc-now-main:has(.xp-failure:not([hidden])) { flex-wrap: wrap; }
+.machine-console .mc-decoder .mc-now-main:has(.xp-failure:not([hidden])) .mc-signal-deck { flex: 1 1 100%; }
+.machine-console .mc-decoder .mc-now-main:has(.xp-failure:not([hidden])) .dc-progress { flex-basis: 100%; }
+.machine-console .mc-decoder .mc-now-main:has(.xp-failure:not([hidden])) #dec-left b { display: inline; font-size: 1em; letter-spacing: 0; }
+/* la fuente y su registro viven en ⓘ; aquí aparecen cuando la señal no suena, como una salida más */
+.machine-console .mc-decoder .xp-deck-links { display: none; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font: calc(12px * var(--d))/1.5 var(--font-sans); }
+.machine-console .mc-decoder .xp-deck:has(.xp-failure:not([hidden])) .xp-deck-links { display: flex; }
+.machine-console .mc-decoder .xp-deck-links a { color: var(--pilot); }
+.machine-console .mc-decoder .xp-deck-links a[hidden] { display: none; }
+
+/* el transporte, dentro de la pantalla: la posición arriba y las teclas debajo */
+.machine-console .mc-decoder .mc-transport-footer { flex: none; display: grid; gap: calc(5px * var(--d)); padding: calc(6px * var(--d)) calc(12px * var(--d)) calc(8px * var(--d)); border-top: 1px solid var(--rule); background: var(--recess); }
+.machine-console .mc-decoder #xp-dock:empty { display: none; }
+.machine-console .mc-decoder #xp-dock .xp-deck-transport { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.machine-console .mc-decoder #xp-dock .xp-deck-play { display: none; }
+.machine-console .mc-decoder .xp-deck-position { display: flex; align-items: center; gap: 4px 10px; min-width: 0; }
+.machine-console .mc-decoder .xp-deck-position input { flex: 1 1 70px; min-width: 50px; height: calc(18px * var(--d)); margin: 0; accent-color: var(--pilot); }
+.machine-console .mc-decoder .xp-deck-clock { display: flex; gap: 0 8px; font: calc(11px * var(--d))/1.3 var(--font-mono); color: var(--c-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.machine-console .mc-decoder #xp-play-state { color: var(--c-text); }
+/* sonar es lo normal y ya lo dice la tecla: el estado se escribe cuando carga, espera o se detiene */
+.machine-console .mc-decoder [data-sounding] #xp-play-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.machine-console .mc-decoder [data-loading] #xp-play-state::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border: 1.5px solid var(--pilot); border-right-color: transparent; border-radius: 50%; animation: dc-turn .9s linear infinite; }
+@keyframes dc-turn { to { transform: rotate(1turn); } }
+.machine-console .mc-decoder .xp-embed-close { --key: calc(24px * var(--d)); padding: 0; font: 1.15rem/1 var(--font-mono); }
+.machine-console .mc-decoder .mc-transport-keys { display: flex; align-items: center; gap: calc(6px * var(--d)); min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.machine-console .mc-decoder .mc-transport-keys .mc-key { --key: calc(32px * var(--d)); flex: none; min-width: calc(38px * var(--d)); }
+.machine-console .mc-decoder .mc-transport-keys .mc-play { min-width: calc(52px * var(--d)); }
+.mc-ico-off, .xp-sound[aria-pressed=false] .mc-ico-on { display: none; }
+.xp-sound[aria-pressed=false] .mc-ico-off { display: block; }
+:root:not([data-acabado=rockola]) .machine-console .mc-decoder :is(.mc-transport-keys .mc-key, .xp-embed-close, .mc-credit-btn, .mc-log-actions .mc-key) { border: 1px solid var(--lip); background: var(--glass); color: var(--ink); box-shadow: none; }
+:root:not([data-acabado=rockola]) .machine-console .mc-decoder :is(.mc-transport-keys .mc-key, .xp-embed-close, .mc-credit-btn, .mc-log-actions .mc-key):hover { border-color: var(--pilot); color: var(--pilot); }
+:root:not([data-acabado=rockola]) .machine-console .mc-decoder :is(.mc-transport-keys .mc-play, #dec-found) { border: 1px solid var(--nv6-rail, var(--pilot)); background: var(--nv6-brass); color: #181a1d; box-shadow: none; }
+:root:not([data-acabado=rockola]) .machine-console .mc-decoder :is(.mc-transport-keys .mc-play, #dec-found):hover { filter: brightness(1.1); color: #181a1d; }
+.machine-console .mc-decoder .mc-volume { flex: 1 1 70px; display: flex; align-items: center; gap: 8px; min-width: 52px; }
+.machine-console .mc-decoder .mc-volume span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.machine-console .mc-decoder .mc-volume output { order: 2; min-width: 4ch; font-size: calc(11px * var(--d)); text-align: right; color: var(--c-dim); font-variant-numeric: tabular-nums; }
+.machine-console .mc-decoder .mc-volume input { flex: 1; min-width: 28px; width: 100%; accent-color: var(--pilot); }
+.machine-console .mc-decoder .mc-volume input::-webkit-slider-runnable-track { background: var(--glass); }
+.machine-console .mc-decoder .mc-volume input::-moz-range-track { background: var(--glass); }
+.machine-console .mc-decoder .mc-volume input::-webkit-slider-thumb { background: var(--nv6-brass); }
+
+/* 3 · Señales */
+.machine-console .mc-decoder .xp-left-screen { position: relative; flex: 1; min-height: 0; height: auto; overflow: hidden auto; scrollbar-width: thin; }
+.xp-worlds { padding: 0 0 8px; }
+.xp-worlds ol { list-style: none; margin: 0; padding: 0; }
+.xp-worlds .xp-version-tracks { padding-block: 3px; border-bottom: 1px solid var(--rule); }
+.xp-worlds .xp-list-h { margin: 8px 0 2px; padding: 0 12px; border: 0; color: var(--c-dim); font: 600 11px/1.3 var(--font-mono); }
+.machine-console .xp-worlds :is(a, .xp-voice) { position: relative; display: grid; grid-template-columns: 5ch minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: var(--row, 27px); padding: 3px 12px; border: 0; border-radius: 0; color: var(--c-text); font: calc(13px * var(--d, 1))/1.25 var(--font-sans); text-align: left; text-decoration: none; cursor: pointer;
+  background: linear-gradient(90deg, var(--wash) var(--heard, 0%), transparent 0); }
+.xp-worlds .xp-n { font: 500 calc(12px * var(--d, 1))/1.2 var(--font-mono); color: var(--pilot); }
+.xp-worlds .xp-song { min-width: 0; overflow-wrap: anywhere; }
+.xp-worlds .xp-left { font: 500 calc(12px * var(--d, 1))/1.2 var(--font-mono); color: var(--c-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xp-worlds .xp-left[data-mark="1"] { color: var(--pilot); }
+.xp-worlds .xp-mix { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: linear-gradient(90deg, var(--pilot) calc(var(--mix, 0) * 100%), transparent 0); opacity: .55; pointer-events: none; }
+.mc-decoder:has(#experience-sound[aria-pressed=false]) .xp-mix { display: none; }
+.machine-console .xp-worlds :is(a, .xp-voice):hover { background-color: var(--wash); }
+.xp-worlds :is(a, .xp-voice):focus-visible { outline: 2px solid var(--edge-light); outline-offset: -2px; }
+/* La fila elegida lleva un borde; la que suena va llena. Cargar, la pausa y la falla tienen su propia marca. */
+.xp-worlds a[aria-current] { box-shadow: inset 0 0 0 1px var(--lip); }
+.machine-console .xp-worlds [data-playing='on'] { background: var(--nv6-brass); color: #151b20; }
+.xp-worlds [data-playing='on'] :is(.xp-n, .xp-left, .xp-left[data-mark]) { color: #252426; }
+.xp-worlds [data-playing] .xp-song::before { margin-right: 6px; font-size: .85em; }
+.xp-worlds [data-playing='on'] .xp-song::before { content: '▶'; content: '▶' / ''; }
+.xp-worlds [data-playing='load'] .xp-song::before { content: '…'; content: '…' / ''; }
+.xp-worlds [data-playing='hold'] .xp-song::before { content: 'Ⅱ'; content: 'Ⅱ' / ''; }
+.xp-worlds [data-playing='fail'] .xp-song::before { content: '✕'; content: '✕' / ''; }
+.xp-worlds li[data-dim] { opacity: .42; }
+
+/* 4 · Monitor: una sola medida (las señales oídas), las versiones y lo que guarda cada señal */
+.machine-console .mc-decoder .mc-status { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; align-content: flex-start; gap: 0 10px; --line: max(24px, 22px * var(--d)); height: var(--line); overflow: hidden; padding: 0 4px; border: 0; border-radius: 4px; background: none; color: var(--c-text); font: calc(12px * var(--d))/var(--line) var(--font-mono); text-align: right; white-space: nowrap; cursor: pointer; }
+/* si la frase del estado no cabe entera, baja de renglón y sale de la vista; está en el detalle */
+.mc-status b { font-weight: 600; color: var(--ink); }
+.mc-status small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: calc(12px * var(--d, 1)); color: var(--c-dim); }
+.mc-status:hover :is(b, small) { color: var(--pilot); text-decoration: underline; text-underline-offset: 3px; }
+.mc-status:focus-visible { outline: 2px solid var(--edge-light); outline-offset: -1px; }
+.machine-console .mc-decoder .mc-toast { position: absolute; right: 6px; top: 50%; max-width: calc(100% - 12px); transform: translateY(-50%); padding: 3px 10px; border-radius: 4px; background: var(--pilot); color: #06120f; font: 600 calc(12px * var(--d))/1.3 var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.machine-console .mc-decoder .mc-toast[data-on] { opacity: 1; }
+.machine-console .mc-decoder .mc-col-head:has(.mc-toast[data-on]) .mc-status { opacity: 0; }
+.machine-console .mc-decoder .dc-screen { flex: 1; min-height: 0; overflow: hidden auto; padding: calc(8px * var(--d)) calc(12px * var(--d)) 10px; scrollbar-width: thin; scrollbar-color: var(--lip) var(--glass); container-type: inline-size; }
+.machine-console .mc-decoder #st-versions { list-style: none; margin: 0 0 calc(9px * var(--d)); padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; border-bottom: 1px solid var(--rule); }
+#st-versions button { width: 100%; height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 6px; padding: 3px 6px 6px; border: 0; border-radius: 4px 4px 0 0; background: none; color: var(--c-dim); font: calc(12px * var(--d, 1))/1.25 var(--font-mono); text-align: left; cursor: pointer; }
+#st-versions button:hover { background: var(--wash); color: var(--ink); }
+#st-versions button[aria-current] { background: var(--wash); box-shadow: inset 0 -2px var(--pilot); color: var(--ink); }
+#st-versions button:focus-visible { outline: 2px solid var(--edge-light); outline-offset: -2px; }
+#st-versions small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1em; font-weight: 600; color: var(--ink); }
+.st-marks { display: flex; gap: 3px; }
+.st-marks i { flex: none; width: calc(7px * var(--d, 1)); height: calc(7px * var(--d, 1)); border: 1px solid var(--lip); border-radius: 50%; }
+.st-marks i[data-heard="1"] { border-color: var(--pilot); background: var(--pilot); }
+.st-marks i[data-heard="p"] { border-color: var(--pilot); }
+.st-marks i[data-now] { outline: 1px solid var(--pilot); outline-offset: 1.5px; }
+.st-name { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-sans); }
+#st-versions li:not([data-state="0"]) .st-name { white-space: normal; }
+#st-versions li[data-state="0"] .st-name { font-family: var(--font-mono); font-size: 11px; opacity: .72; }
+.machine-console .mc-decoder .dc-monitor-body { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: calc(14px * var(--d)); align-items: start; }
+.machine-console .mc-decoder .dc-monitor-main { min-width: 0; display: grid; gap: calc(6px * var(--d)); }
+.machine-console .mc-decoder .mc-version-screen { min-width: 0; }
+.machine-console .mc-decoder .xp-card { padding: 0; border: 0; gap: 1px; }
+.machine-console .mc-decoder .xp-card-version { font: 600 calc(12px * var(--d))/1.25 var(--font-mono); letter-spacing: 0; text-transform: none; }
+.machine-console .mc-decoder .xp-card .xp-card-title { font-size: calc(18px * var(--d)); }
+.machine-console .mc-decoder .xp-card-meta { font: calc(12px * var(--d))/1.3 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--c-dim); }
+.machine-console .mc-decoder .dc-strip { min-width: 0; }
+.machine-console .mc-decoder .dc-version { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; }
+.machine-console .mc-decoder .dc-version[hidden] { display: none; }
+.machine-console .mc-decoder #dec-version-label { margin: 0; font: 600 calc(13px * var(--d))/1.3 var(--font-sans); color: var(--ink); }
+.machine-console .mc-decoder #dec-guide-state { grid-column: 1; margin: 0; min-width: 0; font: calc(12px * var(--d))/1.3 var(--font-sans); color: var(--ink); }
+.machine-console .mc-decoder #dec-guide-state.sr-only { position: absolute; }
+.machine-console .mc-decoder .dc-order { grid-column: 1; margin: 0; font: calc(12px * var(--d))/1.3 var(--font-sans); color: var(--c-dim); }
+.machine-console .mc-decoder .dc-version:is([data-guiding], [data-alone]) .dc-order { display: none; }
+.machine-console .mc-decoder .dc-guide { grid-column: 2; display: inline-flex; align-items: center; gap: 6px; min-height: calc(25px * var(--d)); padding: 0 11px; border: 1px solid var(--pilot); border-radius: 999px; background: transparent; color: var(--ink); font: 600 calc(12px * var(--d))/1.2 var(--font-sans); white-space: nowrap; cursor: pointer; }
+.machine-console .mc-decoder .dc-guide[hidden] { display: none; }
+.machine-console .mc-decoder .dc-guide:is(:hover, [aria-pressed="true"]) { background: var(--wash); color: var(--pilot); }
+.machine-console .mc-decoder .dc-guide .ic { width: 10px; height: 10px; fill: currentColor; }
+.machine-console .mc-decoder #dec-version-tracks { grid-column: 1 / -1; list-style: none; margin: 3px 0 0; padding: 0; }
+.machine-console .mc-decoder #dec-version-tracks li { display: grid; grid-template-columns: 11.5ch minmax(0, 1fr) auto; align-items: center; gap: 8px; border-top: 1px solid var(--rule); font: calc(12px * var(--d))/1.3 var(--font-sans); }
+.machine-console .mc-decoder #dec-version-tracks small { font-size: 1em; color: var(--c-dim); }
+.machine-console .mc-decoder #dec-version-tracks button { min-height: calc(24px * var(--d)); min-width: 0; padding: 2px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.machine-console .mc-decoder #dec-version-tracks button:hover { color: var(--pilot); text-decoration: underline; }
+.machine-console .mc-decoder #dec-version-tracks button[data-now] { color: var(--pilot); font-weight: 600; }
+.machine-console .mc-decoder #dec-version-tracks span { font-family: var(--font-mono); font-size: calc(12px * var(--d)); color: var(--c-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.machine-console .mc-decoder #dec-version-tracks span[data-mark="1"] { color: var(--pilot); }
+.machine-console .mc-decoder .dc-openings { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rule); font: calc(12px * var(--d))/1.4 var(--font-sans); }
+.machine-console .mc-decoder .dc-openings[hidden] { display: none; }
+.machine-console .mc-decoder .dc-openings h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.machine-console .mc-decoder .dc-openings :is(p, ul) { margin: 0; padding: 0; }
+.machine-console .mc-decoder .dc-openings ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--c-dim); }
+.machine-console .mc-decoder .dc-flows h4 { margin: 0 0 4px; font: 600 calc(12px * var(--d))/1.25 var(--font-mono); color: var(--c-dim); }
+.machine-console .mc-decoder .mc-elements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; gap: 1px 6px; }
+.machine-console .mc-decoder .mc-element { position: relative; display: grid; grid-template-columns: calc(16px * var(--d)) minmax(0, 1fr) auto; align-items: center; gap: 4px; min-width: 0; min-height: max(24px, 23px * var(--d)); padding: 1px 4px; border: 0; border-radius: 4px; background: none; color: var(--c-dim); font: calc(13px * var(--d))/1.2 var(--font-sans); text-align: left; cursor: pointer; }
+.machine-console .mc-decoder .mc-element::after { content: ''; position: absolute; inset: auto 6px 0; height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--pilot) calc(var(--p, 0) * 100%), var(--lip) 0); }
+.machine-console .mc-decoder .mc-element:not([data-open="p"], [data-open="1"])::after { height: 1px; background: var(--rule); opacity: .5; }
+.machine-console .mc-decoder .mc-element .ic { width: calc(15px * var(--d)); height: calc(15px * var(--d)); }
+.mc-element-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-element-share { font: calc(11px * var(--d, 1))/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.machine-console .mc-decoder .mc-element:is([data-open="p"], [data-open="1"]) { color: var(--ink); }
+.machine-console .mc-decoder .mc-element[data-open="1"] .ic { color: var(--pilot); }
+.machine-console .mc-decoder .mc-element:hover { background: var(--wash); color: var(--ink); }
+.machine-console .mc-decoder .mc-element[aria-pressed=true] { background: var(--nv6-brass); color: #181a1d; }
+.machine-console .mc-decoder .mc-element[aria-pressed=true] .ic { color: inherit; }
+.machine-console .mc-decoder .mc-element:focus-visible { outline: 2px solid var(--edge-light); outline-offset: -1px; }
+@container (min-width: 431px) and (max-width: 720px) {
+  /* ocho celdas angostas: el número y sus marcas; el nombre abierto se lee en el cartel, justo debajo */
+  .machine-console .mc-decoder #st-versions button { grid-template-columns: minmax(0, 1fr); padding: 3px 4px 7px; }
+  .machine-console .mc-decoder #st-versions .st-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container (max-width: 430px) {
+  /* la última celda lleva cuatro marcas: es algo más ancha para que quepan todas */
+  .machine-console .mc-decoder #st-versions { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); }
+  .machine-console .mc-decoder #st-versions button { align-content: start; gap: 3px; padding: 3px 0 6px 3px; }
+  .machine-console .mc-decoder .st-marks { gap: 2px; }
+  .machine-console .mc-decoder .st-marks i { width: 6px; height: 6px; }
+  .machine-console .mc-decoder .dc-monitor-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 5 · Bitácora: una línea por escucha, que cambia en su lugar */
+.machine-console .mc-decoder .mc-log-actions { display: inline-flex; gap: 4px; margin-left: auto; }
+.machine-console .mc-decoder .mc-log-actions .mc-key { --key: max(24px, 22px * var(--d)); padding: 0 7px; font: calc(12px * var(--d))/1 var(--font-sans); letter-spacing: 0; text-transform: none; }
+.machine-console .mc-decoder .mc-log-export .ic { width: 13px; height: 13px; }
+.machine-console .mc-decoder .mc-log-export[hidden] { display: none; }
+.machine-console .mc-decoder .mc-activity-log { list-style: none; flex: 1; min-height: 0; margin: 0; padding: 2px 12px 8px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--lip) var(--glass); font: calc(13px * var(--d))/1.4 var(--font-sans); }
+.mc-activity-log li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 2px 8px; padding: 6px 0; color: var(--c-dim); }
+.mc-activity-log li + li { border-top: 1px solid var(--rule); }
+.mc-activity-log time { font: calc(12px * var(--d, 1))/1.4 var(--font-mono); font-variant-numeric: tabular-nums; }
+.mc-activity-log p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.mc-activity-log b { font-weight: 600; color: var(--ink); }
+.mc-activity-log p small { display: block; font-size: 1em; color: var(--c-text); }
+.mc-activity-log li:is([data-kind="signal"], [data-kind="unlock"]) { color: var(--c-text); }
+.mc-activity-log li[data-kind="unlock"] time { color: var(--pilot); }
+.mc-activity-log li[data-kind="fault"] p > span { color: var(--c-fault); }
+.machine-console .mc-activity-log li button { padding: 0; border: 0; background: none; color: var(--pilot); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mc-activity-log li button:focus-visible { outline: 2px solid var(--edge-light); outline-offset: 2px; }
+.mc-activity-log li[data-kind="empty"] time { display: none; }
+.mc-activity-log li[data-kind="empty"] p { grid-column: 1 / -1; }
+
+/* 6 · el detalle del estado */
+.st-total #st-count { font: 700 40px/1 var(--font-mono); letter-spacing: -.03em; color: var(--ink); }
+.st-total p { flex-basis: 100%; margin: 4px 0 0; font: 14px/1.5 var(--font-sans); color: var(--c-text); max-width: 60ch; }
+.st-total h3 { flex-basis: 100%; margin-top: 12px !important; }
+#st-shares { flex: 1 1 100%; list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font: 12px/1.2 var(--font-mono); color: var(--c-text); }
+#st-shares li { display: grid; grid-template-columns: 6ch minmax(0, 1fr) 6ch; align-items: center; gap: 10px; }
+#st-shares i { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--pilot) calc(var(--s, 0) * 100%), var(--signal) 0); }
+#st-shares b { font-weight: 500; text-align: right; color: var(--ink); }
+.st-pct { margin: 0 0 12px; }
+.machine-console .st-pct #st-pct { font: 700 26px/1 var(--font-mono); color: var(--ink); text-shadow: none; }
+
+/* 7 · tres columnas: el Monitor y la Bitácora comparten la suya */
+.machine-console .mc-decoder .mc-dec-tabs button { min-height: calc(var(--head) - 6px); padding: 2px 10px; border: 0; border-radius: 4px; background: none; color: var(--c-dim); font: 600 calc(11px * var(--d))/1.2 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.machine-console .mc-decoder .mc-dec-tabs button:hover { color: var(--ink); }
+.machine-console .mc-decoder .mc-dec-tabs button[aria-pressed="true"] { background: var(--wash); color: var(--pilot); box-shadow: inset 0 0 0 1px var(--lip); }
+.machine-console .mc-decoder .mc-dec-tabs button:focus-visible { outline: 2px solid var(--edge-light); outline-offset: -1px; }
+@media (min-width: 651px) and (max-width: 1400px) {
+  .machine-console .mc-decoder { grid-template-columns: minmax(0, 1fr) minmax(0, .92fr) minmax(0, 1.4fr); }
+  .machine-console .mc-decoder .mc-dec-tabs { grid-area: 1 / 3; align-self: start; justify-self: start; z-index: 2; display: flex; gap: 2px; padding: 3px 6px; }
+  .machine-console .mc-decoder .mc-dec-tabs [data-dec-to="signals"] { display: none; }
+  .machine-console .mc-decoder :is(.mc-dec-status, .mc-dec-log) { grid-area: 1 / 3; }
+  .machine-console .mc-decoder :is(.mc-dec-status, .mc-dec-log) .mc-col-head h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .machine-console .mc-decoder :is(.mc-dec-status, .mc-dec-log) .mc-col-head { padding-left: calc(186px * var(--d)); }
+  .machine-console .mc-decoder:not([data-dec-view="log"]) .mc-dec-log, .machine-console .mc-decoder[data-dec-view="log"] .mc-dec-status { display: none; }
+}
+/* 8 · tableta de pie: a la izquierda lo que suena, con las señales debajo; a la derecha, el Monitor o la Bitácora */
+@media (min-width: 651px) and (max-width: 900px) and (min-height: 701px) {
+  .machine-console .mc-decoder { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: fit-content(66%) minmax(0, 1fr); }
+  .machine-console .mc-decoder .mc-dec-now { grid-area: 1 / 1; }
+  .machine-console .mc-decoder .mc-dec-signals { grid-area: 2 / 1; border-left: 0; border-top: 1px solid var(--rule); }
+  .machine-console .mc-decoder .mc-dec-tabs { grid-area: 1 / 2; }
+  .machine-console .mc-decoder :is(.mc-dec-status, .mc-dec-log) { grid-area: 1 / 2 / -1 / auto; }
+}
+/* 9 · poco alto: dos columnas y las tres partes en pestañas */
+@media (min-width: 651px) and (max-width: 900px) and (max-height: 700px), (min-width: 651px) and (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) {
+  .machine-console .mc-decoder { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: minmax(0, 1fr); }
+  .machine-console .mc-decoder .mc-dec-now { grid-area: 1 / 1; }
+  .machine-console .mc-decoder .mc-dec-tabs { grid-area: 1 / 2; align-self: start; justify-self: start; z-index: 2; display: flex; gap: 2px; padding: 3px 6px; }
+  .machine-console .mc-decoder .mc-dec-tabs [data-dec-to="signals"] { display: block; }
+  .machine-console .mc-decoder .mc-dec-col { grid-area: 1 / 2; }
+  .machine-console .mc-decoder .mc-dec-col .mc-col-head { padding-left: calc(266px * var(--d)); }
+  .machine-console .mc-decoder .mc-dec-col .mc-col-head :is(h3, small:not(.mc-status small)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .machine-console .mc-decoder[data-dec-view="signals"] :is(.mc-dec-status, .mc-dec-log),
+  .machine-console .mc-decoder[data-dec-view="progress"] :is(.mc-dec-signals, .mc-dec-log),
+  .machine-console .mc-decoder[data-dec-view="log"] :is(.mc-dec-signals, .mc-dec-status) { display: none; }
+}
+/* poco alto, o una tableta acostada con objetivos de 44 px: el título va junto al video, encima de la cuenta */
+@media (min-width: 651px) and (max-height: 800px), (pointer: coarse) and (min-width: 901px) and (min-height: 501px) and (max-height: 960px) {
+  .machine-console[data-share="oir"] .mc-decoder { --film: 88px; --art: 80px; }
+  .machine-console[data-share="oir"] .mc-decoder .mc-now-body { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 2px 12px; padding-block: 8px 5px; }
+  .machine-console[data-share="oir"] .mc-decoder .mc-now-main { display: contents; }
+  .machine-console[data-share="oir"] .mc-decoder .mc-signal-deck { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+  .machine-console[data-share="oir"] .mc-decoder .mc-signal-deck:has(#xp-external-player:not([hidden], [data-float])) { width: calc(var(--film) * 16 / 9); max-width: 44vw; }
+  .machine-console[data-share="oir"] .mc-decoder .mc-signal-head { grid-area: 1 / 2; min-height: 0; }
+  .machine-console[data-share="oir"] .mc-decoder #dec-track { font-size: calc(16px * var(--d)); padding-top: 1px; }
+  .machine-console[data-share="oir"] .mc-decoder .dc-progress { grid-area: 2 / 2; min-width: 0; justify-content: flex-start; gap: 6px; }
+  .machine-console[data-share="oir"] .mc-decoder #dec-left { font-size: calc(13px * var(--d)); }
+  .machine-console[data-share="oir"] .mc-decoder #dec-left b { display: inline; margin-right: 4px; font-size: calc(18px * var(--d)); }
+  .machine-console[data-share="oir"] .mc-decoder .dc-after { grid-area: 3 / 1 / auto / -1; }
+  .machine-console[data-share="oir"] .mc-decoder .mc-now-body:has(.xp-failure:not([hidden])) { grid-template-rows: none; grid-auto-rows: max-content; }
+  .machine-console[data-share="oir"] .mc-decoder .mc-now-body:has(.xp-failure:not([hidden])) :is(.mc-signal-head, .mc-signal-deck, .dc-progress, .dc-after) { grid-area: auto / 1 / auto / -1; }
+}
+@media (min-width: 651px) and (max-height: 700px) {
+  .machine-console .mc-decoder { --head: 25px; }
+  .machine-console[data-share="oir"] .mc-decoder { --film: 74px; --art: 66px; }
+  .machine-console .mc-decoder .mc-dec-now > .mc-col-head { display: none; }
+  .machine-console .mc-decoder .dc-progress[data-state="done"] #dec-bar { display: none; }
+  .machine-console .mc-decoder .mc-transport-footer { gap: 2px; padding-block: 4px 5px; }
+  .machine-console .mc-decoder .mc-transport-keys .mc-key { --key: 28px; }
+}
+@media (pointer: coarse) and (min-width: 651px) and (min-height: 501px) and (max-height: 960px) and (orientation: landscape) {
+  /* oír con el dedo pide más alto: el divisor lo sigue cambiando */
+  .machine-console { --deck-own: clamp(226px, 37dvh, 330px); }
+  .machine-console .mc-decoder .mc-transport-footer { gap: 0; padding-block: 2px 4px; }
+}
+
+/* 10 · el teléfono: Ahora arriba y las otras tres en pestañas */
+@media (max-width: 650px), (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) {
+  .machine-console[data-tab]:not([data-tab=decodificador]) .mc-decoder { display: none; }
+  /* el video que espera su toque: a todo el ancho, debajo del título */
+  .machine-console .mc-decoder .mc-now-main:has(.xp-deck[data-tap]) { flex-wrap: wrap; }
+  .machine-console[data-tab] .mc-decoder #mc-signal-deck:has(.xp-deck[data-tap]) { flex: 1 1 100%; width: 100%; max-width: 330px; }
+  .machine-console[data-share="oir"] .mc-decoder .mc-now-body:has(.xp-deck[data-tap]) { grid-template-rows: none; grid-auto-rows: max-content; }
+  .machine-console[data-share="oir"][data-tab] .mc-decoder .mc-now-body:has(.xp-deck[data-tap]) :is(.mc-signal-head, .mc-signal-deck, .dc-progress, .dc-after) { grid-area: auto / 1 / auto / -1; }
+}
+@media (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) {
+  .machine-console[data-tab] .mc-decoder #mc-signal-deck:has(.xp-deck[data-tap]) { max-width: 270px; }
+}
+@media (max-width: 650px) {
+  .machine-console .mc-decoder { --row: 44px; --art: 76px; --film: 104px; display: flex; flex-direction: column; flex: 1 1 0; min-height: 300px; }
+  .machine-console .mc-decoder .mc-dec-now { flex: none; }
+  .machine-console .mc-decoder .mc-dec-now > .mc-col-head { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+  .machine-console .mc-decoder .mc-dec-tabs { flex: none; display: flex; gap: 0; border-block: 1px solid var(--rule); background: var(--recess); }
+  .machine-console .mc-decoder .mc-dec-tabs button { flex: 1; min-height: 44px; border-radius: 0; font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .machine-console .mc-decoder .mc-dec-tabs button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--pilot); }
+  .machine-console .mc-decoder .mc-dec-col { flex: 1 1 0; border: 0; }
+  .machine-console .mc-decoder .mc-dec-signals .mc-col-head { display: none; }
+  .machine-console .mc-decoder .mc-dec-col .mc-col-head h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .machine-console .mc-decoder .mc-status { justify-content: flex-start; --line: 44px; }
+  .machine-console .mc-decoder[data-dec-view="signals"] :is(.mc-dec-status, .mc-dec-log),
+  .machine-console .mc-decoder[data-dec-view="progress"] :is(.mc-dec-signals, .mc-dec-log),
+  .machine-console .mc-decoder[data-dec-view="log"] :is(.mc-dec-signals, .mc-dec-status) { display: none; }
+}
+@media (max-width: 650px) and (max-height: 700px) {
+  /* una pantalla baja: todo el módulo se desplaza y las señales quedan a la mano */
+  .machine-console .mc-decoder { overflow: hidden auto; }
+  .machine-console .mc-decoder .mc-dec-col { flex: none; overflow: visible; }
+  .machine-console .mc-decoder .mc-dec-tabs { position: sticky; top: 0; z-index: 3; }
+  .machine-console .mc-decoder :is(.xp-left-screen, .dc-screen, .mc-activity-log) { flex: none; overflow: visible; }
+}
+
+/* 11 · plegado (Leer y Mirar): qué suena, los mandos, cuánto falta y cómo abrirlo. El video sigue montado, sin verse */
+@media (min-width: 1101px), (min-width: 651px) and (min-height: 501px), (min-width: 651px) and (orientation: portrait) {
+  .machine-console:not([data-share="oir"]) .mc-decoder { display: flex; flex-direction: row; align-items: center; gap: 4px 14px; min-height: calc(46px * var(--d)); padding: 4px 12px; overflow: visible; }
+  .machine-console:not([data-share="oir"]) .mc-decoder :is(.mc-dec-now, .mc-now-body, .mc-now-main, .dc-after) { display: contents; }
+  .machine-console:not([data-share="oir"]) .mc-decoder :is(.mc-col-head, .mc-dec-col, .mc-dec-tabs, .mc-credit-btn, #dec-keep, #sp-new) { display: none; }
+  .machine-console:not([data-share="oir"]) .mc-decoder .mc-signal-head { order: 1; flex: 0 1 250px; min-width: 90px; }
+  .machine-console:not([data-share="oir"]) .mc-decoder #dec-track { padding: 0; font-size: calc(14px * var(--d)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .machine-console:not([data-share="oir"]) .mc-decoder .mc-transport-footer { order: 2; flex: 1 1 320px; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; }
+  .machine-console:not([data-share="oir"]) .mc-decoder #xp-dock { order: 2; flex: 1 1 150px; min-width: 0; }
+  .machine-console:not([data-share="oir"]) .mc-decoder .mc-transport-keys { flex: 0 1 auto; }
+  .machine-console:not([data-share="oir"]) .mc-decoder .mc-transport-footer:has(#xp-dock:empty) .mc-transport-keys { flex: 1; }
+  .machine-console:not([data-share="oir"]) .mc-decoder .dc-progress { order: 3; flex: 1 1 220px; flex-direction: row; align-items: center; gap: 10px; }
+  .machine-console:not([data-share="oir"]) .mc-decoder #dec-left { flex: 0 1 auto; min-width: 0; font-size: calc(12px * var(--d)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .machine-console:not([data-share="oir"]) .mc-decoder #dec-left b { display: inline; margin: 0; font-size: 1em; letter-spacing: 0; }
+  .machine-console:not([data-share="oir"]) .mc-decoder #dec-bar { flex: 1 1 40px; min-width: 30px; }
+  .machine-console:not([data-share="oir"]) .mc-decoder #dec-found { order: 4; margin: 0; }
+  .machine-console:not([data-share="oir"]) .mc-decoder .mc-share-open { order: 5; flex: none; display: inline-flex; width: auto; white-space: nowrap; text-transform: none; letter-spacing: 0; }
+  .machine-console:not([data-share="oir"]) .mc-decoder .mc-signal-deck { position: absolute; left: 10px; top: 0; width: 320px; height: 100%; visibility: hidden; pointer-events: none; }
+  .machine-console:not([data-share="oir"]) .mc-decoder #xp-external-player[data-float] { visibility: visible; pointer-events: auto; }
+}
+@media (min-width: 651px) and (max-width: 900px) and (min-height: 701px) {
+  .machine-console:is([data-share="leer"], [data-share="mirar"]) .mc-decoder { grid-row: 4; }
+}
+@media (min-width: 651px) and (max-width: 1020px) {
+  .machine-console:not([data-share="oir"]) .mc-decoder .mc-volume { display: none; }
+  .machine-console:not([data-share="oir"]) .mc-decoder .mc-signal-head { flex: 1 1 130px; }
+  .machine-console:not([data-share="oir"]) .mc-decoder .mc-transport-footer:not(:has(.xp-deck)) { flex: none; }
+}
+
+/* 12 · con el dedo, 44 px */
+@media (pointer: coarse) {
+  .machine-console .mc-decoder { --row: 44px; }
+  .machine-console .mc-decoder :is(.mc-credit-btn, .xp-embed-close, .mc-log-actions .mc-key, .mc-transport-keys .mc-key, #dec-found) { --key: 44px; min-width: 44px; }
+  .machine-console .mc-decoder :is(.dc-guide, .xp-failure button, .mc-element, #dec-version-tracks button, #st-versions button) { min-height: 44px; }
+  .machine-console .mc-decoder .mc-status { align-content: center; height: 44px; line-height: 1.25; }
+  .machine-console .mc-decoder :is(.xp-failure a, .xp-deck-links a) { display: inline-flex; align-items: center; min-height: 44px; }
+  .machine-console .mc-activity-log li button { min-height: 44px; min-width: 44px; }
+  .machine-console .mc-decoder :is(.mc-volume input, .xp-deck-position input) { min-height: 44px; margin-block: -6px; }
+  .machine-console .mc-decoder .mc-dec-tabs button { min-height: 44px; }
+  /* la posición ocupa su fila y se arrastra con el dedo; el tiempo y el estado, debajo, siempre en el mismo sitio */
+  .machine-console[data-share] .mc-decoder #xp-dock .xp-deck-position { flex-wrap: wrap; gap: 0 10px; }
+  .machine-console[data-share] .mc-decoder #xp-dock .xp-deck-position input { flex: 1 1 100%; margin-block: -6px -14px; }
+  .machine-console[data-share] .mc-decoder #xp-dock .xp-deck-clock { flex-wrap: wrap; pointer-events: none; }
+}
+@media (pointer: coarse) and (min-width: 501px) and (max-width: 1400px) {
+  .machine-console .mc-decoder .mc-dec-tabs { padding-block: 0; }
+  .machine-console .mc-decoder :is(.mc-dec-status, .mc-dec-log) .mc-col-head { min-height: 44px; }
+}
+@media (pointer: coarse) and (min-width: 651px) and (max-width: 900px) and (max-height: 700px), (pointer: coarse) and (min-width: 651px) and (max-width: 1100px) and (max-height: 500px) {
+  .machine-console .mc-decoder .mc-dec-signals .mc-col-head { min-height: 44px; }
+}
+@media (min-width: 1800px) and (min-height: 950px) { .machine-console .mc-decoder { --d: var(--u); } }
+
+/* 13 · la rockola: su tubo verde */
+[data-acabado=rockola] .machine-console .mc-decoder { --tube: #39ff88; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-decoder .mc-speakers [data-speaker] { transform: none !important; box-shadow: none !important; }
+}
+@media (forced-colors: active) {
+  #dec-bar, #mc-tour-bar { forced-color-adjust: none; border-color: CanvasText !important; }
+  .machine-console :is(#dec-bar, #mc-tour-bar)::-webkit-progress-bar { background: Canvas; }
+  .machine-console :is(.mc-decoder #dec-bar, #mc-tour-bar)::-webkit-progress-value { background: Highlight; }
+  .machine-console .mc-decoder .mc-volume input { outline: 1px solid CanvasText; outline-offset: -6px; }
+  .st-marks i { border-color: CanvasText; }
+  .st-marks i[data-heard="1"] { background: Highlight; forced-color-adjust: none; }
+  .mc-element::after, .xp-worlds .xp-mix, #st-shares i { forced-color-adjust: none; }
+  .mc-decoder :is(.mc-element, .dc-guide, .mc-dec-tabs button)[aria-pressed=true], #st-versions button[aria-current], .xp-worlds [data-playing='on'] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

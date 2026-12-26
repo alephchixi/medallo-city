@@ -1,0 +1,1710 @@
+{
+  "version": 1,
+  "works": [
+    {
+      "id": "w-miseria",
+      "title": "Miseria de Medallo",
+      "artist": "Fértil Miseria"
+    },
+    {
+      "id": "w-uray",
+      "title": "Uray",
+      "artist": "Arpa"
+    },
+    {
+      "id": "w-pensando",
+      "title": "Pensando en tí",
+      "artist": "Trío Colombiano y José Corona"
+    },
+    {
+      "id": "w-medallo",
+      "title": "Medallo City",
+      "artist": "Maluma"
+    },
+    {
+      "id": "w-concierto",
+      "title": "Ciudad Primavera",
+      "artist": "J Balvin"
+    },
+    {
+      "id": "w-montana",
+      "title": "Escucha en la montaña",
+      "artist": "aleph::ch’ixi"
+    },
+    {
+      "id": "w-plomo",
+      "title": "Plomo",
+      "artist": "Granuja"
+    },
+    {
+      "id": "w-diodoro",
+      "title": "Compai Diodoro (paseo)",
+      "artist": "Buitrago y sus Muchachos; compositor Toño Fuentes"
+    },
+    {
+      "id": "w-real-mundo",
+      "title": "Real Mundo",
+      "artist": "Tribu Omerta"
+    },
+    {
+      "id": "w-ciudad-futura",
+      "title": "Ciudad Futura",
+      "artist": "Dsum"
+    },
+    {
+      "id": "w-sacrilegio",
+      "title": "Sacrilegio",
+      "artist": "Parabellum"
+    }
+  ],
+  "editions": [
+    {
+      "id": "ed-miseria",
+      "work": "w-miseria",
+      "title": "Desplazados",
+      "year": "2005",
+      "url": "https://fertilmiseria.bandcamp.com/album/desplazados",
+      "locator": "pista 6",
+      "active": true
+    },
+    {
+      "id": "ed-uray",
+      "work": "w-uray",
+      "title": "Llaves [MNE 004]",
+      "year": "2013",
+      "url": "https://archive.org/details/MNE004_Arpa_Llaves",
+      "locator": "5:40–6:08",
+      "active": true
+    },
+    {
+      "id": "ed-pensando",
+      "work": "w-pensando",
+      "title": "Victor B-22747/1",
+      "year": "1919",
+      "url": "https://archive.org/details/loc-jukebox-185681-pensando-en-t",
+      "locator": "0:32–0:56",
+      "active": true
+    },
+    {
+      "id": "ed-medallo",
+      "work": "w-medallo",
+      "title": "Papi Juancho",
+      "year": "2020",
+      "url": "https://www.youtube.com/watch?v=C9ZYquB3zq0",
+      "locator": "video oficial",
+      "active": true
+    },
+    {
+      "id": "ed-concierto",
+      "work": "w-concierto",
+      "title": "Made in Medellín",
+      "year": "2025",
+      "url": "https://jbalvin.com/blogs/news/made-in-medellin-ciudad-primavera-the-most-anticipated-concert-is-here",
+      "locator": "anuncio del concierto",
+      "active": true
+    },
+    {
+      "id": "ed-montana",
+      "work": "w-montana",
+      "title": "Intervención para el Lector",
+      "year": "2026",
+      "url": "medallo.city",
+      "locator": "pasaje del Sitio de Aná",
+      "active": true
+    },
+    {
+      "id": "ed-plomo",
+      "work": "w-plomo",
+      "title": "Obra Negra",
+      "year": "2024",
+      "url": "https://granuja.bandcamp.com/track/plomo-prod-granuja",
+      "locator": "pista 5",
+      "active": true
+    },
+    {
+      "id": "ed-diodoro",
+      "work": "w-diodoro",
+      "title": "Fuentes · 78 rpm, C 0078 B · Great 78 Project",
+      "year": "s. f.",
+      "url": "https://archive.org/details/78_compai-diodoro-my-pal-diodoro_buitrago-y-sus-muchachos-too-fuentes_gbia7036105b",
+      "locator": "Bucle desde 0:24 del archivo fuente",
+      "active": true
+    },
+    {
+      "id": "ed-real-mundo",
+      "work": "w-real-mundo",
+      "title": "Camajanería",
+      "year": "1999",
+      "url": "https://archive.org/details/1999-tribu-omerta-camajaneria",
+      "locator": "Bucle desde 2:03 del archivo fuente",
+      "active": true
+    },
+    {
+      "id": "ed-ciudad-futura",
+      "work": "w-ciudad-futura",
+      "title": "Ciudad Futura [MNF 013], Monofónicos Netlabel",
+      "year": "2013",
+      "url": "https://archive.org/details/MNF013DsumCiudadFutura",
+      "locator": "Bucle desde 2:25 del archivo fuente",
+      "active": true
+    },
+    {
+      "id": "ed-sacrilegio",
+      "work": "w-sacrilegio",
+      "title": "Discos Fuentes · Especial-001",
+      "year": "1987 (grabación rotulada)",
+      "url": "https://www.discogs.com/release/3081973",
+      "locator": "Fotografías de las etiquetas de ambas caras",
+      "active": true
+    }
+  ],
+  "recordings": [
+    {
+      "id": "r-miseria",
+      "edition": "ed-miseria"
+    },
+    {
+      "id": "r-uray",
+      "edition": "ed-uray"
+    },
+    {
+      "id": "r-pensando",
+      "edition": "ed-pensando"
+    },
+    {
+      "id": "r-medallo",
+      "edition": "ed-medallo"
+    },
+    {
+      "id": "r-diodoro",
+      "edition": "ed-diodoro"
+    },
+    {
+      "id": "r-real-mundo",
+      "edition": "ed-real-mundo"
+    },
+    {
+      "id": "r-ciudad-futura",
+      "edition": "ed-ciudad-futura"
+    }
+  ],
+  "media": [
+    {
+      "id": "medellin-de-las-nieves",
+      "recording": "r-miseria",
+      "provider": "local",
+      "kind": "audio",
+      "signal": "playback",
+      "active": true,
+      "uri": "/experiencia/sonido/medellin-de-las-nieves.mp3",
+      "credit": "Fértil Miseria",
+      "source": "https://archive.org/details/fertil-miseria-desplazados",
+      "terms": "Sin licencia declarada: subida comunitaria (colección opensource_audio).",
+      "edition": "ed-miseria"
+    },
+    {
+      "id": "medellin-de-las-nieves-completa",
+      "recording": "r-miseria",
+      "provider": "archive",
+      "kind": "audio",
+      "signal": "visible",
+      "active": true,
+      "uri": "fertil-miseria-desplazados/FertilMiseriaDesplazados/06.%20Fertil%20Miseria%20-%20Miseria%20de%20Medallo.mp3",
+      "credit": "Fértil Miseria",
+      "source": "https://archive.org/details/fertil-miseria-desplazados",
+      "terms": "Sin licencia declarada: subida comunitaria (colección opensource_audio).",
+      "edition": "ed-miseria"
+    },
+    {
+      "id": "eterna-primavera",
+      "recording": "r-uray",
+      "provider": "local",
+      "kind": "audio",
+      "signal": "playback",
+      "active": true,
+      "uri": "/experiencia/sonido/eterna-primavera.mp3",
+      "credit": "Arpa",
+      "source": "https://archive.org/details/MNE004_Arpa_Llaves",
+      "terms": "CC BY-NC-SA 3.0: el loop se comparte con la misma licencia.",
+      "edition": "ed-uray"
+    },
+    {
+      "id": "eterna-primavera-completa",
+      "recording": "r-uray",
+      "provider": "archive",
+      "kind": "audio",
+      "signal": "visible",
+      "active": true,
+      "uri": "MNE004_Arpa_Llaves/01_Uray.mp3",
+      "credit": "Arpa",
+      "source": "https://archive.org/details/MNE004_Arpa_Llaves",
+      "terms": "CC BY-NC-SA 3.0: el loop se comparte con la misma licencia.",
+      "edition": "ed-uray"
+    },
+    {
+      "id": "origen",
+      "recording": "r-pensando",
+      "provider": "local",
+      "kind": "audio",
+      "signal": "playback",
+      "active": true,
+      "uri": "/experiencia/sonido/origen.mp3",
+      "credit": "Trío Colombiano (Alejandro Wills, Alberto Escobar, Miguel Bocanegra) y José Corona",
+      "source": "https://archive.org/details/loc-jukebox-185681-pensando-en-t",
+      "terms": "Dominio público: grabación publicada en 1919 (17 U.S.C. § 1401).",
+      "edition": "ed-pensando"
+    },
+    {
+      "id": "origen-completa",
+      "recording": "r-pensando",
+      "provider": "archive",
+      "kind": "audio",
+      "signal": "visible",
+      "active": true,
+      "uri": "loc-jukebox-185681-pensando-en-t/jukebox-185681_pensando-en-t.mp3",
+      "credit": "Trío Colombiano (Alejandro Wills, Alberto Escobar, Miguel Bocanegra) y José Corona",
+      "source": "https://archive.org/details/loc-jukebox-185681-pensando-en-t",
+      "terms": "Dominio público: grabación publicada en 1919 (17 U.S.C. § 1401).",
+      "edition": "ed-pensando"
+    },
+    {
+      "id": "maluma-medallo-city",
+      "recording": "r-medallo",
+      "provider": "youtube",
+      "kind": "video",
+      "signal": "playback",
+      "active": true,
+      "uri": "C9ZYquB3zq0",
+      "credit": "Maluma",
+      "source": "https://youtu.be/C9ZYquB3zq0",
+      "terms": "Reproductor oficial de la plataforma; la reproducción la sirve ella, con sus condiciones.",
+      "edition": "ed-medallo"
+    },
+    {
+      "id": "tacita-de-plata",
+      "recording": "r-diodoro",
+      "provider": "local",
+      "kind": "audio",
+      "signal": "playback",
+      "active": true,
+      "uri": "/experiencia/sonido/tacita-de-plata.mp3",
+      "credit": "Buitrago y sus Muchachos; compositor Toño Fuentes",
+      "source": "https://archive.org/details/78_compai-diodoro-my-pal-diodoro_buitrago-y-sus-muchachos-too-fuentes_gbia7036105b",
+      "terms": "Sin licencia declarada: digitalización del Great 78 Project para preservación.",
+      "edition": "ed-diodoro"
+    },
+    {
+      "id": "capital-industrial",
+      "recording": "r-real-mundo",
+      "provider": "local",
+      "kind": "audio",
+      "signal": "playback",
+      "active": true,
+      "uri": "/experiencia/sonido/capital-industrial.mp3",
+      "credit": "Tribu Omerta",
+      "source": "https://archive.org/details/1999-tribu-omerta-camajaneria",
+      "terms": "Sin licencia declarada: subida comunitaria (colección hifidelity).",
+      "edition": "ed-real-mundo"
+    },
+    {
+      "id": "medellinnovation",
+      "recording": "r-ciudad-futura",
+      "provider": "local",
+      "kind": "audio",
+      "signal": "playback",
+      "active": true,
+      "uri": "/experiencia/sonido/medellinnovation.mp3",
+      "credit": "Dsum",
+      "source": "https://archive.org/details/MNF013DsumCiudadFutura",
+      "terms": "CC BY-NC-SA 3.0: el loop se comparte con la misma licencia.",
+      "edition": "ed-ciudad-futura"
+    }
+  ],
+  "voices": [
+    {
+      "id": "v-miseria",
+      "edition": "ed-miseria",
+      "attribution": "título",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "b04"
+          },
+          "reason": "La sexta pista nombra a Medallo."
+        }
+      ]
+    },
+    {
+      "id": "v-maluma",
+      "edition": "ed-medallo",
+      "attribution": "cruce de nombres",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "b04"
+          },
+          "reason": "Se contrasta el nombre compartido y sus dos ediciones."
+        }
+      ]
+    },
+    {
+      "id": "v-concierto",
+      "edition": "ed-concierto",
+      "attribution": "nombre de concierto",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "mod-ciudad-primavera"
+          },
+          "reason": "El anuncio del concierto vuelve a bautizar la ciudad."
+        }
+      ]
+    },
+    {
+      "id": "v-montana",
+      "edition": "ed-montana",
+      "attribution": "escucha en la montaña",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "init-ana-metellinum"
+          },
+          "reason": "El relato oído se sitúa en la montaña."
+        }
+      ]
+    },
+    {
+      "id": "v-plomo",
+      "edition": "ed-plomo",
+      "attribution": "sin atribución",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "b04"
+          },
+          "reason": "No se sabe de qué grabación es el pasaje."
+        }
+      ]
+    },
+    {
+      "id": "v-vm6-villa",
+      "edition": "ed-diodoro",
+      "attribution": "Cruce de Visaje Machine",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "b01"
+          },
+          "reason": "El paseo del disco y el pregón escrito permiten preguntar por la voz que llega a la plaza en épocas distintas."
+        }
+      ]
+    },
+    {
+      "id": "v-vm6-detroit",
+      "edition": "ed-real-mundo",
+      "attribution": "Cruce de Visaje Machine",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "b02"
+          },
+          "reason": "Una pista de rap fechada en 1999 vuelve a poner el nombre de la ciudad industrial junto a un disco hecho para circular."
+        }
+      ]
+    },
+    {
+      "id": "v-vm6-eterna",
+      "edition": "ed-uray",
+      "attribution": "Cruce de Visaje Machine",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "b03"
+          },
+          "reason": "Uray, editada en 2013 por Monofónicos, enlaza la bahía de La Eterna con la vuelta al Sitio de Aná."
+        }
+      ]
+    },
+    {
+      "id": "v-vm6-mierdallo",
+      "edition": "ed-sacrilegio",
+      "attribution": "Cruce de Visaje Machine",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "b05"
+          },
+          "reason": "El disco figura en la lectura de No-Futuro. Fértil Miseria abre el recorrido desde Metrallo hacia Mierdallo por La Ciudad Podrida."
+        }
+      ]
+    },
+    {
+      "id": "v-vm6-medallo-city",
+      "edition": "ed-medallo",
+      "attribution": "Cruce de Visaje Machine",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "b06"
+          },
+          "reason": "El nombre de la primera pista de Papi Juancho se vuelve aquí nombre de la Virtual Machine."
+        }
+      ]
+    },
+    {
+      "id": "v-vm6-medellinnovation",
+      "edition": "ed-ciudad-futura",
+      "attribution": "Cruce de Visaje Machine",
+      "links": [
+        {
+          "target": {
+            "kind": "node",
+            "id": "b07"
+          },
+          "reason": "El título de Dsum y El Valle del Software ponen en circulación dos imágenes de una ciudad por venir."
+        }
+      ]
+    },
+    {
+      "id": "v-vm6-detroit-eterna",
+      "edition": "ed-concierto",
+      "attribution": "Cruce de Visaje Machine",
+      "links": [
+        {
+          "target": {
+            "kind": "relation",
+            "id": "rel-opt-detroit-eterna"
+          },
+          "reason": "El registro de Ciudad Primavera acompaña la lectura del paso de la producción a la imagen floral."
+        }
+      ]
+    },
+    {
+      "id": "v-vm6-desfile-1957",
+      "edition": "ed-concierto",
+      "attribution": "Cruce de Visaje Machine",
+      "links": [
+        {
+          "target": {
+            "kind": "event",
+            "id": "event-r4-desfile-1957"
+          },
+          "reason": "Desde Ciudad Primavera se abre un dato fechado: el desfile oficial de silleteros de 1957."
+        }
+      ]
+    }
+  ],
+  "fragments": [
+    {
+      "id": "metrallo-sonico",
+      "mode": "sonico",
+      "revision": 1,
+      "target": {
+        "kind": "node",
+        "id": "b04"
+      },
+      "voices": [
+        "v-miseria",
+        "v-maluma",
+        "v-plomo"
+      ],
+      "document": "/terminal/versiones/#n-b04",
+      "alternatives": [
+        [
+          {
+            "recording": "r-miseria",
+            "seconds": 0
+          }
+        ],
+        [
+          {
+            "recording": "r-medallo",
+            "seconds": 0
+          }
+        ]
+      ],
+      "assets": [
+        "cover-metrallo"
+      ]
+    },
+    {
+      "id": "metrallo-data",
+      "mode": "data",
+      "revision": 1,
+      "target": {
+        "kind": "node",
+        "id": "b04"
+      },
+      "voices": [
+        "v-miseria",
+        "v-maluma",
+        "v-plomo"
+      ],
+      "document": "/terminal/versiones/#n-b04",
+      "legacyKey": "medellin-de-las-nieves",
+      "alternatives": [
+        [
+          {
+            "recording": "r-miseria",
+            "seconds": 4
+          }
+        ]
+      ]
+    },
+    {
+      "id": "metrallo-operacion",
+      "mode": "operacion",
+      "revision": 1,
+      "target": {
+        "kind": "node",
+        "id": "b04"
+      },
+      "voices": [
+        "v-miseria",
+        "v-maluma",
+        "v-plomo"
+      ],
+      "document": "/terminal/versiones/#n-b04",
+      "method": "Log de reversa v0.39 · /terminal/metodo/#t-log-06",
+      "alternatives": [
+        [
+          {
+            "recording": "r-miseria",
+            "seconds": 4
+          },
+          {
+            "recording": "r-medallo",
+            "seconds": 4
+          }
+        ],
+        [
+          {
+            "recording": "r-miseria",
+            "seconds": 4
+          },
+          {
+            "recording": "r-uray",
+            "seconds": 4
+          }
+        ]
+      ]
+    },
+    {
+      "id": "primavera-sonico",
+      "mode": "sonico",
+      "revision": 1,
+      "target": {
+        "kind": "node",
+        "id": "mod-ciudad-primavera"
+      },
+      "voices": [
+        "v-concierto"
+      ],
+      "document": "/terminal/mods/#n-mod-ciudad-primavera",
+      "alternatives": [
+        [
+          {
+            "recording": "r-uray",
+            "seconds": 0
+          }
+        ]
+      ],
+      "assets": [
+        "cover-primavera"
+      ]
+    },
+    {
+      "id": "primavera-data",
+      "mode": "data",
+      "revision": 1,
+      "target": {
+        "kind": "node",
+        "id": "mod-ciudad-primavera"
+      },
+      "voices": [
+        "v-concierto"
+      ],
+      "document": "/terminal/mods/#n-mod-ciudad-primavera",
+      "legacyKey": "medallo-city",
+      "alternatives": [
+        [
+          {
+            "recording": "r-uray",
+            "seconds": 4
+          }
+        ]
+      ]
+    },
+    {
+      "id": "primavera-operacion",
+      "mode": "operacion",
+      "revision": 1,
+      "target": {
+        "kind": "node",
+        "id": "mod-ciudad-primavera"
+      },
+      "voices": [
+        "v-concierto"
+      ],
+      "document": "/terminal/mods/#n-mod-ciudad-primavera",
+      "method": "Log de reversa v0.39 · /terminal/metodo/#t-log-05",
+      "alternatives": [
+        [
+          {
+            "recording": "r-uray",
+            "seconds": 8
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ana-sonico",
+      "mode": "sonico",
+      "revision": 1,
+      "target": {
+        "kind": "node",
+        "id": "init-ana-metellinum"
+      },
+      "voices": [
+        "v-montana"
+      ],
+      "document": "/terminal/versiones/#n-init-ana-metellinum",
+      "alternatives": [
+        [
+          {
+            "recording": "r-pensando",
+            "seconds": 0
+          }
+        ]
+      ],
+      "assets": [
+        "cover-ana"
+      ]
+    },
+    {
+      "id": "ana-data",
+      "mode": "data",
+      "revision": 1,
+      "target": {
+        "kind": "node",
+        "id": "init-ana-metellinum"
+      },
+      "voices": [
+        "v-montana"
+      ],
+      "document": "/terminal/versiones/#n-init-ana-metellinum",
+      "legacyKey": "origen",
+      "alternatives": [
+        [
+          {
+            "recording": "r-pensando",
+            "seconds": 4
+          }
+        ]
+      ]
+    },
+    {
+      "id": "ana-operacion",
+      "mode": "operacion",
+      "revision": 1,
+      "target": {
+        "kind": "node",
+        "id": "init-ana-metellinum"
+      },
+      "voices": [
+        "v-montana"
+      ],
+      "document": "/terminal/versiones/#n-init-ana-metellinum",
+      "method": "Log de reversa v0.39 · /terminal/metodo/#t-log-04",
+      "alternatives": [
+        [
+          {
+            "recording": "r-pensando",
+            "seconds": 8
+          }
+        ]
+      ]
+    },
+    {
+      "id": "villa-sonico",
+      "revision": 1,
+      "mode": "sonico",
+      "target": {
+        "kind": "node",
+        "id": "b01"
+      },
+      "voices": [
+        "v-vm6-villa"
+      ],
+      "document": "/terminal/versiones/#n-b01",
+      "alternatives": [
+        [
+          {
+            "recording": "r-diodoro",
+            "seconds": 0
+          }
+        ]
+      ]
+    },
+    {
+      "id": "villa-data",
+      "revision": 1,
+      "mode": "data",
+      "target": {
+        "kind": "node",
+        "id": "b01"
+      },
+      "voices": [
+        "v-vm6-villa"
+      ],
+      "document": "/terminal/versiones/#n-b01",
+      "alternatives": [
+        [
+          {
+            "recording": "r-diodoro",
+            "seconds": 6
+          }
+        ]
+      ]
+    },
+    {
+      "id": "detroit-sonico",
+      "revision": 1,
+      "mode": "sonico",
+      "target": {
+        "kind": "node",
+        "id": "b02"
+      },
+      "voices": [
+        "v-vm6-detroit"
+      ],
+      "document": "/terminal/versiones/#n-b02",
+      "alternatives": [
+        [
+          {
+            "recording": "r-real-mundo",
+            "seconds": 0
+          }
+        ]
+      ]
+    },
+    {
+      "id": "detroit-data",
+      "revision": 1,
+      "mode": "data",
+      "target": {
+        "kind": "node",
+        "id": "b02"
+      },
+      "voices": [
+        "v-vm6-detroit"
+      ],
+      "document": "/terminal/versiones/#n-b02",
+      "alternatives": [
+        [
+          {
+            "recording": "r-real-mundo",
+            "seconds": 6
+          }
+        ]
+      ]
+    },
+    {
+      "id": "eterna-sonico",
+      "revision": 1,
+      "mode": "sonico",
+      "target": {
+        "kind": "node",
+        "id": "b03"
+      },
+      "voices": [
+        "v-vm6-eterna"
+      ],
+      "document": "/terminal/versiones/#n-b03",
+      "alternatives": [
+        [
+          {
+            "recording": "r-uray",
+            "seconds": 0
+          }
+        ]
+      ]
+    },
+    {
+      "id": "eterna-data",
+      "revision": 1,
+      "mode": "data",
+      "target": {
+        "kind": "node",
+        "id": "b03"
+      },
+      "voices": [
+        "v-vm6-eterna"
+      ],
+      "document": "/terminal/versiones/#n-b03",
+      "alternatives": [
+        [
+          {
+            "recording": "r-uray",
+            "seconds": 6
+          }
+        ]
+      ]
+    },
+    {
+      "id": "mierdallo-sonico",
+      "revision": 1,
+      "mode": "sonico",
+      "target": {
+        "kind": "node",
+        "id": "b05"
+      },
+      "voices": [
+        "v-vm6-mierdallo"
+      ],
+      "document": "/terminal/versiones/#n-b05",
+      "alternatives": [
+        [
+          {
+            "recording": "r-miseria",
+            "seconds": 4
+          }
+        ]
+      ]
+    },
+    {
+      "id": "mierdallo-data",
+      "revision": 1,
+      "mode": "data",
+      "target": {
+        "kind": "node",
+        "id": "b05"
+      },
+      "voices": [
+        "v-vm6-mierdallo"
+      ],
+      "document": "/terminal/versiones/#n-b05",
+      "alternatives": [
+        [
+          {
+            "recording": "r-miseria",
+            "seconds": 6
+          }
+        ]
+      ]
+    },
+    {
+      "id": "medallo-city-sonico",
+      "revision": 1,
+      "mode": "sonico",
+      "target": {
+        "kind": "node",
+        "id": "b06"
+      },
+      "voices": [
+        "v-vm6-medallo-city"
+      ],
+      "document": "/terminal/versiones/#n-b07",
+      "alternatives": [
+        [
+          {
+            "recording": "r-medallo",
+            "seconds": 0
+          }
+        ]
+      ]
+    },
+    {
+      "id": "medallo-city-data",
+      "revision": 1,
+      "mode": "data",
+      "target": {
+        "kind": "node",
+        "id": "b06"
+      },
+      "voices": [
+        "v-vm6-medallo-city"
+      ],
+      "document": "/terminal/versiones/#n-b07",
+      "alternatives": [
+        [
+          {
+            "recording": "r-medallo",
+            "seconds": 6
+          }
+        ]
+      ]
+    },
+    {
+      "id": "medellinnovation-sonico",
+      "revision": 1,
+      "mode": "sonico",
+      "target": {
+        "kind": "node",
+        "id": "b07"
+      },
+      "voices": [
+        "v-vm6-medellinnovation"
+      ],
+      "document": "/terminal/versiones/#n-b07",
+      "alternatives": [
+        [
+          {
+            "recording": "r-ciudad-futura",
+            "seconds": 0
+          }
+        ]
+      ]
+    },
+    {
+      "id": "medellinnovation-data",
+      "revision": 1,
+      "mode": "data",
+      "target": {
+        "kind": "node",
+        "id": "b07"
+      },
+      "voices": [
+        "v-vm6-medellinnovation"
+      ],
+      "document": "/terminal/versiones/#n-b07",
+      "alternatives": [
+        [
+          {
+            "recording": "r-ciudad-futura",
+            "seconds": 6
+          }
+        ]
+      ]
+    },
+    {
+      "id": "detroit-eterna-sonico",
+      "revision": 1,
+      "mode": "sonico",
+      "target": {
+        "kind": "relation",
+        "id": "rel-opt-detroit-eterna"
+      },
+      "voices": [
+        "v-vm6-detroit-eterna"
+      ],
+      "document": "/data/lecturas/relaciones/rel-opt-detroit-eterna/",
+      "alternatives": [
+        [
+          {
+            "recording": "r-uray",
+            "seconds": 4
+          }
+        ]
+      ]
+    },
+    {
+      "id": "desfile-1957-sonico",
+      "revision": 1,
+      "mode": "sonico",
+      "target": {
+        "kind": "event",
+        "id": "event-r4-desfile-1957"
+      },
+      "voices": [
+        "v-vm6-desfile-1957"
+      ],
+      "document": "/terminal/acontecimientos/#e-59",
+      "alternatives": [
+        [
+          {
+            "recording": "r-uray",
+            "seconds": 4
+          }
+        ]
+      ]
+    },
+    {
+      "id": "desfile-1957-data",
+      "revision": 1,
+      "mode": "data",
+      "target": {
+        "kind": "event",
+        "id": "event-r4-desfile-1957"
+      },
+      "voices": [
+        "v-vm6-desfile-1957"
+      ],
+      "document": "/terminal/acontecimientos/#e-59",
+      "alternatives": [
+        [
+          {
+            "recording": "r-uray",
+            "seconds": 6
+          }
+        ]
+      ]
+    }
+  ],
+  "passages": [
+    {
+      "id": "miseria-titulo",
+      "revision": 1,
+      "voice": "v-miseria",
+      "fragment": "metrallo-sonico",
+      "field": "título",
+      "text": "Miseria de Medallo",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://fertilmiseria.bandcamp.com/album/desplazados"
+    },
+    {
+      "id": "alias-metrallo",
+      "revision": 1,
+      "voice": "v-miseria",
+      "fragment": "metrallo-data",
+      "field": "nota editorial",
+      "text": "Medellín, Medallo y Metrallo aparecen con sus grafías propias.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "context"
+      },
+      "source": "https://revistavirtual.ucn.edu.co/index.php/RevistaUCN/article/download/553/1099/2731",
+      "locator": "Castañeda Naranjo y Henao Salazar, 2014, p. 87",
+      "publicExcerpt": "Medellín, Medallo y Metrallo aparecen con sus grafías propias.",
+      "author": "aleph::ch’ixi",
+      "attribution": "nota sobre las grafías documentadas"
+    },
+    {
+      "id": "maluma-titulo",
+      "revision": 1,
+      "voice": "v-maluma",
+      "fragment": "metrallo-sonico",
+      "field": "título",
+      "text": "Medallo City",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://www.youtube.com/watch?v=C9ZYquB3zq0",
+      "attribution": "título en la edición del artista"
+    },
+    {
+      "id": "convite",
+      "revision": 1,
+      "voice": "v-maluma",
+      "fragment": "metrallo-operacion",
+      "field": "nota de método",
+      "text": "El convite reúne trabajo y turnos para cuidar el agua.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "fixed"
+      },
+      "source": "https://bibliotecadigital.udea.edu.co/handle/10495/21743",
+      "locator": "Ríos Rivera, 2021, pp. 53–54",
+      "publicExcerpt": "El convite reúne trabajo y turnos para cuidar el agua.",
+      "author": "aleph::ch’ixi",
+      "attribution": "lectura de Ríos Rivera"
+    },
+    {
+      "id": "concierto-titulo",
+      "revision": 1,
+      "voice": "v-concierto",
+      "fragment": "primavera-sonico",
+      "field": "título",
+      "text": "Ciudad Primavera",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://jbalvin.com/blogs/news/made-in-medellin-ciudad-primavera-the-most-anticipated-concert-is-here"
+    },
+    {
+      "id": "montana-nota",
+      "revision": 1,
+      "voice": "v-montana",
+      "fragment": "ana-sonico",
+      "field": "nota editorial",
+      "text": "Desde la montaña se oyen las pavas.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "context"
+      },
+      "source": "medallo.city",
+      "publicExcerpt": "Desde la montaña se oyen las pavas.",
+      "author": "aleph::ch’ixi",
+      "attribution": "paráfrasis de una escucha en la montaña"
+    },
+    {
+      "id": "plomo-titulo",
+      "revision": 1,
+      "voice": "v-plomo",
+      "fragment": "metrallo-sonico",
+      "field": "título",
+      "text": "Plomo",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://granuja.bandcamp.com/track/plomo-prod-granuja",
+      "attribution": "título en la edición del artista"
+    },
+    {
+      "id": "plomo-consulta",
+      "revision": 1,
+      "voice": "v-plomo",
+      "fragment": "metrallo-sonico",
+      "field": "término de investigación",
+      "text": "amazónico",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "none"
+      },
+      "source": "https://granuja.bandcamp.com/track/plomo-prod-granuja",
+      "author": "aleph::ch’ixi"
+    },
+    {
+      "id": "villa-título",
+      "revision": 1,
+      "voice": "v-vm6-villa",
+      "fragment": "villa-sonico",
+      "field": "título",
+      "text": "Compai Diodoro (paseo)",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/78_compai-diodoro-my-pal-diodoro_buitrago-y-sus-muchachos-too-fuentes_gbia7036105b",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "villa-artista",
+      "revision": 1,
+      "voice": "v-vm6-villa",
+      "fragment": "villa-sonico",
+      "field": "artista",
+      "text": "Buitrago y sus Muchachos; compositor Toño Fuentes",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/78_compai-diodoro-my-pal-diodoro_buitrago-y-sus-muchachos-too-fuentes_gbia7036105b",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "villa-edición",
+      "revision": 1,
+      "voice": "v-vm6-villa",
+      "fragment": "villa-sonico",
+      "field": "edición",
+      "text": "Fuentes, disco de 78 rpm (Great 78 Project)",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/78_compai-diodoro-my-pal-diodoro_buitrago-y-sus-muchachos-too-fuentes_gbia7036105b",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "villa-cruce",
+      "revision": 1,
+      "voice": "v-vm6-villa",
+      "fragment": "villa-sonico",
+      "field": "nota",
+      "text": "El paseo del disco y el pregón escrito permiten preguntar por la voz que llega a la plaza en épocas distintas.",
+      "publicExcerpt": "El paseo del disco y el pregón escrito permiten preguntar por la voz que llega a la plaza en épocas distintas.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "context"
+      },
+      "source": "https://archive.org/details/78_compai-diodoro-my-pal-diodoro_buitrago-y-sus-muchachos-too-fuentes_gbia7036105b",
+      "author": "Visaje Machine",
+      "attribution": "Cruce de versiones"
+    },
+    {
+      "id": "detroit-título",
+      "revision": 1,
+      "voice": "v-vm6-detroit",
+      "fragment": "detroit-sonico",
+      "field": "título",
+      "text": "Real Mundo",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/1999-tribu-omerta-camajaneria",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "detroit-artista",
+      "revision": 1,
+      "voice": "v-vm6-detroit",
+      "fragment": "detroit-sonico",
+      "field": "artista",
+      "text": "Tribu Omerta",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/1999-tribu-omerta-camajaneria",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "detroit-edición",
+      "revision": 1,
+      "voice": "v-vm6-detroit",
+      "fragment": "detroit-sonico",
+      "field": "edición",
+      "text": "Camajanería",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/1999-tribu-omerta-camajaneria",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "detroit-cruce",
+      "revision": 1,
+      "voice": "v-vm6-detroit",
+      "fragment": "detroit-sonico",
+      "field": "nota",
+      "text": "Una pista de rap fechada en 1999 vuelve a poner el nombre de la ciudad industrial junto a un disco hecho para circular.",
+      "publicExcerpt": "Una pista de rap fechada en 1999 vuelve a poner el nombre de la ciudad industrial junto a un disco hecho para circular.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "context"
+      },
+      "source": "https://archive.org/details/1999-tribu-omerta-camajaneria",
+      "author": "Visaje Machine",
+      "attribution": "Cruce de versiones"
+    },
+    {
+      "id": "eterna-título",
+      "revision": 1,
+      "voice": "v-vm6-eterna",
+      "fragment": "eterna-sonico",
+      "field": "título",
+      "text": "Uray",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/MNE004_Arpa_Llaves",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "eterna-artista",
+      "revision": 1,
+      "voice": "v-vm6-eterna",
+      "fragment": "eterna-sonico",
+      "field": "artista",
+      "text": "Arpa",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/MNE004_Arpa_Llaves",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "eterna-edición",
+      "revision": 1,
+      "voice": "v-vm6-eterna",
+      "fragment": "eterna-sonico",
+      "field": "edición",
+      "text": "Llaves [MNE 004]",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/MNE004_Arpa_Llaves",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "eterna-cruce",
+      "revision": 1,
+      "voice": "v-vm6-eterna",
+      "fragment": "eterna-sonico",
+      "field": "nota",
+      "text": "Uray es la pista de La Eterna en el reproductor. Su edición de 2013 enlaza la bahía con una publicación de Monofónicos.",
+      "publicExcerpt": "Uray es la pista de La Eterna en el reproductor. Su edición de 2013 enlaza la bahía con una publicación de Monofónicos.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "context"
+      },
+      "source": "https://archive.org/details/MNE004_Arpa_Llaves",
+      "author": "Visaje Machine",
+      "attribution": "Cruce de versiones"
+    },
+    {
+      "id": "mierdallo-título",
+      "revision": 1,
+      "voice": "v-vm6-mierdallo",
+      "fragment": "mierdallo-sonico",
+      "field": "título",
+      "text": "Sacrilegio",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://www.discogs.com/release/3081973",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "mierdallo-artista",
+      "revision": 1,
+      "voice": "v-vm6-mierdallo",
+      "fragment": "mierdallo-sonico",
+      "field": "artista",
+      "text": "Parabellum",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://www.discogs.com/release/3081973",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "mierdallo-edición",
+      "revision": 1,
+      "voice": "v-vm6-mierdallo",
+      "fragment": "mierdallo-sonico",
+      "field": "edición",
+      "text": "Discos Fuentes · Especial-001",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://www.discogs.com/release/3081973",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "mierdallo-cruce",
+      "revision": 1,
+      "voice": "v-vm6-mierdallo",
+      "fragment": "mierdallo-sonico",
+      "field": "nota",
+      "text": "El disco figura en la lectura de No-Futuro. Fértil Miseria abre el recorrido desde Metrallo hacia Mierdallo por La Ciudad Podrida.",
+      "publicExcerpt": "El disco figura en la lectura de No-Futuro. Fértil Miseria abre el recorrido desde Metrallo hacia Mierdallo por La Ciudad Podrida.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "context"
+      },
+      "source": "https://www.discogs.com/release/3081973",
+      "author": "Visaje Machine",
+      "attribution": "Cruce de versiones"
+    },
+    {
+      "id": "medallo-city-título",
+      "revision": 1,
+      "voice": "v-vm6-medallo-city",
+      "fragment": "medallo-city-sonico",
+      "field": "título",
+      "text": "Medallo City",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://www.youtube.com/watch?v=C9ZYquB3zq0",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "medallo-city-artista",
+      "revision": 1,
+      "voice": "v-vm6-medallo-city",
+      "fragment": "medallo-city-sonico",
+      "field": "artista",
+      "text": "Maluma",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://www.youtube.com/watch?v=C9ZYquB3zq0",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "medallo-city-edición",
+      "revision": 1,
+      "voice": "v-vm6-medallo-city",
+      "fragment": "medallo-city-sonico",
+      "field": "edición",
+      "text": "Papi Juancho",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://www.youtube.com/watch?v=C9ZYquB3zq0",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "medallo-city-cruce",
+      "revision": 1,
+      "voice": "v-vm6-medallo-city",
+      "fragment": "medallo-city-sonico",
+      "field": "nota",
+      "text": "El nombre de la primera pista de Papi Juancho se vuelve aquí nombre de la Virtual Machine.",
+      "publicExcerpt": "El nombre de la primera pista de Papi Juancho se vuelve aquí nombre de la Virtual Machine.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "context"
+      },
+      "source": "https://www.youtube.com/watch?v=C9ZYquB3zq0",
+      "author": "Visaje Machine",
+      "attribution": "Cruce de versiones"
+    },
+    {
+      "id": "medellinnovation-título",
+      "revision": 1,
+      "voice": "v-vm6-medellinnovation",
+      "fragment": "medellinnovation-sonico",
+      "field": "título",
+      "text": "Ciudad Futura",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/MNF013DsumCiudadFutura",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "medellinnovation-artista",
+      "revision": 1,
+      "voice": "v-vm6-medellinnovation",
+      "fragment": "medellinnovation-sonico",
+      "field": "artista",
+      "text": "Dsum",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/MNF013DsumCiudadFutura",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "medellinnovation-edición",
+      "revision": 1,
+      "voice": "v-vm6-medellinnovation",
+      "fragment": "medellinnovation-sonico",
+      "field": "edición",
+      "text": "Ciudad Futura [MNF 013], Monofónicos Netlabel",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://archive.org/details/MNF013DsumCiudadFutura",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "medellinnovation-cruce",
+      "revision": 1,
+      "voice": "v-vm6-medellinnovation",
+      "fragment": "medellinnovation-sonico",
+      "field": "nota",
+      "text": "El título de Dsum y El Valle del Software ponen en circulación dos imágenes de una ciudad por venir.",
+      "publicExcerpt": "El título de Dsum y El Valle del Software ponen en circulación dos imágenes de una ciudad por venir.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "context"
+      },
+      "source": "https://archive.org/details/MNF013DsumCiudadFutura",
+      "author": "Visaje Machine",
+      "attribution": "Cruce de versiones"
+    },
+    {
+      "id": "detroit-eterna-título",
+      "revision": 1,
+      "voice": "v-vm6-detroit-eterna",
+      "fragment": "detroit-eterna-sonico",
+      "field": "título",
+      "text": "Ciudad Primavera",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://jbalvin.com/blogs/news/made-in-medellin-ciudad-primavera-the-most-anticipated-concert-is-here",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "detroit-eterna-artista",
+      "revision": 1,
+      "voice": "v-vm6-detroit-eterna",
+      "fragment": "detroit-eterna-sonico",
+      "field": "artista",
+      "text": "J Balvin",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://jbalvin.com/blogs/news/made-in-medellin-ciudad-primavera-the-most-anticipated-concert-is-here",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "detroit-eterna-edición",
+      "revision": 1,
+      "voice": "v-vm6-detroit-eterna",
+      "fragment": "detroit-eterna-sonico",
+      "field": "edición",
+      "text": "Made in Medellín",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://jbalvin.com/blogs/news/made-in-medellin-ciudad-primavera-the-most-anticipated-concert-is-here",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "detroit-eterna-cruce",
+      "revision": 1,
+      "voice": "v-vm6-detroit-eterna",
+      "fragment": "detroit-eterna-sonico",
+      "field": "nota",
+      "text": "El registro de Ciudad Primavera acompaña la lectura del paso de la producción a la imagen floral.",
+      "publicExcerpt": "El registro de Ciudad Primavera acompaña la lectura del paso de la producción a la imagen floral.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "context"
+      },
+      "source": "https://jbalvin.com/blogs/news/made-in-medellin-ciudad-primavera-the-most-anticipated-concert-is-here",
+      "author": "Visaje Machine",
+      "attribution": "Cruce de versiones"
+    },
+    {
+      "id": "desfile-1957-título",
+      "revision": 1,
+      "voice": "v-vm6-desfile-1957",
+      "fragment": "desfile-1957-sonico",
+      "field": "título",
+      "text": "Ciudad Primavera",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://jbalvin.com/blogs/news/made-in-medellin-ciudad-primavera-the-most-anticipated-concert-is-here",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "desfile-1957-artista",
+      "revision": 1,
+      "voice": "v-vm6-desfile-1957",
+      "fragment": "desfile-1957-sonico",
+      "field": "artista",
+      "text": "J Balvin",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://jbalvin.com/blogs/news/made-in-medellin-ciudad-primavera-the-most-anticipated-concert-is-here",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "desfile-1957-edición",
+      "revision": 1,
+      "voice": "v-vm6-desfile-1957",
+      "fragment": "desfile-1957-sonico",
+      "field": "edición",
+      "text": "Made in Medellín",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "metadata"
+      },
+      "source": "https://jbalvin.com/blogs/news/made-in-medellin-ciudad-primavera-the-most-anticipated-concert-is-here",
+      "attribution": "Crédito de la edición"
+    },
+    {
+      "id": "desfile-1957-cruce",
+      "revision": 1,
+      "voice": "v-vm6-desfile-1957",
+      "fragment": "desfile-1957-sonico",
+      "field": "nota",
+      "text": "Desde Ciudad Primavera se abre un dato fechado: el desfile oficial de silleteros de 1957.",
+      "publicExcerpt": "Desde Ciudad Primavera se abre un dato fechado: el desfile oficial de silleteros de 1957.",
+      "permissions": {
+        "store": true,
+        "index": true,
+        "public": "context"
+      },
+      "source": "https://jbalvin.com/blogs/news/made-in-medellin-ciudad-primavera-the-most-anticipated-concert-is-here",
+      "author": "Visaje Machine",
+      "attribution": "Cruce de versiones"
+    }
+  ],
+  "assets": [
+    {
+      "id": "cover-metrallo",
+      "kind": "image",
+      "uri": "/experiencia/caratulas/medellin-de-las-nieves.webp",
+      "caption": "Imagen de Desplazados",
+      "credit": "Fértil Miseria",
+      "source": "https://archive.org/details/fertil-miseria-desplazados",
+      "availability": "catálogo actual",
+      "alt": "Un niño sentado, rodeado de piernas. Debajo de la foto en sepia hay cuatro calaveras y la palabra Desplazados."
+    },
+    {
+      "id": "cover-primavera",
+      "kind": "image",
+      "uri": "/experiencia/caratulas/eterna-primavera.webp",
+      "caption": "Imagen de Llaves",
+      "credit": "Arpa",
+      "source": "https://archive.org/details/MNE004_Arpa_Llaves",
+      "availability": "catálogo actual",
+      "alt": "Una espiral blanca recorre una cruz escalonada azul. En el fondo moteado se lee Arpa, Llaves."
+    },
+    {
+      "id": "cover-ana",
+      "kind": "image",
+      "uri": "/experiencia/caratulas/origen.webp",
+      "caption": "Etiqueta de la grabación Victor",
+      "credit": "Trío Colombiano (Alejandro Wills, Alberto Escobar, Miguel Bocanegra) y José Corona",
+      "source": "https://archive.org/details/loc-jukebox-185681-pensando-en-t",
+      "availability": "catálogo actual",
+      "alt": "Etiqueta negra y dorada del disco Victor. Bajo el perro y el gramófono se lee Pensando en Ti, Habanera y 72322-A."
+    }
+  ]
+}

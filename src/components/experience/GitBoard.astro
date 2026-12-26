@@ -1,0 +1,41 @@
+---
+import { GIT_LANES, GIT_MAIN } from '../../graph/git-graph';
+import SectionPlayback from './SectionPlayback.astro';
+---
+<template id="git-view">
+ <div class="nav-git">
+  <div class="nav-mode-tools">
+   <input type="search" aria-label="Buscar en el Historial" placeholder="Buscar en el Historial"/>
+   <fieldset class="nav-facet" data-types><legend>Registros</legend>{[['all','Todos'],['node','Piezas'],['event','Acontecimientos']].map(([value,label])=><button type="button" value={value} aria-pressed={value==='all'?'true':'false'}>{label}</button>)}</fieldset>
+   <fieldset class="nav-facet nav-git-branches">
+    <legend>Familias</legend>
+    <button type="button">Todas</button>
+    {GIT_LANES.map(lane => <label style={`--ink:${lane.color}`}><input type="checkbox" checked/>{lane.label[0].toUpperCase()+lane.label.slice(1)}</label>)}
+   </fieldset>
+  </div>
+  <div class="nav-circuit-key nav-git-bar" role="group" aria-label="Versiones del Historial"><button type="button" aria-pressed="true">Todas</button><div class="nav-git-versions">{GIT_MAIN.map(() => <button type="button" aria-pressed="false"></button>)}</div></div>
+  <div class="nav-git-body">
+  <div class="nav-git-scroll">
+   <div class="nav-git-summary" hidden><div class="mc-section-heading"><h3></h3><SectionPlayback /></div><p></p><div class="nav-git-operations"></div></div>
+   <p class="nav-mode-status" role="status"><span></span> · ◇&nbsp;acontecimiento · ○&nbsp;pieza</p>
+   <div class="nav-git-log">
+    <svg aria-label="Ramas del Historial" role="group" tabindex="0" preserveAspectRatio="none"></svg>
+    <ol class="nav-git-rows" aria-label="Registros: flechas para recorrerlos"></ol>
+   </div>
+  </div>
+  {/* El eje de tiempo. Cada marca lleva a una versión o a un año; la banda dice qué parte se ve */}
+  <div class="nav-git-axis">
+   <div class="nav-git-order" role="group" aria-label="Orden de los registros">{[['version','Versión'],['date','Fecha']].map(([value,label])=><button type="button" value={value} aria-label={'Ordenar por '+label.toLowerCase()} aria-pressed={value==='version'?'true':'false'}>{label}</button>)}</div>
+   <div class="nav-git-track" role="group" aria-label="Eje de tiempo: saltar a una versión o a un año"><i></i></div>
+  </div>
+  </div>
+ </div>
+</template>
+<template id="git-row">
+ <li class="nav-git-row"><button type="button" tabindex="-1" aria-pressed="false"><span class="nav-git-row-top"><time></time><span></span></span><strong></strong><em></em></button></li>
+</template>
+<template id="git-marks"><svg>
+ <circle class="nav-git-marker" r="4"/>
+ <circle class="nav-git-marker" r="6"/>
+ <rect class="nav-git-marker" x="-3.5" y="-3.5" width="7" height="7" transform="rotate(45)"/>
+</svg></template>

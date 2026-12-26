@@ -1,0 +1,55 @@
+{
+  "formato": "grafo-de-ciudad/1",
+  "edicion": "ejemplo",
+  "titulo": "Puerto Ninguno",
+  "lugar": "Una ciudad que no existe",
+  "autoria": "Escribe aquí quién la hizo",
+  "ejemplo": "Puerto Ninguno es una ciudad de ejemplo. Sus piezas, sus fechas y sus fuentes son inventadas: cámbialas por las de un lugar de verdad y borra este aviso.",
+  "licencia": { "nombre": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es" },
+  "versiones": [
+    { "id": "v-muelle", "rotulo": "v0", "titulo": "El Muelle", "marco": "La ciudad que descargaba barcos" },
+    { "id": "v-torre", "rotulo": "v1", "titulo": "La Torre", "marco": "La ciudad que vende su vista al mar" }
+  ],
+  "senales": [
+    { "id": "s-sirena", "version": "v-muelle", "orden": 1, "titulo": "Sirena de niebla", "autoria": "Tono de ejemplo", "anio": "", "segundos": 6, "tono": [{ "hz": 110, "s": 1.6 }, { "hz": 0, "s": 0.8 }] },
+    { "id": "s-grua", "version": "v-muelle", "orden": 2, "titulo": "Grúa vieja", "autoria": "Tono de ejemplo", "anio": "", "segundos": 6, "tono": [{ "hz": 196, "s": 0.2 }, { "hz": 147, "s": 0.2 }, { "hz": 98, "s": 0.4 }, { "hz": 0, "s": 0.2 }] },
+    { "id": "s-ascensor", "version": "v-torre", "orden": 1, "titulo": "Ascensor de la torre", "autoria": "Tono de ejemplo", "anio": "", "segundos": 6, "tono": [{ "hz": 523, "s": 0.3 }, { "hz": 659, "s": 0.3 }, { "hz": 784, "s": 0.6 }, { "hz": 0, "s": 0.6 }] },
+    { "id": "s-viento", "version": "", "orden": null, "titulo": "Viento en los cables", "autoria": "Tono de ejemplo", "anio": "", "segundos": 6, "tono": [{ "hz": 330, "s": 0.9 }, { "hz": 349, "s": 0.9 }, { "hz": 311, "s": 1.2 }] }
+  ],
+  "piezas": [
+    { "id": "v-muelle", "titulo": "El Muelle", "subtitulo": "Versión v0", "versiones": [], "resumen": "La sirena ordena el día. Quien vive aquí sabe la hora por los barcos y no por el reloj.", "alcance": "Es una lectura de la ciudad, no su comienzo.", "estatuto": "lectura", "abre_con": [{ "senales": ["s-sirena"], "cuantas": 1 }], "afirmaciones": [], "fuentes": [] },
+    { "id": "p-turno", "titulo": "Turno de noche", "subtitulo": "Regla", "versiones": ["v-muelle"], "resumen": "La ciudad reparte la noche en turnos. Al que no lo cumple lo borra de la lista del día siguiente.", "estatuto": "lectura", "abre_con": [{ "senales": ["s-sirena"], "cuantas": 1 }], "afirmaciones": ["a-lista"], "fuentes": ["f-cuaderno"] },
+    { "id": "p-grua", "titulo": "Grúa n.º 3", "subtitulo": "Infraestructura", "versiones": ["v-muelle"], "resumen": "La última grúa del puerto. Ya no carga, y su chirrido sigue marcando el mediodía.", "estatuto": "documentada", "abre_con": [{ "senales": ["s-grua"], "cuantas": 1 }], "afirmaciones": ["a-grua"], "fuentes": ["f-cuaderno"] },
+    { "id": "p-barrio", "titulo": "Barrio de las Redes", "subtitulo": "Lugar", "versiones": ["v-muelle", "v-torre"], "resumen": "Las casas donde se remendaban redes. En la v1 aparecen en el plano como terreno libre.", "alcance": "El plano no prueba que el barrio estuviera vacío.", "estatuto": "lectura", "abre_con": [{ "senales": ["s-sirena", "s-grua", "s-ascensor"], "cuantas": 2 }], "afirmaciones": ["a-plano", "a-familias"], "fuentes": ["f-plano"] },
+    { "id": "v-torre", "titulo": "La Torre", "subtitulo": "Versión v1", "versiones": [], "resumen": "Todo sube con una melodía de tres notas. Desde arriba el puerto parece quieto.", "estatuto": "lectura", "abre_con": [{ "senales": ["s-ascensor"], "cuantas": 1 }], "afirmaciones": [], "fuentes": [] },
+    { "id": "p-mirador", "titulo": "Mirador", "subtitulo": "Interfaz", "versiones": ["v-torre"], "resumen": "Una ventana que cobra entrada para mostrar el mar.", "estatuto": "lectura", "abre_con": [{ "senales": ["s-ascensor"], "cuantas": 1 }], "afirmaciones": ["a-plano"], "fuentes": ["f-plano"] },
+    { "id": "p-cable", "titulo": "Cable común", "subtitulo": "Conexión de las dos versiones", "versiones": [], "resumen": "Los mismos cables que movían la grúa sostienen la antena de la torre.", "estatuto": "arquitectura", "abre_con": [{ "senales": ["s-viento"], "cuantas": 1 }], "afirmaciones": [], "fuentes": [] }
+  ],
+  "conexiones": [
+    { "id": "c-1", "desde": "v-muelle", "hacia": "p-turno", "tipo": "contiene", "rotulo": "reparte la noche", "explicacion": "La sirena abre y cierra cada turno.", "estatuto": "lectura", "afirmaciones": ["a-lista"], "fuentes": ["f-cuaderno"] },
+    { "id": "c-2", "desde": "v-muelle", "hacia": "p-grua", "tipo": "contiene", "rotulo": "carga y descarga", "explicacion": "La grúa era la mano del puerto.", "estatuto": "lectura", "afirmaciones": [], "fuentes": [] },
+    { "id": "c-3", "desde": "p-turno", "hacia": "p-barrio", "tipo": "sostiene", "rotulo": "de aquí salían los turnos", "explicacion": "Quien cargaba de noche remendaba de día.", "estatuto": "lectura", "afirmaciones": [], "fuentes": [] },
+    { "id": "c-4", "desde": "p-barrio", "hacia": "v-torre", "tipo": "borra", "rotulo": "lo que el plano deja en blanco", "explicacion": "La torre se dibuja sobre el barrio y no lo nombra.", "estatuto": "lectura", "afirmaciones": ["a-plano"], "fuentes": ["f-plano"] },
+    { "id": "c-5", "desde": "v-torre", "hacia": "p-mirador", "tipo": "contiene", "rotulo": "abre la ventana", "explicacion": "El ascensor solo se detiene arriba.", "estatuto": "lectura", "afirmaciones": [], "fuentes": [] },
+    { "id": "c-6", "desde": "p-grua", "hacia": "p-cable", "tipo": "hereda", "rotulo": "deja sus cables", "explicacion": "Lo que cargó barcos ahora carga señal.", "estatuto": "arquitectura", "afirmaciones": [], "fuentes": [] },
+    { "id": "c-7", "desde": "p-cable", "hacia": "v-torre", "tipo": "hereda", "rotulo": "sostiene la antena", "explicacion": "La v1 corre sobre piezas de la v0.", "estatuto": "arquitectura", "afirmaciones": [], "fuentes": [] }
+  ],
+  "afirmaciones": [
+    { "id": "a-lista", "texto": "El cuaderno anota tres turnos por noche.", "clase": "hecho", "estatuto": "apoyada", "apoyos": [{ "fuente": "f-cuaderno", "localizador": "p. 4", "sentido": "sostiene" }] },
+    { "id": "a-grua", "texto": "La grúa n.º 3 paró en 1987.", "clase": "hecho", "estatuto": "apoyada", "apoyos": [{ "fuente": "f-cuaderno", "localizador": "p. 31", "sentido": "sostiene" }] },
+    { "id": "a-plano", "texto": "El plano de 2004 marca el barrio como «terreno libre».", "clase": "hecho", "estatuto": "apoyada", "apoyos": [{ "fuente": "f-plano", "localizador": "lámina 2", "sentido": "sostiene" }] },
+    { "id": "a-familias", "texto": "¿Cuántas familias vivían allí cuando se dibujó el plano?", "clase": "lectura", "estatuto": "pregunta", "apoyos": [] }
+  ],
+  "fuentes": [
+    { "id": "f-cuaderno", "tipo": "archivo", "titulo": "Ejemplo: cuaderno de turnos del puerto", "autoria": "Fuente inventada", "anio": "1987", "repositorio": "", "localizador": "", "url": "", "nota": "Cámbiala por una que se pueda consultar." },
+    { "id": "f-plano", "tipo": "plano", "titulo": "Ejemplo: plano de la torre", "autoria": "Fuente inventada", "anio": "2004", "repositorio": "", "localizador": "", "url": "", "nota": "Cámbiala por una que se pueda consultar." }
+  ],
+  "acontecimientos": [
+    { "id": "e-grua", "titulo": "La grúa n.º 3 para", "tipo": "suceso", "desde": "1987", "hasta": "", "fecha": "1987", "alcance": "", "piezas": ["p-grua"], "conexiones": [], "afirmaciones": ["a-grua"] },
+    { "id": "e-plano", "titulo": "Se dibuja el plano de la torre", "tipo": "obra", "desde": "2004", "hasta": "", "fecha": "2004", "alcance": "", "piezas": ["p-barrio", "v-torre"], "conexiones": ["c-4"], "afirmaciones": ["a-plano"] }
+  ],
+  "glosario": [
+    { "id": "g-version", "termino": "Versión", "familia": "Modelo", "definicion": "Una manera de organizarse la ciudad que sigue corriendo junto a las otras.", "aqui": "El Muelle y La Torre.", "alias": [] },
+    { "id": "g-senal", "termino": "Señal", "familia": "Modelo", "definicion": "Un sonido que abre una lectura cuando se escucha.", "aqui": "Cuatro tonos que la página hace sola.", "alias": [] }
+  ]
+}

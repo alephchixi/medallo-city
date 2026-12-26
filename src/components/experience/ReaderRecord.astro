@@ -1,0 +1,29 @@
+---
+import type { TerminalEntry } from '../../graph/terminal';
+import { consoleAddress } from '../../domain/console-address.mjs';
+import { readerRecord, type RecordLine } from '../../domain/reader-record';
+interface Props { entry: TerminalEntry }
+// La misma ficha que arma terminal-document.js en la consola, para el pasaje de cada versión
+const { entry } = Astro.props, record = readerRecord(entry);
+const to = (href: string) => consoleAddress(href) ?? href;
+const doc = (href: string) => (href.startsWith('/terminal/fuentes/#') ? href : undefined);
+const tail = (l: RecordLine) => [l.after, l.note].filter(Boolean).join(' · ');
+---
+<section class="vm-record" aria-label={entry.title}>
+  <h3>{entry.title}</h3>
+  {entry.subtitle && <p class="vm-credit">{entry.subtitle}</p>}
+  {record.place.length > 0 && <div class="fi-place">{record.place.map(l => <p><small>{l.mark}</small> {l.href ? <a href={to(l.href)}>{l.text}</a> : l.text}</p>)}</div>}
+  {entry.body && <p>{entry.body}</p>}
+  {entry.note && <p>{entry.note}</p>}
+  {record.sections.map(section => <section data-part={section.id}>
+    {section.title && <h4>{section.title}{section.count ? ` (${section.count})` : ''}</h4>}
+    {section.note && <p class="fi-note">{section.note}</p>}
+    {section.parts.map(part => <>
+      {part.title && section.parts.length > 1 && <h5>{part.title}</h5>}
+      {part.lines.map(l => l.cites ? <div class="fi-claim"><p>{l.mark && <><small>{l.mark}</small> </>}{l.text}</p>{l.cites.length > 0 && <p class="fi-cite">{l.cites.map((c, i) => <>{i > 0 && '; '}{c.href ? <a href={to(c.href)} data-doc={doc(c.href)}>{c.text}</a> : c.text}{c.after && `, ${c.after}`}</>)}</p>}</div>
+        : section.id === 'conexiones' ? <div class="fi-tie"><p><a href={to(l.href!)}>{l.text}</a>{l.mark && <> <small>{l.mark}</small></>}{l.after && <> <span>{l.after}</span></>}</p>{l.note && <p>{l.note}</p>}</div>
+        : <p>{l.mark && <><small>{l.mark}</small> </>}{l.href ? <a href={to(l.href)} data-doc={doc(l.href)}>{l.text}</a> : l.text}{tail(l) && ` · ${tail(l)}`}</p>)}
+    </>)}
+  </section>)}
+  {record.links.length > 0 && <nav class="fi-links" aria-label="La misma pieza en el Visor">{record.links.map(l => <a href={to(l.href)}>{l.label[0]!.toUpperCase() + l.label.slice(1)}</a>)}</nav>}
+</section>

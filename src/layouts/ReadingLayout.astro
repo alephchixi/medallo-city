@@ -1,0 +1,36 @@
+---
+/* La lectura: un documento sin JavaScript, con sus zonas y títulos en orden, en claro u oscuro según el equipo. */
+import '../styles/fonts.css';
+import '../styles/lectura.css';
+import { chapters, READING_PATH } from '../graph/reading';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, '/'), url = new URL(path, 'https://medallo.city').href;
+// Cada capítulo lleva arriba el camino de vuelta, que no se va al bajar, y al final el anterior y el siguiente
+const here = chapters.findIndex((c) => c.path === path), before = chapters[here - 1], after = here >= 0 ? chapters[here + 1] : undefined;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" type="image/png" href="/navigator/icon.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content="es_CO" />
+  </head>
+  <body>
+    <a class="skip" href="#texto">Saltar al texto</a>
+    {here >= 0 && <nav class="bar" aria-label="Dónde estás"><a href={READING_PATH}>Lectura completa</a> <span aria-hidden="true">/</span> <a href="#arriba">{chapters[here].title}</a></nav>}
+    <div id="arriba"></div>
+    <slot name="top" />
+    <main id="texto" tabindex="-1"><slot /></main>
+    {here >= 0 && <nav class="turn" aria-label="Otros capítulos">{before && <a href={before.path} rel="prev">Anterior: {before.title}</a>}{after && <a href={after.path} rel="next">Siguiente: {after.title}</a>}</nav>}
+    <footer><p><a href="/lectura/">Lectura completa</a> · <a href="/lectura/como-se-hizo/">Cómo se hizo</a> · <a href="/?decodificado=todo">La consola con todo abierto</a> · <a href="/">La consola, para abrirla escuchando</a></p></footer>
+  </body>
+</html>

@@ -1,0 +1,60 @@
+---
+import { ampliacion } from '../../../data/lector/ampliacion';
+import { paths } from '../../../data/lector/cruces';
+import Crossing from '../../../components/experience/Crossing.astro';
+import pilot from '../../../data/lector/piloto.json';
+import { lecturas } from '../../../data/lector/lecturas';
+import { activeFolios, historical } from '../../../data/lector/manifest';
+import { concordanceRows } from '../../../domain/reader-model.mjs';
+import { methodEntries, terminalEntries } from '../../../graph/terminal';
+import { defaultRepository as repo } from '../../../graph/repository';
+import ReaderRecord from '../../../components/experience/ReaderRecord.astro';
+import LOG from '../../../texts/metodo/log-de-reversa.md?raw';
+
+import { versionFolios } from '../../../data/lector/versiones';
+import VersionFolio from '../../../components/experience/VersionFolio.astro';
+
+export const partial = true;
+export const getStaticPaths = () => [...activeFolios, ...historical].map(fragmento => ({ params: { fragmento } }));
+const id = Astro.params.fragmento!;
+const versionFolio = versionFolios.find(f => f.id === id);
+const fragment = pilot.fragments.find(f => f.id === id)!;
+const reading = lecturas[id] ?? ampliacion[id];
+const editions = new Map(pilot.editions.filter(e => e.active).map(e => [e.id, e]));
+const voiced = new Map(concordanceRows(pilot, 'public').filter(r => r.fragment === id && r.field === 'título').map(r => [r.voice, r]));
+const record = fragment?.mode === 'data' ? terminalEntries(repo, LOG).find(e => e.href === fragment.document) : undefined;
+if (fragment?.mode === 'data' && !record) throw new Error('Falta la ficha documental de ' + id);
+const sonic = fragment?.mode === 'sonico';
+const video = pilot.media.find(m => m.kind === 'video' && m.active && m.edition === voiced.get('v-maluma')?.edition);
+const metrallo = id === 'metrallo-sonico';
+const recording = pilot.recordings.find(r => r.id === fragment?.alternatives[0][0].recording)!;
+const primary = voiced.values().next().value;
+const edition = editions.get(ampliacion[id] && primary ? primary.edition : recording?.edition ?? '');
+const method = fragment?.method?.split(' · ');
+const log = method && methodEntries(LOG).find(e => e.href === method[1]);
+const versionRecord = versionFolio?.stage === 2 ? terminalEntries(repo, LOG).find(e => e.anchor === 'n-' + versionFolio.target.id) : undefined;
+---
+{versionFolio ? <VersionFolio folio={versionFolio} record={versionRecord} /> : <section class="vm-folio" data-folio={id} id={id}>
+  <header data-voice-reading={ampliacion[id] ? primary?.voice : undefined}><h2>{reading.titulo}</h2></header>
+  {(!metrallo || voiced.has('v-miseria') && voiced.has('v-maluma')) && reading.prosa.map(p => <p>{p}</p>)}
+  {reading.citas?.map(cita => <blockquote>«{cita}»</blockquote>)}
+  {sonic && edition && !ampliacion[id] && <a data-compare={edition.id} href={'/?mode=git&node='+fragment.target.id}>Comparar tiempos</a>}
+  {id === 'primavera-sonico' && voiced.has('v-concierto') && <p><a href={voiced.get('v-concierto')!.source} target="_blank" rel="noopener">J Balvin · anuncio del concierto, 2025</a></p>}
+  {reading.referencias?.map(([label, href]) => <p class="vm-credit"><a href={href} target="_blank" rel="noopener">{label}</a></p>)}
+  {metrallo && ['v-maluma','v-plomo'].map(key => {
+    const row = voiced.get(key);
+    if (!row) return null;
+    return <details class="vm-voice" data-voice-reading={key}><summary>Otra voz · {row.artist}</summary>
+      <h3>{row.title}</h3>
+      <p>{key === 'v-plomo' ? 'Un pasaje de Granuja vuelve en el recuerdo bajo el título «Plata o Plomo». En Obra Negra, la quinta pista se llama «Plomo». «Plata o plomo» también nombra el marco de Metrallo en la máquina.' : 'En Papi Juancho, Maluma llama «Medallo City» a la ciudad. Lee otra vez el título de Fértil Miseria con ese City en el oído.'}</p>
+      <a data-compare={row.edition} href={'/?mode=git&node='+fragment.target.id}>Comparar tiempos de esta voz</a>
+      {key === 'v-maluma' && video && <button type="button" class="mc-key" data-reader-video={video.id}>Ver el video</button>}
+      <a href={row.source} target="_blank" rel="noopener">{row.artist} · {row.release}, {editions.get(row.edition)!.year} · {row.locator}</a>
+    </details>;
+  })}
+  {reading.jav && <aside class="vm-jav"><blockquote>{reading.jav}</blockquote><cite>{method?.[0]}</cite></aside>}
+  {record && <details class="vm-contextual"><summary>Registro y fuentes · {record.title}</summary>
+  <ReaderRecord entry={record} />
+  </details>}
+{paths[id] && <Crossing id={id} />}
+</section>}

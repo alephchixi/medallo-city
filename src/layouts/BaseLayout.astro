@@ -1,0 +1,56 @@
+---
+/* Medallo City — Layout Base del Shell Contenedor de la consola (/) y de la página de error. Sin cabecera, aviso
+ * ni scripts de las páginas de lectura retiradas. */
+
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Tipografías que conviene precargar en esta página (rutas bajo /fonts/). */
+  preloadFonts?: string[];
+}
+
+const {
+  title,
+  description = 'Medallo City Navigator: Medellín como ciudad-computadora que se abre escuchando.',
+  preloadFonts = ['/fonts/ibm-plex/ibm-plex-sans-latin-400-normal.woff2']
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+
+    <title>{currentPath === '/' ? title : title + ' | Medallo City Navigator'}</title>
+    {/* Zero-CDN: tipografías autoalojadas, sin scripts de terceros */}
+    {preloadFonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    {/* La página de error no tiene dirección canónica propia (/404/ no existe) */}
+    {!/^\/404(\.html|\/)?$/.test(currentPath) && <link rel="canonical" href={new URL(currentPath, Astro.site ?? 'https://medallo.city').href} />}
+    <link rel="icon" type="image/png" href="/navigator/icon.png" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main-content" class="sr-only focus:not-sr-only">Saltar al contenido principal</a>
+
+    <main id="main-content" class="system-main">
+      <slot />
+    </main>
+
+  </body>
+</html>
+
+<style>
+  .system-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+</style>

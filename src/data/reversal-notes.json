@@ -1,0 +1,2052 @@
+[
+ {
+  "id": "journey-historico-paso-1",
+  "owner": "territorio",
+  "title": "Sustrato sin fecha",
+  "text": "Umbral contextual: laderas y río sostienen la lectura. No se asigna una fecha geológica ni un origen cronológico a estas piezas.",
+  "nodeIds": [
+   "territorio",
+   "territorio-montanas",
+   "territorio-rio-medellin"
+  ],
+  "relationIds": [],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-ana",
+  "owner": "init-ana-metellinum",
+  "title": "Iglesia de Aná consagrada como parroquia",
+  "text": "INIT, 1659: Álvarez sitúa en el sitio de libres de Aná una iglesia consagrada como parroquia. La v0 empieza con un sitio, no con una villa.",
+  "nodeIds": [
+   "init-ana-metellinum"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-r4-ana-parroquia"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-auto-villa",
+  "owner": "b01",
+  "title": "Auto de erección de la villa",
+  "text": "v0.1, 2 de noviembre de 1675: Aguinaga erige el sitio de Aná como villa. Metellinum entra como dependencia colonial.",
+  "nodeIds": [
+   "b01",
+   "ext-metellinum",
+   "framework-b01"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-r4-auto-villa"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-tacita-1846",
+  "owner": "b01",
+  "title": "Medellín comparada con una tacita de plata",
+  "text": "1846: los forasteros comparan la ciudad limpia con una tacita de plata. El framework de la Villa recibe su nombre.",
+  "nodeIds": [
+   "b01",
+   "b01-limpieza"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-r4-tacita-1846"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-2",
+  "owner": "b01",
+  "title": "Obras del Camellón de Guayaquil",
+  "text": "El camellón de Guayaquil (1856–1858) abre el acceso sur y prepara la contraciudad.",
+  "nodeIds": [
+   "b01",
+   "b02-ferrocarril",
+   "mod-guayaquil",
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [
+   "rel-isc3-ferro-guayaquil"
+  ],
+  "eventIds": [
+   "event-isc2-camellon"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-3",
+  "owner": "b02",
+  "title": "Contrato del Ferrocarril de Antioquia",
+  "text": "Commit de circulación: el contrato de 1874 abre el Ferrocarril de Antioquia y acelera la v0.2.",
+  "nodeIds": [
+   "b02",
+   "b02-ferrocarril",
+   "mod-guayaquil"
+  ],
+  "relationIds": [
+   "rel-isc3-ferro-guayaquil"
+  ],
+  "eventIds": [
+   "event-isc2-ferro-contrato"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-4",
+  "owner": "b01",
+  "title": "Consolidación urbana de Guayaquil según González",
+  "text": "Guayaquil se consolida hacia 1905 junto al mercado y las obras de canalización: la contraciudad toma forma urbana.",
+  "nodeIds": [
+   "b01",
+   "b02-ferrocarril",
+   "b02-industria-discografica",
+   "mod-guayaquil"
+  ],
+  "relationIds": [
+   "rel-isc3-ferro-guayaquil",
+   "rel-isc3-discos-guayaquil"
+  ],
+  "eventIds": [
+   "event-isc2-guayaquil-consolidacion"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-coltejer",
+  "owner": "b02",
+  "title": "Fundación de Coltejer",
+  "text": "v0.2, 22 de octubre de 1907: la escritura de Coltejer abre la ciudad textil de La Pequeña Detroit.",
+  "nodeIds": [
+   "b02",
+   "b02-industria-textil",
+   "framework-b02"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-r4-coltejer-1907"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-5",
+  "owner": "b02",
+  "title": "Inauguración del túnel de La Quiebra",
+  "text": "La Quiebra (1929) atraviesa la cordillera: el valle queda conectado y la ciudad fábrica acelera.",
+  "nodeIds": [
+   "b02",
+   "b02-ferrocarril",
+   "mod-guayaquil"
+  ],
+  "relationIds": [
+   "rel-isc3-ferro-guayaquil"
+  ],
+  "eventIds": [
+   "event-isc2-quiebra"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-6",
+  "owner": "b02",
+  "title": "Inicio de Guadalupe I",
+  "text": "Guadalupe I (1932): la energía de cuencas regionales empieza a alimentar la ciudad industrial.",
+  "nodeIds": [
+   "b02",
+   "b02-epm",
+   "b02-hidroelectricidad",
+   "psu",
+   "territorio-rio-medellin"
+  ],
+  "relationIds": [
+   "rel-rio-hidroelectricidad",
+   "rel-hidro-epm",
+   "rel-isc3-hidro-psu"
+  ],
+  "eventIds": [
+   "event-isc2-guadalupe-i"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-7",
+  "owner": "b02",
+  "title": "Iniciativa vinculada a Codiscos según Arias",
+  "text": "Codiscos nace como iniciativa en 1950: la ciudad empieza a fabricar discos.",
+  "nodeIds": [
+   "b02",
+   "b02-industria-discografica"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-isc2-codiscos-iniciativa"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-8",
+  "owner": "b02",
+  "title": "Constitución formal de Codiscos según Arias",
+  "text": "Codiscos se constituye en 1954: el prensado y la distribución se vuelven empresa.",
+  "nodeIds": [
+   "b02",
+   "b02-industria-discografica"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-isc2-codiscos-formal"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-epm",
+  "owner": "b02",
+  "title": "Creación de EPM",
+  "text": "Commit del 6 de agosto de 1955: el Acuerdo 58 reúne agua, alcantarillado, energía y telecomunicaciones en EPM.",
+  "nodeIds": [
+   "b02",
+   "b02-epm"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-r4-epm-1955"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-desfile",
+  "owner": "b03",
+  "title": "Desfile oficial de silleteros",
+  "text": "v1.5, 1957: el desfile oficial de silleteros se liga a la Feria de las Flores. La Eterna optimiza la imagen de la ciudad fabril.",
+  "nodeIds": [
+   "b03",
+   "b03-feria",
+   "framework-b03"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-r4-desfile-1957"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-9",
+  "owner": "b05",
+  "title": "Publicación del Primer Manifiesto Nadaísta",
+  "text": "El Primer Manifiesto Nadaísta (1958): desacato escrito contra el orden consagrado. El año viene del crédito editorial.",
+  "nodeIds": [
+   "b05",
+   "b05-nadaismo"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-isc2-manifiesto"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-10",
+  "owner": "b02",
+  "title": "Inicio del Combo según su historia oficial",
+  "text": "El Combo de las Estrellas comienza en 1975, según su propia historia, con el aval de Codiscos: la Música Caliente entra al repertorio local.",
+  "nodeIds": [
+   "b02",
+   "b02-industria-discografica",
+   "io-miami"
+  ],
+  "relationIds": [
+   "rel-miami-io-disqueras"
+  ],
+  "eventIds": [
+   "event-isc2-combo"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-11",
+  "owner": "b02",
+  "title": "Cierre de Guadalupe I y II según EPM",
+  "text": "Guadalupe I y II cierran en 1985 y sus unidades se reinstalan en Sonsón: la infraestructura regional cambia de lugar.",
+  "nodeIds": [
+   "b02",
+   "b02-epm",
+   "b02-hidroelectricidad",
+   "psu",
+   "territorio-rio-medellin"
+  ],
+  "relationIds": [
+   "rel-rio-hidroelectricidad",
+   "rel-hidro-epm",
+   "rel-isc3-hidro-psu"
+  ],
+  "eventIds": [
+   "event-isc2-guadalupe-cierre"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-12",
+  "owner": "territorio-calles-edificios",
+  "title": "Codificación de barrios y vías en Acuerdo 38",
+  "text": "Acuerdo 38 de 1990: la ciudad numera barrios y vías desde Colombia con Palacé. La capa Dirección queda escrita.",
+  "nodeIds": [
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-isc2-nomenclatura"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-rodrigo",
+  "owner": "b05",
+  "title": "Rodrigo D. No futuro",
+  "text": "Crash, 1990: Rodrigo D. No futuro, de Víctor Gaviria, da nombre al framework de Mierdallo.",
+  "nodeIds": [
+   "b05",
+   "b05-no-futuro",
+   "framework-b05"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-r4-rodrigo-1990"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-13",
+  "owner": "b02-ferrocarril",
+  "title": "Metro: inicio comercial Niquía–Poblado",
+  "text": "Metro, 1995: abre el trayecto Niquía–Poblado y la ciudad vuelve a correr sobre rieles.",
+  "nodeIds": [
+   "b02-ferrocarril",
+   "b06",
+   "b06-reordenamientos",
+   "infra-metro-medellin",
+   "mod-medayork",
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [
+   "rel-isc3-metro-1",
+   "rel-isc3-metro-2",
+   "rel-isc3-metro-3",
+   "rel-isc3-metro-4"
+  ],
+  "eventIds": [
+   "event-isc2-metro"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-14",
+  "owner": "b02-ferrocarril",
+  "title": "Metro: Línea K",
+  "text": "Línea K, 2004: el cable sube a las laderas.",
+  "nodeIds": [
+   "b02-ferrocarril",
+   "b06",
+   "b06-reordenamientos",
+   "infra-metro-medellin",
+   "mod-medayork",
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [
+   "rel-isc3-metro-1",
+   "rel-isc3-metro-2",
+   "rel-isc3-metro-3",
+   "rel-isc3-metro-4"
+  ],
+  "eventIds": [
+   "event-isc2-metro-k"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-15",
+  "owner": "b02-ferrocarril",
+  "title": "Metro: Línea J",
+  "text": "Línea J, 2008: un segundo cable conecta otras laderas con el sistema.",
+  "nodeIds": [
+   "b02-ferrocarril",
+   "b06",
+   "b06-reordenamientos",
+   "infra-metro-medellin",
+   "mod-medayork",
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [
+   "rel-isc3-metro-1",
+   "rel-isc3-metro-2",
+   "rel-isc3-metro-3",
+   "rel-isc3-metro-4"
+  ],
+  "eventIds": [
+   "event-isc2-metro-j"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-hp",
+  "owner": "b07",
+  "title": "HP llega a Medellín; comienza Ruta N",
+  "text": "v3.0, julio de 2010: HP anuncia un centro global de servicios y comienza Ruta N. La innovación sale a la superficie.",
+  "nodeIds": [
+   "b07",
+   "ext-silicon-valley",
+   "framework-b07"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-r4-hp-ruta-n-2010"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-16",
+  "owner": "api-ultrarresistencia",
+  "title": "Medayork: primer puesto registrado por Radiónica",
+  "text": "Medayork en el primer puesto de Radiónica (11 de febrero de 2012): el barrio reescribe el nombre de Nueva York.",
+  "nodeIds": [
+   "api-ultrarresistencia",
+   "b01",
+   "b04",
+   "b06",
+   "mod-medayork",
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [
+   "rel-f11-ten-ultra-medayork",
+   "rel-isc3-medayork-calles"
+  ],
+  "eventIds": [
+   "event-isc2-medayork-radio"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-17",
+  "owner": "b06-innovacion",
+  "title": "Anuncio de City of the Year",
+  "text": "City of the Year (1 de marzo de 2013): el premio que se vuelve eslogan de la v3.0.",
+  "nodeIds": [
+   "b06-innovacion",
+   "b07"
+  ],
+  "relationIds": [
+   "rel-isc3-premio-medellinnovation"
+  ],
+  "eventIds": [
+   "event-isc2-city-year"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-18",
+  "owner": "api-ultrarresistencia",
+  "title": "Anuncio contemporáneo del álbum Medayork",
+  "text": "Anuncio del álbum Medayork (11 de julio de 2013): ocho cortes con Polen Records.",
+  "nodeIds": [
+   "api-ultrarresistencia",
+   "b01",
+   "b04",
+   "mod-medayork"
+  ],
+  "relationIds": [
+   "rel-f11-ten-ultra-medayork"
+  ],
+  "eventIds": [
+   "event-isc2-medayork-album"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-19",
+  "owner": "api-ultrarresistencia",
+  "title": "Medayork: ficha de edición digital",
+  "text": "Medayork, edición digital de 2015: el nombre circula como ficha de catálogo.",
+  "nodeIds": [
+   "api-ultrarresistencia",
+   "b01",
+   "b04",
+   "mod-medayork"
+  ],
+  "relationIds": [
+   "rel-f11-ten-ultra-medayork"
+  ],
+  "eventIds": [
+   "event-isc2-medayork-digital"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-20",
+  "owner": "b02-ferrocarril",
+  "title": "Tranvía de Ayacucho: operación comercial",
+  "text": "Tranvía de Ayacucho, 2016: el tranvía se suma al sistema de transporte.",
+  "nodeIds": [
+   "b02-ferrocarril",
+   "b06",
+   "b06-reordenamientos",
+   "infra-metro-medellin",
+   "mod-medayork",
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [
+   "rel-isc3-metro-1",
+   "rel-isc3-metro-2",
+   "rel-isc3-metro-3",
+   "rel-isc3-metro-4"
+  ],
+  "eventIds": [
+   "event-isc2-ayacucho"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-cti",
+  "owner": "b07",
+  "title": "Distrito Especial de Ciencia, Tecnología e Innovación",
+  "text": "14 de julio de 2021: el Acto Legislativo 01 organiza a Medellín como distrito de innovación. La v3.0 crea la Virtual Machine.",
+  "nodeIds": [
+   "b07",
+   "framework-b07",
+   "b06"
+  ],
+  "relationIds": [
+   "rel-r4-b07-b06-vm"
+  ],
+  "eventIds": [
+   "event-r4-distrito-cti-2021"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-marca",
+  "owner": "b06",
+  "title": "Elección de la marca «Medellín, aquí todo florece»",
+  "text": "9 de noviembre de 2021: la Alcaldía elige la marca de ciudad. El framework de la VM florece como imagen.",
+  "nodeIds": [
+   "b06",
+   "framework-b06"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-r4-marca-2021"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-21",
+  "owner": "b03",
+  "title": "Provenza: edición digital catalogada",
+  "text": "Provenza, edición digital de 2022: la primavera se vuelve audiovisual y Ciudad Primavera circula con el reggaetón.",
+  "nodeIds": [
+   "b03",
+   "b04",
+   "b06",
+   "b06-pop",
+   "mod-ciudad-primavera",
+   "mod-el-poblado"
+  ],
+  "relationIds": [
+   "rel-poblado-ciudad-primavera",
+   "rel-isc3-primaveras"
+  ],
+  "eventIds": [
+   "event-isc2-provenza-edicion"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-r4-tacita-2024",
+  "owner": "b06",
+  "title": "Recuperar la Tacita de Plata",
+  "text": "Refactoring, 18 de enero de 2024: la Alcaldía llama a cuidar la ciudad «para que Medellín sea de nuevo una ‘Tacita de Plata’». La VM reinstala un framework viejo.",
+  "nodeIds": [
+   "b06",
+   "b01"
+  ],
+  "relationIds": [
+   "rel-r4-b06-b01-tacita"
+  ],
+  "eventIds": [
+   "event-r4-tacita-2024"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-historico-paso-22",
+  "owner": "b01",
+  "title": "Configuraciones coexistentes, fechas abiertas",
+  "text": "Coda editorial fuera de la cronología: Sitio de Aná y las siete configuraciones se reúnen sin asignarles un nacimiento ni una caducidad. Las que carecen de acontecimiento fechado conservan esa ausencia; no se interpolan años.",
+  "nodeIds": [
+   "b01",
+   "b02",
+   "b03",
+   "b04",
+   "b05",
+   "b06",
+   "b07",
+   "init-ana-metellinum"
+  ],
+  "relationIds": [],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-ingenieria-reversa-paso-1",
+  "owner": "b06",
+  "title": "La proyección presente",
+  "text": "Punto de entrada analítico: la VM reúne configuraciones que pueden persistir en tensión. Aquí se recorre su representación, sin asignarles una fecha universal.",
+  "nodeIds": [
+   "b06",
+   "b07",
+   "mod-ciudad-primavera"
+  ],
+  "relationIds": [
+   "rel-f11-seq-b06-b07",
+   "rel-ciudad-primavera-fork-b06"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-ingenieria-reversa-paso-2",
+  "owner": "b06",
+  "title": "El barrio que se vuelve imagen",
+  "text": "La conexión entre barrio, mod y proyección es una interpretación. La edición de Provenza identifica un soporte; su videoclip se rodó en Lanzarote según el sello, y no prueba una escena filmada en El Poblado.",
+  "nodeIds": [
+   "b06",
+   "b06-pop",
+   "b06-visaje-memetica",
+   "k03",
+   "mod-ciudad-primavera",
+   "mod-el-poblado"
+  ],
+  "relationIds": [
+   "rel-k03-visaje-memetica",
+   "rel-poblado-virtual-machine",
+   "rel-poblado-ciudad-primavera"
+  ],
+  "eventIds": [
+   "event-isc2-provenza-edicion"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-ingenieria-reversa-paso-3",
+  "owner": "api-medellificacion",
+  "title": "Mediaciones y retorno",
+  "text": "La Gateway permite preguntar qué entra, qué se selecciona y qué retorna. Recorrer en sentido inverso conserva la dirección y el significado de cada arista.",
+  "nodeIds": [
+   "api-medellificacion",
+   "b06",
+   "ext-miami",
+   "k03",
+   "mod-ciudad-primavera",
+   "mod-made-in-medellin"
+  ],
+  "relationIds": [
+   "rel-miami-medellificacion",
+   "rel-medellificacion-b06",
+   "rel-f12-fork-b06-made-in-medellin",
+   "rel-gateway-medellificacion",
+   "rel-gateway-miamification",
+   "rel-gateway-ciudad-primavera",
+   "rel-isc3-visaje-gateway"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-ingenieria-reversa-paso-4",
+  "owner": "b06-pop",
+  "title": "Dependencia y operación",
+  "text": "Los modelos externos son analogías situadas de operaciones locales. Este paso no demuestra una influencia causal por la sola conexión gráfica.",
+  "nodeIds": [
+   "b06-pop",
+   "b07",
+   "ext-miami",
+   "ext-miami-dependency",
+   "ext-silicon-valley",
+   "io-miami",
+   "io-silicon-valley",
+   "kext-miami",
+   "kext-silicon-valley",
+   "mod-ciudad-primavera",
+   "mod-el-poblado",
+   "mod-made-in-medellin"
+  ],
+  "relationIds": [
+   "rel-kext-silicon-valley",
+   "rel-kext-miami",
+   "rel-miami-api-dependency",
+   "rel-f11-io-silicon-valley",
+   "rel-f11-io-miami",
+   "rel-f11-man-pop",
+   "rel-f11-fork-silicon-b07",
+   "rel-f11-open-io-made-in-medellin",
+   "rel-poblado-io-miami",
+   "rel-ciudad-primavera-io"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-ingenieria-reversa-paso-5",
+  "owner": "api-medellificacion",
+  "title": "Placa, energía y soporte",
+  "text": "Se vuelve a condiciones materiales. Las cuencas regionales de generación se distinguen del río urbanizado. El territorio aparece como sustrato sin fecha geológica asignada.",
+  "nodeIds": [
+   "api-medellificacion",
+   "b02-hidroelectricidad",
+   "kernel",
+   "psu",
+   "territorio",
+   "territorio-montanas",
+   "territorio-rio-medellin"
+  ],
+  "relationIds": [
+   "rel-rio-hidroelectricidad",
+   "rel-f10-react-medellificacion-kernel",
+   "rel-f11-psu-pachaboard",
+   "rel-isc3-chasis-placa",
+   "rel-isc3-hidro-psu"
+  ],
+  "eventIds": [
+   "event-isc2-guadalupe-i"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-detroit-paso-1",
+  "owner": "ext-detroit",
+  "title": "Dependencia, kernel e intercambio",
+  "text": "Detroit aporta una comparación computacional. Fábrica, Ferrocarril y Chronos son elementos del kernel interpretativo; su activación ordena esta lectura.",
+  "nodeIds": [
+   "ext-detroit",
+   "io-detroit",
+   "kext-detroit"
+  ],
+  "relationIds": [
+   "rel-kext-detroit",
+   "rel-f11-io-detroit"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-detroit-paso-2",
+  "owner": "b02",
+  "title": "La configuración fabril",
+  "text": "La versión y el framework articulan fabricación y disciplina industrial. Medetroit conserva su condición de mod; la conexión no fecha su primer uso.",
+  "nodeIds": [
+   "b02",
+   "b02-industria-textil",
+   "cpu-fabricacion",
+   "ext-detroit",
+   "framework-b02",
+   "io-detroit",
+   "mod-medetroit"
+  ],
+  "relationIds": [
+   "rel-ext-detroit-b02",
+   "rel-f10-man-fabricacion-textil",
+   "rel-f11-fork-detroit-medetroit",
+   "rel-f11-open-io-medetroit",
+   "rel-framework-b02-version",
+   "rel-framework-b02-input-1"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-detroit-paso-3",
+  "owner": "b02-ferrocarril",
+  "title": "Ferrocarril y energía regional",
+  "text": "Contrato ferroviario, túnel y central tienen acontecimientos diferentes. La relación de soporte energético conserva escala regional y límites propios.",
+  "nodeIds": [
+   "b02-ferrocarril",
+   "b02-hidroelectricidad",
+   "psu"
+  ],
+  "relationIds": [
+   "rel-isc3-hidro-psu"
+  ],
+  "eventIds": [
+   "event-isc2-ferro-contrato",
+   "event-isc2-quiebra",
+   "event-isc2-guadalupe-i"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-detroit-paso-4",
+  "owner": "b02-aceleracion",
+  "title": "Trabajo y aceleración",
+  "text": "Chronos permite preguntar quién organiza el tiempo, qué ritmos se imponen y quién recibe sus costes. Es una lectura de la máquina obrera, abierta al cotejo de escenas concretas.",
+  "nodeIds": [
+   "b02-aceleracion",
+   "b02-maquina-obrera",
+   "io-detroit",
+   "k05"
+  ],
+  "relationIds": [
+   "rel-k05-aceleracion",
+   "rel-f11-man-cuerpo"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-detroit-paso-5",
+  "owner": "b02-ferrocarril",
+  "title": "Prensaje y circulación",
+  "text": "La iniciativa de Codiscos y su constitución formal se registran por separado. La circulación musical conecta procesos con periodos propios; no hace simultánea toda la configuración.",
+  "nodeIds": [
+   "b02-ferrocarril",
+   "b02-industria-discografica",
+   "io-miami",
+   "mod-guayaquil"
+  ],
+  "relationIds": [
+   "rel-miami-io-disqueras",
+   "rel-isc3-ferro-guayaquil",
+   "rel-isc3-discos-guayaquil"
+  ],
+  "eventIds": [
+   "event-isc2-codiscos-iniciativa",
+   "event-isc2-codiscos-formal",
+   "event-isc2-combo"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-detroit-paso-6",
+  "owner": "b02",
+  "title": "Persistencias y tensiones",
+  "text": "La tensión flor/hollín permite regresar a los costes y diferencias del programa. Las piezas anteriores permanecen: este cierre no declara el fin de la ciudad industrial.",
+  "nodeIds": [
+   "b02",
+   "b02-flor-hollin",
+   "b03",
+   "glitches"
+  ],
+  "relationIds": [
+   "rel-seq-b02-b03",
+   "rel-opt-detroit-eterna"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-dependencias-paso-1",
+  "owner": "b01",
+  "title": "Metellinum: importar y transformar",
+  "text": "Dependencia, kernel e I/O son funciones distintas. Su articulación propone una lectura del código importado; Guasca y tango conservan periodos posteriores a la villa.",
+  "nodeIds": [
+   "b01",
+   "ext-metellinum",
+   "io-metellinum",
+   "kext-medellin-extremadura",
+   "modelos"
+  ],
+  "relationIds": [
+   "rel-ext-metellinum-b01",
+   "rel-kext-medellin-metellinum",
+   "rel-f11-io-metellinum"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-dependencias-paso-2",
+  "owner": "b01",
+  "title": "New York y MedaYork",
+  "text": "La aspiración metropolitana y el reclamo musical barrial se distinguen. El uso de Medayork registrado por radio en 2012 no fecha toda la dependencia.",
+  "nodeIds": [
+   "b01",
+   "b01-medallo-york",
+   "ext-new-york",
+   "io-new-york",
+   "kext-new-york",
+   "mod-medayork"
+  ],
+  "relationIds": [
+   "rel-ext-new-york-b01",
+   "rel-kext-new-york",
+   "rel-f11-io-new-york",
+   "rel-f11-fork-villa-medayork",
+   "rel-f11-open-io-medayork",
+   "rel-f11-react-medayork"
+  ],
+  "eventIds": [
+   "event-isc2-medayork-radio"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-dependencias-paso-3",
+  "owner": "b01",
+  "title": "Detroit y fabricación",
+  "text": "Se examinan fábrica, ferrocarril y tiempo fabril como operaciones, conservando límites de la comparación.",
+  "nodeIds": [
+   "b01",
+   "b02",
+   "ext-detroit",
+   "io-detroit",
+   "kext-detroit",
+   "mod-medetroit"
+  ],
+  "relationIds": [
+   "rel-seq-b01-b02",
+   "rel-ext-detroit-b02",
+   "rel-kext-detroit",
+   "rel-f11-io-detroit",
+   "rel-f11-fork-detroit-medetroit",
+   "rel-f11-open-io-medetroit"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-dependencias-paso-4",
+  "owner": "b04",
+  "title": "Miami e intercambio",
+  "text": "La dependencia Miami se diferencia de la API Miamification. Silicona, Narcotráfico y Música Caliente son las entradas del I/O; cada hecho sobre sus circuitos necesita apoyo propio.",
+  "nodeIds": [
+   "b04",
+   "ext-miami",
+   "ext-miami-dependency",
+   "io-miami",
+   "kext-miami"
+  ],
+  "relationIds": [
+   "rel-kext-miami",
+   "rel-miami-api-dependency",
+   "rel-f11-io-miami"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-dependencias-paso-5",
+  "owner": "b06",
+  "title": "Silicon Valley y proyección",
+  "text": "La lectura alcanza VM e innovación. Los contextos pueden coexistir; el recorrido no resuelve por arrastre las reservas estructurales de RAM y runtimes.",
+  "nodeIds": [
+   "b06",
+   "b07",
+   "ext-silicon-valley",
+   "io-silicon-valley",
+   "kext-silicon-valley"
+  ],
+  "relationIds": [
+   "rel-kext-silicon-valley",
+   "rel-f11-io-silicon-valley",
+   "rel-f11-seq-b06-b07",
+   "rel-f11-fork-silicon-b07"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-dependencias-paso-6",
+  "owner": "api-medellificacion",
+  "title": "Apropiación local y retorno",
+  "text": "Volver a la placa y a la Gateway permite estudiar selección, transformación y retorno. Importar código no supone reproducir íntegramente una ciudad externa.",
+  "nodeIds": [
+   "api-medellificacion",
+   "b04",
+   "b06",
+   "ext-miami",
+   "io-silicon-valley",
+   "kernel",
+   "mod-made-in-medellin"
+  ],
+  "relationIds": [
+   "rel-miami-medellificacion",
+   "rel-medellificacion-b04",
+   "rel-medellificacion-b06",
+   "rel-f10-react-medellificacion-kernel",
+   "rel-f12-fork-b06-made-in-medellin",
+   "rel-f11-open-io-made-in-medellin",
+   "rel-gateway-medellificacion",
+   "rel-gateway-miamification"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-medellificacion-paso-1",
+  "owner": "api-medellificacion",
+  "title": "Nombrar la proyección",
+  "text": "Medellificación interroga la exportación de imágenes y estigmas. El nombre de una API identifica una operación del modelo, sin acreditar un circuito delictivo concreto.",
+  "nodeIds": [
+   "api-medellificacion",
+   "b04-medellificacion",
+   "programa-norte"
+  ],
+  "relationIds": [
+   "rel-f10-sus-norte-medellificacion"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-medellificacion-paso-2",
+  "owner": "api-medellificacion",
+  "title": "Seleccionar lo exportable",
+  "text": "Visaje y Gateway permiten seguir mecanismos de selección y traducción. Preguntamos qué procedencias se muestran, qué se omite y quién puede intervenir.",
+  "nodeIds": [
+   "api-medellificacion",
+   "b06-made-in-medellin",
+   "k03",
+   "mod-made-in-medellin",
+   "programa-norte"
+  ],
+  "relationIds": [
+   "rel-f10-exec-visaje-norte",
+   "rel-f10-man-norte-madeinmedellin",
+   "rel-gateway-medellificacion",
+   "rel-f12-react-made-in-medellin",
+   "rel-f12-man-norte-made-in",
+   "rel-isc3-visaje-gateway"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-medellificacion-paso-3",
+  "owner": "api-medellificacion",
+  "title": "Intercambio con Miamification",
+  "text": "Ida y retorno se leen con las direcciones reales del grafo. La articulación no convierte cualquier intercambio musical o corporal en una misma red.",
+  "nodeIds": [
+   "api-medellificacion",
+   "b04",
+   "ext-miami",
+   "ext-miami-dependency",
+   "io-miami",
+   "mod-made-in-medellin",
+   "programa-norte"
+  ],
+  "relationIds": [
+   "rel-miami-medellificacion",
+   "rel-medellificacion-b04",
+   "rel-miami-api-dependency",
+   "rel-f10-open-norte-miami",
+   "rel-gateway-miamification"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-medellificacion-paso-4",
+  "owner": "api-medellificacion",
+  "title": "Volver sobre la placa",
+  "text": "El retorno afecta condiciones locales y posiciones de usuario. La posibilidad de responder o disputar una categoría se conserva junto a las asimetrías.",
+  "nodeIds": [
+   "api-medellificacion",
+   "k03",
+   "kernel",
+   "perfilamiento",
+   "permisos-usuario",
+   "programa-norte",
+   "usuarios"
+  ],
+  "relationIds": [
+   "rel-f10-react-medellificacion-kernel",
+   "rel-usuarios-kernel-perfilamiento",
+   "rel-usuarios-k03-perfilamiento",
+   "rel-usuarios-usuarios-k03",
+   "rel-usuarios-usuarios-perfilamiento",
+   "rel-usuarios-usuarios-permisos-usuario",
+   "rel-usuarios-programa-norte-perfilamiento"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-medellificacion-paso-5",
+  "owner": "api-medellificacion",
+  "title": "Recaptura o desvío",
+  "text": "Revisitar Medellificación permite preguntar si una transformación vuelve a capturarse como imagen. La fuga es una posibilidad situada y no un resultado garantizado.",
+  "nodeIds": [
+   "api-medellificacion",
+   "b04",
+   "b06",
+   "ext-miami",
+   "glitches",
+   "kernel",
+   "mod-made-in-medellin",
+   "programa-norte"
+  ],
+  "relationIds": [
+   "rel-miami-medellificacion",
+   "rel-medellificacion-b04",
+   "rel-medellificacion-b06",
+   "rel-f10-sus-norte-medellificacion",
+   "rel-f10-react-medellificacion-kernel",
+   "rel-f12-fork-b06-made-in-medellin",
+   "rel-gateway-medellificacion",
+   "rel-isc3-glitch-vm"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-apis-paso-1",
+  "owner": "k03",
+  "title": "Posiciones y permisos",
+  "text": "La interfaz selecciona y expone; los permisos regulan acceso dentro de la analogía. Los humanos conservan agencia y opacidad frente al perfilamiento.",
+  "nodeIds": [
+   "k03",
+   "permisos-usuario",
+   "usuarios"
+  ],
+  "relationIds": [
+   "rel-usuarios-usuarios-k03",
+   "rel-usuarios-usuarios-permisos-usuario"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-apis-paso-2",
+  "owner": "api-rizoma-punk",
+  "title": "Interfaces internas",
+  "text": "Las dos APIs proponen formas de circulación y respuesta distintas. Su asociación con repertorios no acredita un protocolo informático literal.",
+  "nodeIds": [
+   "api-rizoma-punk",
+   "api-ultrarresistencia",
+   "mod-ciudad-podrida",
+   "mod-medayork"
+  ],
+  "relationIds": [
+   "rel-f11-open-podrida-rizoma",
+   "rel-f11-ten-ultra-medayork"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-apis-paso-3",
+  "owner": "api-medellificacion",
+  "title": "La pasarela",
+  "text": "Made in Medellín media entre interfaces internas y externas. Las relaciones explican selección y retorno sin fusionar las identidades de las APIs.",
+  "nodeIds": [
+   "api-medellificacion",
+   "api-ultrarresistencia",
+   "ext-miami",
+   "k03",
+   "mod-made-in-medellin"
+  ],
+  "relationIds": [
+   "rel-miami-medellificacion",
+   "rel-f11-ten-ultra-medellificacion",
+   "rel-gateway-medellificacion",
+   "rel-gateway-miamification",
+   "rel-isc3-visaje-gateway"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-apis-paso-4",
+  "owner": "api-medellificacion",
+  "title": "Exposición y captura",
+  "text": "La proyección se cruza con clasificación y visibilidad. Qué circula, quién decide y quién se beneficia son preguntas de esta lectura.",
+  "nodeIds": [
+   "api-medellificacion",
+   "b06",
+   "b06-visaje-memetica",
+   "b07",
+   "k03",
+   "mod-made-in-medellin",
+   "perfilamiento",
+   "usuarios"
+  ],
+  "relationIds": [
+   "rel-medellificacion-b06",
+   "rel-k03-visaje-memetica",
+   "rel-f11-seq-b06-b07",
+   "rel-f12-fork-b06-made-in-medellin",
+   "rel-usuarios-k03-perfilamiento",
+   "rel-usuarios-usuarios-perfilamiento"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-apis-paso-5",
+  "owner": "api-medellificacion",
+  "title": "Diferencia que persiste",
+  "text": "El cierre vuelve a la placa: conexión no exige síntesis ni transparencia total. Se conservan las diferencias entre operación, posición humana y configuración.",
+  "nodeIds": [
+   "api-medellificacion",
+   "k03",
+   "k06",
+   "kernel",
+   "perfilamiento",
+   "permisos-usuario",
+   "usuarios"
+  ],
+  "relationIds": [
+   "rel-f10-react-medellificacion-kernel",
+   "rel-usuarios-kernel-perfilamiento",
+   "rel-usuarios-usuarios-k03",
+   "rel-usuarios-usuarios-perfilamiento",
+   "rel-usuarios-usuarios-permisos-usuario"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-guayaquil-paso-1",
+  "owner": "b01",
+  "title": "La pulcritud como programa",
+  "text": "La Tacita de Plata organiza la lectura del orden y su pulcritud. Este umbral es editorial y no fecha el comienzo de Guayaquil.",
+  "nodeIds": [
+   "b01",
+   "framework-b01",
+   "k02"
+  ],
+  "relationIds": [
+   "rel-framework-b01-version"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-guayaquil-paso-2",
+  "owner": "b01",
+  "title": "Guayaquil y el tránsito",
+  "text": "Camellón y consolidación urbana tienen apoyos propios. La analogía ferroviaria aproxima dos circuitos sin convertirlos en el mismo acontecimiento.",
+  "nodeIds": [
+   "b01",
+   "b02-ferrocarril",
+   "mod-guayaquil",
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [
+   "rel-guayaquil-fork-tacita",
+   "rel-isc3-ferro-guayaquil"
+  ],
+  "eventIds": [
+   "event-isc2-camellon",
+   "event-isc2-guayaquil-consolidacion"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-guayaquil-paso-3",
+  "owner": "b01-arrieria-huasca",
+  "title": "Guasca, tango y despecho",
+  "text": "El I/O reúne guasca y tango como lectura posterior. Se conservan sus periodos distintos; las fichas permiten seguir referencias culturales y sus límites de escucha.",
+  "nodeIds": [
+   "b01-arrieria-huasca",
+   "b04-despecho",
+   "io-metellinum",
+   "mod-guayaquil",
+   "zd-despecho"
+  ],
+  "relationIds": [
+   "rel-f10-man-despecho-cantina",
+   "rel-f11-man-guasca-arrieria",
+   "rel-f11-man-guasca-despecho",
+   "rel-guayaquil-open-io"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-guayaquil-paso-4",
+  "owner": "b01-arrieria-huasca",
+  "title": "Grabación y repertorios",
+  "text": "El soporte industrial abre una conexión con músicas que circulan en otros tiempos y espacios. Constitución de una empresa y trayectoria de un repertorio no son equivalentes.",
+  "nodeIds": [
+   "b01-arrieria-huasca",
+   "b02-industria-discografica",
+   "b04-despecho",
+   "io-miami",
+   "mod-guayaquil"
+  ],
+  "relationIds": [
+   "rel-arrieria-discografica",
+   "rel-discografica-despecho",
+   "rel-miami-io-disqueras",
+   "rel-isc3-discos-guayaquil"
+  ],
+  "eventIds": [
+   "event-isc2-codiscos-formal"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-guayaquil-paso-5",
+  "owner": "b01-arrieria-huasca",
+  "title": "Irreverencia y contradicción",
+  "text": "El Manifiesto permite leer desacato y formulaciones patriarcales a la vez. Se conserva esa tensión, sin hacer del Nadaísmo una continuación probada de Guayaquil. Como advierte el capítulo 19 del libro en su v0.71, la densidad popular de Guayaquil tampoco garantiza una salida de jerarquías raciales, de clase o de género.",
+  "nodeIds": [
+   "b01-arrieria-huasca",
+   "b05-nadaismo",
+   "k02",
+   "k03",
+   "k07",
+   "zd-picardia"
+  ],
+  "relationIds": [
+   "rel-k03-arrieria",
+   "rel-f10-ten-picardia-limpieza",
+   "rel-f10-man-picardia-nadaismo",
+   "rel-isc3-nadaismo-visaje",
+   "rel-isc3-patriarcado-nadaismo"
+  ],
+  "eventIds": [
+   "event-isc2-manifiesto"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-barrio-paso-1",
+  "owner": "territorio-calles-edificios",
+  "title": "Dirección y nomenclatura",
+  "text": "La codificación de barrios y vías es un mecanismo de localización. La pertenencia barrial añade otras formas de enunciación.",
+  "nodeIds": [
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-isc2-nomenclatura"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-barrio-paso-2",
+  "owner": "api-ultrarresistencia",
+  "title": "El reclamo de MedaYork",
+  "text": "Se distingue circulación del nombre, anuncio del álbum y ficha digital. Estos registros no acreditan una transcripción de la letra ni una escucha completa.",
+  "nodeIds": [
+   "api-ultrarresistencia",
+   "mod-medayork",
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [
+   "rel-f11-ten-ultra-medayork",
+   "rel-isc3-medayork-calles"
+  ],
+  "eventIds": [
+   "event-isc2-medayork-radio",
+   "event-isc2-medayork-album",
+   "event-isc2-medayork-digital"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-barrio-paso-3",
+  "owner": "b06-reordenamientos",
+  "title": "Moverse y acceder",
+  "text": "La infraestructura articula movilidad y localización. Dirección en el Stack requiere además identificación y permiso; no toda movilidad equivale a Address.",
+  "nodeIds": [
+   "b06-reordenamientos",
+   "infra-metro-medellin",
+   "mod-medayork",
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [
+   "rel-isc3-metro-2",
+   "rel-isc3-metro-3",
+   "rel-isc3-metro-4"
+  ],
+  "eventIds": [
+   "event-isc2-metro"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-barrio-paso-4",
+  "owner": "b06-fronteras",
+  "title": "Frontera y permiso",
+  "text": "El recorrido pregunta quién puede pasar y bajo qué condiciones. Cada afirmación sobre una frontera concreta necesita sus propias fuentes.",
+  "nodeIds": [
+   "b06-fronteras",
+   "permisos-usuario",
+   "usuarios"
+  ],
+  "relationIds": [
+   "rel-usuarios-usuarios-permisos-usuario"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-barrio-paso-5",
+  "owner": "etiqueta-guiso",
+  "title": "Quién nombra a quién",
+  "text": "Las etiquetas se atribuyen desde una posición y pueden ser disputadas. Nea o guiso no describen esencias de las personas ni errores del sistema.",
+  "nodeIds": [
+   "etiqueta-guiso",
+   "etiqueta-nea",
+   "k03",
+   "perfilamiento",
+   "perfiles-usuario",
+   "permisos-usuario",
+   "usuarios"
+  ],
+  "relationIds": [
+   "rel-usuarios-k03-perfilamiento",
+   "rel-usuarios-usuarios-k03",
+   "rel-usuarios-perfilamiento-perfiles-usuario",
+   "rel-usuarios-perfiles-usuario-permisos-usuario",
+   "rel-usuarios-usuarios-perfilamiento",
+   "rel-usuarios-usuarios-perfiles-usuario",
+   "rel-usuarios-perfiles-usuario-etiqueta-guiso",
+   "rel-usuarios-perfiles-usuario-etiqueta-nea",
+   "rel-isc3-perfilamiento-nea"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-navegacion-paso-1",
+  "owner": "b02-ferrocarril",
+  "title": "Ferrocarril: contrato y túnel",
+  "text": "La conexión al kernel es interpretación; contrato y túnel son acontecimientos documentados distintos.",
+  "nodeIds": [
+   "b02-ferrocarril",
+   "kext-detroit"
+  ],
+  "relationIds": [],
+  "eventIds": [
+   "event-isc2-ferro-contrato",
+   "event-isc2-quiebra"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-navegacion-paso-2",
+  "owner": "b02-ferrocarril",
+  "title": "Metro: otra infraestructura",
+  "text": "La analogía conserva diferencias de escala, gestión y operación. No convierte el Metro en continuación técnica automática del Ferrocarril de Antioquia.",
+  "nodeIds": [
+   "b02-ferrocarril",
+   "b06-reordenamientos",
+   "infra-metro-medellin"
+  ],
+  "relationIds": [
+   "rel-isc3-metro-1",
+   "rel-isc3-metro-2"
+  ],
+  "eventIds": [
+   "event-isc2-metro"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-navegacion-paso-3",
+  "owner": "b02-ferrocarril",
+  "title": "Cables y tranvía",
+  "text": "Las líneas K, J y la operación comercial del tranvía tienen fechas específicas. Las laderas se muestran como contexto territorial sin fechar su formación.",
+  "nodeIds": [
+   "b02-ferrocarril",
+   "b06-reordenamientos",
+   "infra-metro-medellin",
+   "territorio-montanas"
+  ],
+  "relationIds": [
+   "rel-isc3-metro-1",
+   "rel-isc3-metro-2"
+  ],
+  "eventIds": [
+   "event-isc2-metro-k",
+   "event-isc2-metro-j",
+   "event-isc2-ayacucho"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-navegacion-paso-4",
+  "owner": "infra-metro-medellin",
+  "title": "Vías, direcciones y barrio",
+  "text": "Identificar una vía, habitar un barrio y obtener permiso de paso son operaciones diferentes, conectadas en la lectura de Dirección.",
+  "nodeIds": [
+   "infra-metro-medellin",
+   "mod-medayork",
+   "permisos-usuario",
+   "territorio-calles-edificios"
+  ],
+  "relationIds": [
+   "rel-isc3-metro-3",
+   "rel-isc3-metro-4",
+   "rel-isc3-medayork-calles"
+  ],
+  "eventIds": [
+   "event-isc2-nomenclatura"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-navegacion-paso-5",
+  "owner": "b04-aeronautica",
+  "title": "Aire y salto de cordillera",
+  "text": "Este contraste incorpora la ficha aeronáutica y sus límites. La cercanía gráfica no acredita rutas, agentes ni actividades específicas.",
+  "nodeIds": [
+   "b04-aeronautica",
+   "io-miami",
+   "territorio-aire"
+  ],
+  "relationIds": [
+   "rel-aire-aeronautica"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-fuego-paso-1",
+  "owner": "elemento-fuego",
+  "title": "Afinidad y alimentación",
+  "text": "Fuego pertenece a una lectura elemental. Su conexión con PSU es simbólica; el suministro eléctrico requiere infraestructura material propia.",
+  "nodeIds": [
+   "elemento-fuego",
+   "psu"
+  ],
+  "relationIds": [
+   "rel-f11-psu-fuego"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-fuego-paso-2",
+  "owner": "b02",
+  "title": "Fabricar y acelerar",
+  "text": "Las afinidades reúnen transformación material y programa fabril como interpretación. No forman un balance energético ni una cadena causal.",
+  "nodeIds": [
+   "b02",
+   "cpu-fabricacion",
+   "elemento-fuego",
+   "ext-detroit",
+   "framework-b02",
+   "io-detroit",
+   "kext-detroit"
+  ],
+  "relationIds": [
+   "rel-ext-detroit-b02",
+   "rel-kext-detroit",
+   "rel-el-fuego-b02",
+   "rel-el-fuego-detroit",
+   "rel-el-fuego-kdetroit",
+   "rel-f11-io-detroit",
+   "rel-f11-el-fuego-io-detroit",
+   "rel-framework-b02-version",
+   "rel-framework-b02-input-1",
+   "rel-framework-b02-input-2"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-fuego-paso-3",
+  "owner": "b04",
+  "title": "Armas, fiesta y Música Caliente",
+  "text": "Música Caliente propone escuchar tensiones entre fiesta, mercado y violencia. La historia del Combo ancla un referente específico, sin atribuirle participación en circuitos armados.",
+  "nodeIds": [
+   "b04",
+   "elemento-fuego",
+   "framework-b04",
+   "io-miami"
+  ],
+  "relationIds": [
+   "rel-el-fuego-b04",
+   "rel-framework-b04-version",
+   "rel-framework-b04-input-2"
+  ],
+  "eventIds": [
+   "event-isc2-combo"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-fuego-paso-4",
+  "owner": "api-rizoma-punk",
+  "title": "Destrucción y crash",
+  "text": "Destrucción y crash cambian según quién define la norma y recibe el daño. La respuesta cultural se lee con sus apoyos propios.",
+  "nodeIds": [
+   "api-rizoma-punk",
+   "b04",
+   "b05",
+   "cpu-destruccion",
+   "elemento-fuego",
+   "framework-b05",
+   "mod-ciudad-podrida"
+  ],
+  "relationIds": [
+   "rel-seq-b04-b05",
+   "rel-el-fuego-b05",
+   "rel-f11-fork-metrallo-podrida",
+   "rel-f11-open-podrida-mierdallo",
+   "rel-f11-open-podrida-rizoma",
+   "rel-f11-el-fuego-podrida",
+   "rel-f11-el-fuego-rizoma",
+   "rel-framework-b05-version",
+   "rel-framework-b05-input-1",
+   "rel-framework-b05-input-2",
+   "rel-framework-b05-input-3"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-fuego-paso-5",
+  "owner": "api-rizoma-punk",
+  "title": "Desborde y retorno",
+  "text": "Volver a Fuego muestra una recurrencia editorial: transformación, destrucción y fiesta mantienen diferencias. Ninguna afinidad equivale por sí sola a emancipación.",
+  "nodeIds": [
+   "api-rizoma-punk",
+   "b02",
+   "b04",
+   "b05",
+   "b06",
+   "b06-diciembre",
+   "elemento-fuego",
+   "ext-detroit",
+   "framework-b02",
+   "framework-b04",
+   "framework-b05",
+   "io-detroit",
+   "kext-detroit",
+   "mod-ciudad-podrida",
+   "psu"
+  ],
+  "relationIds": [
+   "rel-seq-b05-b06",
+   "rel-el-fuego-b02",
+   "rel-el-fuego-detroit",
+   "rel-el-fuego-kdetroit",
+   "rel-el-fuego-b04",
+   "rel-el-fuego-b05",
+   "rel-el-fuego-b06",
+   "rel-f11-psu-fuego",
+   "rel-f11-el-fuego-podrida",
+   "rel-f11-el-fuego-rizoma",
+   "rel-f11-el-fuego-io-detroit",
+   "rel-framework-b02-input-2",
+   "rel-framework-b04-input-2",
+   "rel-framework-b05-input-3"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-ciudad-primavera-paso-1",
+  "owner": "b06",
+  "title": "Una primavera proyectada",
+  "text": "Ciudad Primavera es el mod memético de una primavera proyectada. Se distingue de una estación climática y de la configuración La Eterna.",
+  "nodeIds": [
+   "b06",
+   "framework-b06",
+   "mod-ciudad-primavera"
+  ],
+  "relationIds": [
+   "rel-ciudad-primavera-fork-b06",
+   "rel-framework-b06-version"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-ciudad-primavera-paso-2",
+  "owner": "b06",
+  "title": "El Poblado como encuadre",
+  "text": "La proyección del barrio hacia una imagen de ciudad es interpretación. El soporte de Provenza está fechado; el rodaje en Lanzarote preserva la diferencia entre nombre, imagen y lugar.",
+  "nodeIds": [
+   "b06",
+   "b06-pop",
+   "io-miami",
+   "mod-ciudad-primavera",
+   "mod-el-poblado"
+  ],
+  "relationIds": [
+   "rel-poblado-io-miami",
+   "rel-poblado-virtual-machine",
+   "rel-poblado-ciudad-primavera"
+  ],
+  "eventIds": [
+   "event-isc2-provenza-edicion"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-ciudad-primavera-paso-3",
+  "owner": "b06",
+  "title": "La interfaz y la pasarela",
+  "text": "Visaje selecciona qué se expone; Made in Medellín media su circulación. Esta operación puede ocultar procedencias y mantener diferencias a la vez.",
+  "nodeIds": [
+   "b06",
+   "b06-visaje-memetica",
+   "k03",
+   "mod-ciudad-primavera",
+   "mod-made-in-medellin"
+  ],
+  "relationIds": [
+   "rel-k03-visaje-memetica",
+   "rel-f12-fork-b06-made-in-medellin",
+   "rel-gateway-ciudad-primavera",
+   "rel-isc3-visaje-gateway"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-ciudad-primavera-paso-4",
+  "owner": "b06",
+  "title": "Plataformas e innovación",
+  "text": "La VM y Medellinnovation se relacionan con plataformas y reconocimiento institucional. El anuncio de City of the Year no fecha el nacimiento de toda la configuración.",
+  "nodeIds": [
+   "b06",
+   "b06-innovacion",
+   "b06-pop",
+   "b07",
+   "ext-silicon-valley",
+   "io-silicon-valley",
+   "kext-silicon-valley",
+   "mod-ciudad-primavera",
+   "mod-made-in-medellin"
+  ],
+  "relationIds": [
+   "rel-kext-silicon-valley",
+   "rel-f11-io-silicon-valley",
+   "rel-f11-man-pop",
+   "rel-f11-seq-b06-b07",
+   "rel-f11-fork-silicon-b07",
+   "rel-f11-open-io-made-in-medellin",
+   "rel-ciudad-primavera-io",
+   "rel-isc3-premio-medellinnovation"
+  ],
+  "eventIds": [
+   "event-isc2-city-year"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-ciudad-primavera-paso-5",
+  "owner": "b03",
+  "title": "La Eterna permanece en tensión",
+  "text": "La primavera memética y la primavera institucional coexisten en tensión. Sus costes, soportes y posiciones humanas siguen abiertos a lectura.",
+  "nodeIds": [
+   "b03",
+   "framework-b03",
+   "k03",
+   "mod-ciudad-primavera",
+   "territorio-montanas",
+   "usuarios"
+  ],
+  "relationIds": [
+   "rel-framework-b03-version",
+   "rel-usuarios-usuarios-k03",
+   "rel-isc3-primaveras"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-glitch-paso-1",
+  "owner": "glitches",
+  "title": "Desde qué posición falla",
+  "text": "Fallo pregunta quién prescribe un objetivo y quién evalúa el resultado. Las personas y comunidades no se clasifican como bugs.",
+  "nodeIds": [
+   "glitches",
+   "kernel",
+   "usuarios"
+  ],
+  "relationIds": [],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-glitch-paso-2",
+  "owner": "b05-nadaismo",
+  "title": "Reproducción dentro de la ruptura",
+  "text": "El desacato puede conservar jerarquías. Las relaciones del Nadaísmo permiten leer interrupción y reproducción patriarcal sin cancelar la diferencia.",
+  "nodeIds": [
+   "b05-nadaismo",
+   "glitch-colonialismo-interno",
+   "k07",
+   "zd-picardia"
+  ],
+  "relationIds": [
+   "rel-f10-leak-patriarcado-colonialismo",
+   "rel-f10-man-picardia-nadaismo",
+   "rel-isc3-patriarcado-nadaismo"
+  ],
+  "eventIds": [
+   "event-isc2-manifiesto"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-glitch-paso-3",
+  "owner": "api-medellificacion",
+  "title": "Capturar lo que circula",
+  "text": "Captura examina selección, conversión en imagen y apropiación de valor. La Gateway puede conectar y capturar a la vez.",
+  "nodeIds": [
+   "api-medellificacion",
+   "b05-nadaismo",
+   "b06",
+   "glitch-neoliberalismo",
+   "glitches",
+   "k03",
+   "k07",
+   "kernel",
+   "mod-made-in-medellin",
+   "usuarios"
+  ],
+  "relationIds": [
+   "rel-medellificacion-b06",
+   "rel-f10-leak-patriarcado-neoliberalismo",
+   "rel-f10-react-medellificacion-kernel",
+   "rel-f12-fork-b06-made-in-medellin",
+   "rel-gateway-medellificacion",
+   "rel-usuarios-usuarios-k03",
+   "rel-isc3-nadaismo-visaje",
+   "rel-isc3-glitch-vm",
+   "rel-isc3-visaje-gateway"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-glitch-paso-4",
+  "owner": "glitch-conflicto-armado",
+  "title": "Interrupción y coste",
+  "text": "Una interrupción afecta de forma desigual. Eficacia para quien controla y daño para quien transita pueden coexistir; no se absuelve responsabilidad con la metáfora.",
+  "nodeIds": [
+   "glitch-conflicto-armado",
+   "glitch-crisis-climatica",
+   "k03",
+   "k07",
+   "kernel",
+   "perfilamiento",
+   "permisos-usuario",
+   "usuarios"
+  ],
+  "relationIds": [
+   "rel-usuarios-kernel-perfilamiento",
+   "rel-usuarios-k03-perfilamiento",
+   "rel-usuarios-usuarios-perfilamiento",
+   "rel-usuarios-usuarios-permisos-usuario",
+   "rel-usuarios-k07-perfilamiento"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-glitch-paso-5",
+  "owner": "api-medellificacion",
+  "title": "Fuga como posibilidad",
+  "text": "Se pregunta por respuestas situadas, desvíos y opacidad. La fuga conserva posibilidad de recaptura y no garantiza autonomía.",
+  "nodeIds": [
+   "api-medellificacion",
+   "api-rizoma-punk",
+   "api-ultrarresistencia",
+   "b05-nadaismo",
+   "b06",
+   "k03",
+   "mod-made-in-medellin",
+   "perfilamiento",
+   "permisos-usuario",
+   "usuarios"
+  ],
+  "relationIds": [
+   "rel-f11-ten-ultra-medellificacion",
+   "rel-f12-fork-b06-made-in-medellin",
+   "rel-gateway-medellificacion",
+   "rel-usuarios-usuarios-k03",
+   "rel-usuarios-usuarios-perfilamiento",
+   "rel-usuarios-usuarios-permisos-usuario",
+   "rel-isc3-nadaismo-api-punk",
+   "rel-isc3-visaje-gateway"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-glitch-paso-6",
+  "owner": "api-medellificacion",
+  "title": "Volver a la misma operación",
+  "text": "Esta revisita tiene identidad propia de paso: permite releer captura, reproducción, interrupción y fuga sobre piezas ya visibles. El reinicio no asegura emancipación.",
+  "nodeIds": [
+   "api-medellificacion",
+   "b06",
+   "glitches",
+   "kernel",
+   "mod-made-in-medellin",
+   "perfilamiento"
+  ],
+  "relationIds": [
+   "rel-medellificacion-b06",
+   "rel-f10-react-medellificacion-kernel",
+   "rel-f12-fork-b06-made-in-medellin",
+   "rel-usuarios-kernel-perfilamiento",
+   "rel-isc3-glitch-vm"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-libro-paso-1",
+  "owner": "b06",
+  "title": "La máquina presente (capítulos 8–13)",
+  "text": "El libro entra por la Virtual Machine y su v3.0: el aplauso del Escudo de Oro y el video de Medallo City. Leer desde el presente no fecha el comienzo de ninguna versión.",
+  "nodeIds": [
+   "b06",
+   "b07"
+  ],
+  "relationIds": [
+   "rel-f11-seq-b06-b07",
+   "rel-r4-b07-b06-vm"
+  ],
+  "eventIds": [
+   "event-r4-escudo-oro-2017",
+   "event-r4-medallo-video-2020"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-libro-paso-2",
+  "owner": "b05",
+  "title": "El crash (capítulo 14)",
+  "text": "Del presente se baja al crash: Mierdallo y la rama lateral que sobrevivió. La secuencia de la máquina se recorre al revés, sin invertir causalidades.",
+  "nodeIds": [
+   "b05",
+   "b05-crash"
+  ],
+  "relationIds": [
+   "rel-seq-b05-b06"
+  ],
+  "eventIds": [
+   "event-r4-rodrigo-1990"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-libro-paso-3",
+  "owner": "b04",
+  "title": "Metrallo (capítulos 15 y 16)",
+  "text": "La ciudad del asedio y la fiesta sobre el duelo. Los datos de violencia conservan su fuente oficial y se leen sin espectáculo.",
+  "nodeIds": [
+   "b04",
+   "b04-fiesta-dolor"
+  ],
+  "relationIds": [
+   "rel-seq-b04-b05"
+  ],
+  "eventIds": [
+   "event-r4-homicidios-1991"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-libro-paso-4",
+  "owner": "b03",
+  "title": "La Eterna (capítulo 17)",
+  "text": "La ciudad-flor y el desfile de silleteros. La flor de la promoción y la de la poesía siguen siendo dos.",
+  "nodeIds": [
+   "b03",
+   "b03-feria"
+  ],
+  "relationIds": [
+   "rel-seq-b03-b04"
+  ],
+  "eventIds": [
+   "event-r4-desfile-1957"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-libro-paso-5",
+  "owner": "b02",
+  "title": "La Pequeña Detroit (capítulo 18)",
+  "text": "La fábrica, el agua y el hollín de Arango. La imagen primaveral corre encima de la fábrica, que sigue debajo.",
+  "nodeIds": [
+   "b02",
+   "b02-industria-textil"
+  ],
+  "relationIds": [
+   "rel-seq-b02-b03"
+  ],
+  "eventIds": [
+   "event-r4-coltejer-1907",
+   "event-r4-epm-1955"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-libro-paso-6",
+  "owner": "b01",
+  "title": "La Villa (capítulo 19)",
+  "text": "El nombre colonial, la plaza y la Tacita de Plata. El orden patricio aparece aquí, no al comienzo de la lectura.",
+  "nodeIds": [
+   "b01"
+  ],
+  "relationIds": [
+   "rel-seq-b01-b02"
+  ],
+  "eventIds": [
+   "event-r4-auto-villa",
+   "event-r4-tacita-1846"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-libro-paso-7",
+  "owner": "init-ana-metellinum",
+  "title": "El Sitio de Aná (capítulo 20)",
+  "text": "El libro llega al INIT al final de su descenso: lo más antiguo se lee de frente, como el pasado en el qhipnayra.",
+  "nodeIds": [
+   "init-ana-metellinum"
+  ],
+  "relationIds": [
+   "rel-seq-init-b01"
+  ],
+  "eventIds": [
+   "event-r4-ana-parroquia"
+  ],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-libro-paso-8",
+  "owner": "cosmograma-kay",
+  "title": "Los planos y la escucha (capítulos 23–26)",
+  "text": "Kay, Uku y Hanan, en el orden de los capítulos, con la Oída ch’ixi situada en los tres. Abajo no es el infierno.",
+  "nodeIds": [
+   "cosmograma-kay",
+   "cosmograma-uku",
+   "cosmograma-hanan",
+   "metodo-escucha"
+  ],
+  "relationIds": [
+   "rel-r3-sit-kay-escucha",
+   "rel-r3-sit-uku-escucha",
+   "rel-sit-hanan-escucha"
+  ],
+  "eventIds": [],
+  "scopeNotes": []
+ },
+ {
+  "id": "journey-libro-paso-9",
+  "owner": "kernel",
+  "title": "El Pachaboard (capítulo 27)",
+  "text": "El libro cierra en el núcleo que todas las versiones atraviesan, todavía en redefinición.",
+  "nodeIds": [
+   "kernel"
+  ],
+  "relationIds": [],
+  "eventIds": [],
+  "scopeNotes": []
+ }
+]

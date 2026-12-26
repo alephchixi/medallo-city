@@ -1,0 +1,33 @@
+---
+/** Un archivo de la Terminal como texto: las mismas líneas, con listas anidadas para los apoyos y sin glifos que un
+ * lector de pantalla leería en lugar de la palabra. */
+import type { TerminalEntry, TerminalLine } from '../../graph/terminal';
+import { formerAnchors, readingHref } from '../../graph/reading';
+import ReadingLine from './ReadingLine.astro';
+interface Props { entry: TerminalEntry; level?: 1 | 2 }
+const { entry, level = 2 } = Astro.props;
+const H = `h${level}` as 'h2', Sub = `h${level + 1}` as 'h3', Word = `h${level + 2}` as 'h4';
+const heading = (title: string) => title.charAt(0).toUpperCase() + title.slice(1);
+const meta = entry.meta.filter((m) => m.mark !== 'archivo');
+const isPiece = (l?: TerminalLine) => l?.mark === 'pieza' && !l.after && !l.note;
+/** Cada afirmación con sus apoyos debajo, y las piezas seguidas en una sola línea. */
+const nest = (lines: TerminalLine[]) => lines.reduce<{ line: TerminalLine; under: TerminalLine[]; also: TerminalLine[] }[]>((all, line) => {
+  if (line.mark?.trim() === '↳' && all.length) all.at(-1)!.under.push({ ...line, mark: undefined });
+  else if (isPiece(line) && isPiece(all.at(-1)?.line)) all.at(-1)!.also.push({ ...line, mark: undefined });
+  else all.push({ line, under: [], also: [] });
+  return all;
+}, []);
+---
+<article id={entry.anchor} aria-labelledby={`${entry.anchor}-t`}>
+  {formerAnchors(entry.anchor).map((id) => <span id={id}></span>)}
+  <H id={`${entry.anchor}-t`}>{entry.title}</H>
+  {entry.subtitle && <p class="sub">{entry.subtitle}</p>}
+  {entry.body && entry.body !== entry.subtitle && <p>{entry.body}</p>}
+  {meta.length > 0 && <dl>{meta.map((m) => <div><dt>{heading(m.mark ?? 'dato')}</dt><dd>{m.href ? <a href={readingHref(m.href)}>{m.text}</a> : m.text}</dd></div>)}</dl>}
+  {entry.sections.map((s, i) => <section>
+    {s.group && s.group !== entry.sections[i - 1]?.group && <Sub>{s.group}</Sub>}
+    {s.title && (s.group ? <Word>{heading(s.title)}</Word> : <Sub>{heading(s.title)}</Sub>)}
+    {s.lines.length === 1 && !s.lines[0].mark && !s.lines[0].href ? <p><ReadingLine line={s.lines[0]} /></p>
+      : <ul>{nest(s.lines).map(({ line, under, also }) => <li><ReadingLine line={also.length ? { ...line, mark: 'piezas' } : line} />{also.map((l) => <>, <ReadingLine line={l} /></>)}{under.length > 0 && <ul>{under.map((u) => <li><ReadingLine line={u} /></li>)}</ul>}</li>)}</ul>}
+  </section>)}
+</article>

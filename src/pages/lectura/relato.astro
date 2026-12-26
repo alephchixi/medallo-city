@@ -1,0 +1,52 @@
+---
+/* El relato: las siete versiones, pasaje por pasaje, y las otras lecturas. */
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import { versions, versionFolios } from '../../data/lector/versiones';
+import { lecturas } from '../../data/lector/lecturas';
+import { ampliacion } from '../../data/lector/ampliacion';
+import { activePilot } from '../../data/lector/manifest';
+import { VERSION_KEYS } from '../../domain/version-tracks';
+import { pieceHref, pieceTitle } from '../../graph/reading';
+
+const node = (href: string) => new URL(href, 'https://medallo.city').searchParams.get('node');
+const pieces = (links: [string, string][] = []) => [...new Set(links.filter(([, h]) => h.startsWith('/')).map(([, h]) => node(h)).filter((id) => id !== null))];
+const open = (href: string) => href.startsWith('/') ? href + '&decodificado=todo' : href;
+const others = activePilot.map((f) => ({ id: f.id, ...(lecturas[f.id] ?? ampliacion[f.id]) }));
+---
+<ReadingLayout title="Las siete versiones · Lectura completa · Medallo City Navigator" description="Medellín contada como ciudad-computadora, versión por versión, desde lo que suena en cada una.">
+  <header slot="top">
+    <h1>Las siete versiones</h1>
+    <p>Cada versión tiene tres señales. En la consola, doce segundos de cada una abren su pasaje.</p>
+    <nav aria-label="Contenido" id="contenido">
+      <ul>
+        {VERSION_KEYS.map((key) => <li><a href={'#' + key}>{versions[key].label} · {versions[key].title}</a></li>)}
+        <li><a href="#otras">Otras lecturas</a></li>
+      </ul>
+    </nav>
+  </header>
+
+    {VERSION_KEYS.map((key) => <section aria-labelledby={key}>
+      <h2 id={key}>{versions[key].label} · {versions[key].title}</h2>
+      <p class="sub">{versions[key].framework}</p>
+      {versionFolios.filter((f) => f.version === key).map(({ track, section }) => <section>
+        <h3>{section.title}</h3>
+        <p class="signal"><span class="mark">Señal: </span><a href={track.page} rel="noopener">«{track.title}», {track.artist}</a>{track.year !== '—' && `, ${track.year}`}{'locator' in track && track.locator && `, desde ${track.locator}`}</p>
+        {section.prose.map((p) => <p>{p}</p>)}
+        {track.id === 'hidrofonia-aburra' && lecturas['ana-sonico'].citas?.map((c) => <blockquote><p>{c}</p></blockquote>)}
+        <p><span class="mark">Figura: </span>{section.figure.join(', ')}.</p>
+        {pieces(section.links).length > 0 && <p><span class="mark">Piezas: </span>{pieces(section.links).map((id, i) => <>{i > 0 && ', '}<a href={pieceHref(id)}>{pieceTitle(id)}</a></>)}.</p>}
+        {section.links?.filter(([, h]) => !h.startsWith('/')).map(([title, href]) => <p><span class="mark">Fuente: </span><a href={href} rel="noopener">{title}</a></p>)}
+      </section>)}
+    </section>)}
+
+  <section aria-labelledby="otras">
+    <h2 id="otras">Otras lecturas</h2>
+    {others.map((r) => <section>
+      <h3>{r.titulo}</h3>
+      <p class="sub">{r.credito}</p>
+      {r.prosa.map((p) => <p>{p}</p>)}
+      {r.jav && <blockquote><p>{r.jav}</p></blockquote>}
+      {r.referencias?.map(([title, href]) => <p><a href={open(href)} rel="noopener">{title}</a></p>)}
+    </section>)}
+  </section>
+</ReadingLayout>

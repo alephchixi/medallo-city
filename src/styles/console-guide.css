@@ -1,0 +1,62 @@
+/* La línea del objeto, «Sigue» y «Explicar». */
+
+/* 1 · qué objeto técnico es lo que se lee, encima de su nombre y también en cifra */
+.machine-console .sp-reading .sp-object { margin: 0 0 .5rem; max-width: 80ch; font: var(--f-side)/1.45 var(--font-sans); color: var(--c-dim); }
+.sp-object b { font: 600 var(--f-side)/1.4 var(--font-mono); color: var(--pilot); }
+
+/* 2 · «Sigue»: al final de lo que se lee y en lo alto de Inicio */
+.sp-next { margin: 1.6rem 0 1rem; padding: 12px 14px 14px; border: 1px solid var(--rule); border-left: 3px solid var(--pilot); border-radius: 4px; background: var(--wash); }
+#sp-home .sp-next { margin-top: 0; }
+.machine-console .sp-reading .sp-next h2 { margin: 0 0 2px; font: 600 var(--f-side)/1.4 var(--font-mono); letter-spacing: 0; text-transform: none; color: var(--pilot); }
+.machine-console .sp-reading .sp-next p { margin: 0 0 10px; max-width: 62ch; font: var(--f-text)/1.5 var(--font-sans); color: var(--c-text); }
+.machine-console .sp-next .mc-key { display: inline-flex; vertical-align: top; align-items: center; gap: 6px; width: auto; max-width: 100%; min-height: 36px; margin: 0 6px 0 0; padding: 4px 12px; text-transform: none; letter-spacing: 0; text-align: left; }
+.machine-console .sp-next .mc-key[hidden] { display: none; }
+
+/* La primera escucha ya dice qué es esto y qué hacer: ni la línea ni la guía hablan encima */
+.sp-reading[data-entry][data-reading="init-ana-metellinum"]:not([data-decoded="2"], [data-file]) :is(.sp-object, .sp-next) { display: none; }
+
+/* 3 · «Explicar»: el botón, lo que se subraya y el panel que dice qué es */
+.machine-console .mc-explain-key { flex: none; width: max-content; padding: 0 12px; gap: 6px; text-transform: none; letter-spacing: 0; }
+.machine-console :is(.mc-explain-key, .sp-explain)[aria-pressed="true"] { color: var(--signal); }
+.machine-console .sp-explain, .mc-explain-on { display: none; }
+.ex-word { text-decoration: underline dotted var(--pilot) 1.5px; text-underline-offset: .22em; cursor: help; }
+.ex-word:is(:hover, [data-explained]) { background: color-mix(in srgb, var(--pilot) 22%, transparent); border-radius: 2px; }
+.ex-word:focus-visible { outline: 2px solid var(--pilot); outline-offset: 2px; border-radius: 2px; }
+.machine-console [data-explained]:is(button, a, summary, label, input, select, fieldset) { outline: 2px solid var(--pilot); outline-offset: 1px; }
+.mc-explain { position: fixed; inset: auto; box-sizing: border-box; width: max-content; max-width: min(340px, 100vw - 16px); margin: 0; padding: 10px 14px 11px; border: 1px solid var(--pilot); border-radius: 5px; color: var(--ink); background: var(--glass); box-shadow: 0 6px 22px #000a; font: 14px/1.5 var(--font-sans); }
+.mc-explain p { margin: 0; font: inherit; color: inherit; }
+.mc-explain b { display: block; font: 600 13px/1.45 var(--font-mono); color: var(--pilot); }
+.mc-explain .ex-here { margin-top: 6px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--pilot) 35%, transparent); }
+.mc-explain .ex-here b { color: var(--c-dim); }
+.mc-explain small { display: block; margin-top: 5px; font: 13px/1.4 var(--font-sans); color: var(--c-dim); }
+.mc-explain a { display: inline-block; margin-top: 5px; font: 13px/1.6 var(--font-sans); color: var(--pilot); }
+.mc-explain [hidden] { display: none; }
+/* lo que se dice de un mando no tapa los de al lado: el puntero pasa de largo */
+.mc-explain:not(:has(> :is(a, button):not([hidden]))) { pointer-events: none; }
+.machine-console .mc-explain .mc-key { position: absolute; top: 4px; right: 4px; --key: 40px; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; }
+.mc-explain:has(.mc-key:not([hidden])) p:first-child { padding-right: 38px; }
+
+@media (max-width: 650px), (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) {
+  .machine-console .mc-explain-key { display: none; }
+  .machine-console .sp-explain { display: inline-flex; }
+  .mc-explain { inset: auto 8px max(8px, env(safe-area-inset-bottom)); width: auto; max-width: none; }
+  .mc-explain[data-side="top"] { inset: max(8px, env(safe-area-inset-top)) 8px auto; }
+}
+@media (max-width: 650px) {
+  .mc-explain-on:not([hidden]) { display: flex; align-items: center; gap: 8px; min-height: 40px; margin-block: -3px -4px; padding: 0 4px 0 12px; border: 1px solid var(--pilot); border-radius: 6px; color: var(--ink); background: var(--glass); }
+  .mc-explain-on p { flex: 1; margin: 0; font: 12px/1.35 var(--font-sans); color: inherit; }
+  .machine-console[data-keyboard] .mc-explain-on { display: none; }
+  .machine-console .mc-explain-on .mc-key { width: auto; min-height: 44px; padding: 0 10px; text-transform: none; }
+}
+/* con el teléfono acostado no cabe una línea más arriba: va abajo, sobre la lectura, mientras está encendido */
+@media (min-width: 651px) and (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) {
+  .mc-explain-on:not([hidden]) { position: fixed; z-index: 30; right: max(12px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; border: 1px solid var(--pilot); border-radius: 6px; color: var(--ink); background: var(--glass); box-shadow: 0 4px 14px #000a; }
+  .mc-explain-on p { margin: 0; font: 12px/1.35 var(--font-sans); color: inherit; }
+  .machine-console[data-keyboard] .mc-explain-on { display: none; }
+  .machine-console .mc-explain-on .mc-key { width: auto; min-height: 44px; padding: 0 10px; text-transform: none; }
+}
+/* en la tableta en vertical el rótulo pisaría la placa: queda el icono, con su nombre en el globo */
+@media (max-width: 880px) {
+  .machine-console .mc-explain-key { width: 44px; padding: 0; }
+  .mc-explain-key span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

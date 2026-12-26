@@ -1,0 +1,71 @@
+---
+/**
+ * Medallo City — Página 404 (Kernel Panic / Coordenada Desconocida)
+ * Ofrece recuperación inmediata y navegación hacia los mundos canónicos.
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { WORLD_KEYS } from '../domain/listening';
+import { VERSION_KEYS } from '../domain/version-tracks';
+import { versions } from '../data/lector/versiones';
+
+// Cada versión abre directamente su vista aislada en Visaje Decoder, sin saltos intermedios.
+const cards = VERSION_KEYS.map((key) => ({
+  id: WORLD_KEYS[key],
+  label: versions[key].label,
+  title: versions[key].title,
+})).filter((card) => card.id !== 'b06');
+---
+
+<BaseLayout
+  title="404 · Coordenada desconocida"
+  description="Esta dirección no existe en Visaje Decoder."
+>
+  {/* Algunas direcciones de compatibilidad, como /git/, llegan por la página 404. */}
+  <script slot="head" is:inline src="/consola-ruta.js"></script>
+  <div class="panic-container">
+    <div class="container panic-inner">
+      <div class="panic-badge">[ERROR 404: COORDENADA NO ENCONTRADA]</div>
+      <h1 class="panic-title">Coordenada fuera de la máquina</h1>
+      <p class="panic-lead">
+        La dirección solicitada no existe en Visaje Decoder o corresponde a una ruta retirada. Puedes volver a la consola o abrir una versión aislada.
+      </p>
+
+      <div class="panic-action">
+        <a href="/" class="panic-home-btn">← Volver a Visaje Decoder</a>
+      </div>
+
+      <section class="panic-recovery">
+        <h2 class="recovery-heading">Abrir una versión en la consola</h2>
+        <div class="recovery-grid">
+          {cards.map((card) => (
+            <a href={`/?aislar=${card.id}`} class={`recovery-card world-${card.id}`}>
+              <span class="card-id">{card.label}</span>
+              <strong class="card-title">{card.title}</strong>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* La página de dirección perdida lleva el verde, el latón y la letra de la consola */
+  .panic-container { padding: var(--space-2xl) var(--space-md); min-height: 100dvh; display: flex; align-items: center; background: radial-gradient(ellipse 90% 70% at 50% 20%, #163328, #061410 75%); }
+  .panic-inner { max-width: 760px; margin: 0 auto; padding: clamp(18px, 4vw, var(--space-xl)); border: 6px solid #51664a; border-top-color: #829068; border-right-color: #364e3d; border-radius: 10px; background: #0b1e18; box-shadow: 0 0 0 1px #d0ad63, 0 0 0 3px #10231f, 0 24px 60px #000d, inset 0 3px 14px #000c; }
+  .panic-badge { margin-bottom: var(--space-md); color: #f2c66d; font: 600 .75rem/1.4 var(--font-mono); letter-spacing: .08em; }
+  .panic-title { margin-bottom: var(--space-sm); color: #efe6c4; font: 600 clamp(1.5rem, 4vw, 2rem)/1.15 var(--font-condensed); }
+  .panic-lead { margin-bottom: var(--space-lg); color: #cbd3b4; font-size: 1rem; line-height: 1.6; }
+  .panic-action { margin-bottom: var(--space-xl); }
+  .panic-home-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border: 1px solid #f2c66d; border-radius: var(--radius-md); background: #1c3a2d; color: #f7ecc6; font: 600 .85rem/1 var(--font-mono); text-decoration: none; }
+  .panic-home-btn:hover { background: #f2c66d; color: #181a1d; }
+  .panic-recovery { padding-top: var(--space-lg); border-top: 1px solid #3b5444; }
+  .recovery-heading { margin-bottom: var(--space-md); color: #d0ad63; font: 600 .85rem/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .recovery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-sm); }
+  .recovery-card { display: flex; flex-direction: column; gap: .25rem; min-height: 44px; padding: var(--space-sm); border: 1px solid #3b5444; border-radius: var(--radius-md); background: #071510; text-decoration: none; }
+  .recovery-card:hover { border-color: #f2c66d; }
+  .card-id { color: #a6f4e6; font: 600 .75rem/1.2 var(--font-mono); }
+  .card-title { color: #efe6c4; font-size: .9rem; }
+  .panic-container a:focus-visible { outline: 2px solid #a6f4e6; outline-offset: 2px; }
+</style>

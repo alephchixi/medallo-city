@@ -1,0 +1,10 @@
+---
+import type { TerminalLine } from '../../graph/terminal';
+import { readingHref } from '../../graph/reading';
+interface Props { line: TerminalLine }
+const { line: l } = Astro.props;
+// el sentido de la conexión lo dice el título de la lista; la recíproca se dice con palabras
+const mark = l.mark?.replace(/^[→←]\s*/, '').replace(/^↔\s*(.*)$/, '$1, en los dos sentidos').trim();
+const href = l.href && readingHref(l.href);
+---
+{mark && <span class="mark">{mark}: </span>}{href ? <a href={href}>{l.text}</a> : l.text}{l.after && ` · ${l.after.replace(/^→\s*/, 'hacia ')}`}{l.note && <span class="note"> {l.note}</span>}

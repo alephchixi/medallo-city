@@ -1,0 +1,51 @@
+---
+import { defaultRepository as repo } from '../../graph/repository';
+import { projectGraph } from '../../graph/project-view';
+import { CIRCUIT_FAMILIES } from '../../domain/circuit-families';
+import { RELATION_KIND_LABEL } from '../../domain/editorial';
+import { WORLD_VERSION_TAG } from '../../domain/presentation';
+import { LAYER_SHAPE, hullBox, hullPath } from '../../graph/kernel-geometry';
+import { EXT_KERNEL } from '../../graph/orthogonal-router';
+const graph = projectGraph({mode:'full-system', includeSubnodes:true}, repo);
+const members = new Set((graph.clusters ?? []).flatMap(c => c.memberIds));
+const kinds = new Set(graph.edges.map(e => e.kind));
+const shapes = new Map();
+for (const n of graph.nodes) {
+  const w = members.has(n.id) ? 208 : n.width, h = members.has(n.id) ? 78 : n.height;
+  // Cada figura se dibuja con la geometría con que se enrutó, para que las flechas lleguen a su borde
+  const kind = n.group === 'kernel' ? n.node.kernelLayer! : n.group, t = EXT_KERNEL.tri;
+  const shape = n.group === 'kernel' ? LAYER_SHAPE[n.node.kernelLayer!] : kind === 'kernel-core' ? 'hull' : kind === 'ext-kernel' ? 'tri' : kind === 'io' ? 'itri'
+    : n.group === 'world' && /^v/.test(WORLD_VERSION_TAG[n.id] ?? '') ? 'circle' : n.group === 'element' ? 'pill' : 'rect';
+  const id = [kind,w,h].join(':');
+  const path = shape === 'hull' ? hullPath()
+    : shape === 'tri' ? `M${w/2} 0L${w} ${t}H0Z` : shape === 'itri' ? `M0 0H${w}L${w/2} ${t}Z`
+    : shape === 'hexagon' ? `M${w/4} 0H${3*w/4}L${w} ${h/2}L${3*w/4} ${h}H${w/4}L0 ${h/2}Z`
+    : shape === 'diamond' ? `M${w/2} 0L${w} ${h/2}L${w/2} ${h}L0 ${h/2}Z` : '';
+  shapes.set(id, {id,w,h,path,shape,rx:shape === 'circle' ? w/2 : shape === 'pill' ? h/2 : 4});
+}
+---
+<template id="circuit-view">
+ <div class="nav-diagram nav-circuit">
+  <div class="nav-mode-tools">
+   <input type="search" aria-label="Buscar en Circuito" placeholder="Buscar en Circuito"/>
+   <fieldset class="nav-facet" data-families><legend>Familias</legend>{CIRCUIT_FAMILIES.map(([label,value,ink])=><button type="button" value={value} aria-pressed="false" style={`--ink:${ink}`}>{label}</button>)}</fieldset>
+   <button type="button" class="nav-facet-wide" data-unfold aria-pressed="false">Abrir todas las entradas</button>
+   <fieldset class="nav-facet" data-relations><legend>Tipo de conexión</legend><button type="button" value="all" aria-pressed="true">Todas</button>{Object.entries(RELATION_KIND_LABEL).filter(([key])=>kinds.has(key as never)).map(([key,label])=><button type="button" value={key} aria-pressed="false">{label[0].toUpperCase()+label.slice(1)}</button>)}</fieldset>
+  </div>
+  <p class="nav-mode-status" role="status"><span></span><i> · toca el título de una familia para acercarla</i><strong></strong></p>
+  <svg aria-label="Circuito completo" role="group" tabindex="0"></svg>
+  <div class="nav-circuit-mini" aria-hidden="true" title="Mover el encuadre"><svg><g></g><rect fill="none" stroke="#f2c66d" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+ </div>
+</template>
+<template id="circuit-parts"><svg>
+ <defs id="circuit-defs">
+  <pattern id="nav-circuit-grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#789f7840"/></pattern>
+  <marker id="nav-circuit-arrow" viewBox="0 0 7 7" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L7 3.5L0 7Z" fill="context-stroke"/></marker>
+ </defs>
+ <text id="circuit-label" class="nav-circuit-label" aria-hidden="true" text-anchor="middle"></text>
+ <g id="circuit-drawer" role="button" tabindex="0"><rect rx="12" fill="#1b2b29"/></g>
+ {Array.from(shapes.values(), ({id,w,h,path,shape,rx}) => <g id={id} role="button" tabindex="-1" data-shape={shape}>
+  {path ? <path d={path} class="nav-node-shape" transform={shape === 'hull' ? `translate(${-hullBox().minX} ${-hullBox().minY})` : undefined}/> : <rect width={w} height={h} rx={rx} class="nav-node-shape"/>}
+  {shape === 'rect' && [-2,w+2].map(x=>[h*.35,h*.65].map(y=><rect x={x-1} y={y} width="3" height="4" fill="var(--ink)"/>))}
+ </g>)}
+</svg></template>

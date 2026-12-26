@@ -1,0 +1,43 @@
+---
+import { paths } from '../../data/lector/cruces';
+import pilot from '../../data/lector/piloto.json';
+import { defaultRepository as repo } from '../../graph/repository';
+import { kindLabel } from '../../domain/editorial';
+
+const { id } = Astro.props as {id:string};
+const route = paths[id];
+const edges = route.edges.map(key => {
+  const edge = repo.getAllRelations().find(r => r.id === key);
+  if (!edge) throw Error(key);
+  return edge;
+});
+const node = (id:string) => { const n=repo.getNode(id); if (!n) throw Error(id); return n; };
+const origin = pilot.fragments.find(f => f.id === id)!.target.id;
+const uncertain = id === 'metrallo-data' ? ['Plata o Plomo · Granuja','Un pasaje recordado','«Plata o Plomo» vuelve en el recuerdo de un pasaje de Granuja. En Obra Negra, la quinta pista se llama «Plomo».'] : null;
+---
+<template data-crossing>
+ <section class="vm-journey">
+  {route.steps.length > 0 && <section data-in="machine"><h3>{id === 'primavera-data' ? 'La vuelta de la flor' : 'Del nombre a la versión'}</h3>
+   <p>Recorrido por la máquina</p>
+   <ol>{route.steps.map(([key, note]) => <li><a href={'/?mode=machine&node='+key}>{node(key).title}</a><p>{note}</p></li>)}</ol>
+  </section>}
+  {edges.length > 0 && <section data-in="circuit"><h3>{id === 'primavera-data' ? 'Las dos primaveras' : 'Otra ciudad desde Metrallo'}</h3>
+   <p>{id === 'primavera-data' ? 'La primavera audiovisual llega a La Eterna, y desde allí remontan dos relaciones distintas hacia Medetroit.' : 'La Ciudad Podrida bifurca el nombre de Metrallo, y desde ese mod el camino sigue hasta Mierdallo.'}</p>
+   <ul>{edges.map(e=><li><small>{node(e.sourceId).title} → {node(e.targetId).title} · {kindLabel(node(e.targetId).kind)}</small>
+    <a href={'/?mode=circuit&relation='+e.id}>{e.label}</a><p>{e.explanation}</p></li>)}</ul>
+   {id === 'primavera-data' && <p><a href="/?mode=circuit&node=b03-clima">Abrir la pieza del clima</a> · El aire del concierto pide una estación, una fecha y un contaminante.</p>}
+  </section>}
+  {route.steps.length > 0 && <div class="vm-origin">{['machine','circuit'].map(mode => <a data-in={mode} href={'/?mode='+mode+'&node='+origin}>Volver al origen del recorrido</a>)}</div>}
+ </section>
+ {route.editions.filter(key => key !== 'ed-pensando').map(key => {
+   const ed=pilot.editions.find(e=>e.id===key && e.active)!;
+   const work=pilot.works.find(w=>w.id===ed.work)!;
+   return <article data-time={ed.id} data-label={work.title+' · '+work.artist}>
+    <strong>{ed.year}</strong> · {work.title} · {work.artist}
+    <span class="vm-year" aria-hidden="true" style={'--year:'+((Number(ed.year)-1919)/106*100)+'%'}></span>
+    <a href={ed.url} target="_blank" rel="noopener">{ed.title} · {ed.locator}</a></article>;
+ })}
+ {uncertain && <article data-time={id+'-incierta'} data-label={uncertain[0]}><strong>{uncertain[1]}</strong><p>{uncertain[2]}</p></article>}
+ {id === 'ana-data' && <article data-time="montana" data-label="La escucha de la montaña"><strong>Invocación sin fecha</strong><p>Las pavas cantan en la montaña, y en ellas la escucha oye un abrazo de siglos atrás.</p></article>}
+ {id === 'metrallo-data' && <article data-time="invocacion" data-label="Plata o plomo"><strong>Invocación sin fecha</strong><p>«Plata o plomo» nombra el marco de Metrallo en el ensamblaje y recoge el uso de esas palabras.</p></article>}
+</template>

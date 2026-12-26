@@ -1,0 +1,21 @@
+Medallo City, el grafo
+Edición 2026-12-26
+
+Medellín leída como una computadora: siete versiones de la ciudad, 197 piezas, 476 conexiones, 640 afirmaciones,
+332 fuentes, 116 acontecimientos, 25 señales y 104 palabras.
+
+medallo-city.json      todo, en un archivo
+medallo-city.graphml   piezas y conexiones, para Gephi, Cytoscape, yEd o NetworkX
+*.csv                  una tabla por archivo; las listas van separadas por « | »
+diccionario.csv        qué trae cada campo y qué quiere decir cada valor
+
+La computadora es ficción. Las grabaciones, las fechas y las fuentes son de la ciudad. El campo «estatuto» dice qué es
+lectura, qué es arquitectura y qué está documentado: quien use estos datos sin él los estará leyendo mal.
+
+Licencia: Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/deed.es
+Las citas textuales siguen siendo de quienes las escribieron. No hay audios, carátulas ni logos.
+
+Cómo citar: aleph::ch’ixi. (2026). Medallo City: el grafo (edición 2026-12-26) [Conjunto de datos]. https://medallo.city/grafo/medallo-city.json
+
+El código y la guía para hacer el de otra ciudad: https://github.com/alephchixi/medallo-city

@@ -1,0 +1,52 @@
+---
+/* Todo lo que la consola abre por escucha, en una dirección limpia. Por capítulos; aquí, el índice. Cada ancla de
+ * cuando todo iba en esta página sigue respondiendo, en la línea que lleva a su texto. */
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import { versions } from '../../data/lector/versiones';
+import { VERSION_KEYS } from '../../domain/version-tracks';
+import { appendix, entriesOf, logAnchors, readingGroups, READING_PATH } from '../../graph/reading';
+
+const at = (chapter: string, anchor = '') => `${READING_PATH}${chapter}/${anchor && '#' + anchor}`;
+const label = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const parts = entriesOf('metodo').filter((e) => logAnchors.includes(e.anchor));
+const about: Record<string, string> = {
+  estatuto: 'qué clase de afirmación es cada cosa y de dónde sale',
+  creditos: 'quién hizo cada grabación, dónde está y con qué licencia',
+  glosario: 'las palabras de la máquina, una por una',
+};
+---
+<ReadingLayout title="Lectura completa · Medallo City Navigator" description="Las siete versiones de Medellín como ciudad-computadora, el Método entero y cada pieza con sus conexiones y fuentes, en texto corrido.">
+  <header slot="top">
+    <p class="mark">Medallo City Navigator · Visaje Decoder</p>
+    <h1>Lectura completa</h1>
+    <p>En la consola, escuchar abre los textos. Aquí están todos abiertos, sin sonido ni JavaScript: el relato de las siete versiones de la ciudad, el Método entero y cada pieza con sus conexiones, sus afirmaciones y sus fuentes. Leerlos no cambia lo decodificado.</p>
+  </header>
+
+  <nav class="chapters" aria-label="Capítulos">
+    <section aria-labelledby="versiones">
+      <h2 id="versiones"><a href={at('relato')}>Las siete versiones</a></h2>
+      <p>La ciudad, contada desde lo que suena en cada una.</p>
+      <ul>
+        {VERSION_KEYS.map((key) => <li id={key}><a href={at('relato', key)}>{versions[key].label} · {versions[key].title}</a></li>)}
+        <li id="otras"><a href={at('relato', 'otras')}>Otras lecturas</a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="metodo">
+      <h2 id="metodo"><a href={at('metodo')}>El Método</a></h2>
+      <p>Log de reversa: cómo se oyó la ciudad y cómo tomó forma la consola.</p>
+      <ul>{parts.map((e) => <li id={e.anchor}><a href={at('metodo', e.anchor)}>{e.title}</a></li>)}</ul>
+    </section>
+    <section aria-labelledby="archivos">
+      <h2 id="archivos">Los archivos, pieza por pieza</h2>
+      <p>Son los mismos directorios de la Terminal, cada uno en su página y con todo su texto.</p>
+      <ul>{readingGroups.map((g) => <li><a href={at(g.key)}>{label(g.label)}</a> ({entriesOf(g.key).length}): {g.hint}</li>)}</ul>
+    </section>
+    <section aria-labelledby="consulta">
+      <h2 id="consulta">Para consultar</h2>
+      <ul>
+        {appendix.map((e) => <li id={e.anchor}><a href={at(e.anchor)}>{e.title}</a>: {about[e.anchor]}</li>)}
+        <li><a href={at('como-se-hizo')}>Cómo se hizo</a>: con qué está armada y los archivos para descargar</li>
+      </ul>
+    </section>
+  </nav>
+</ReadingLayout>

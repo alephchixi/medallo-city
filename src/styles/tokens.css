@@ -1,0 +1,49 @@
+/* Medallo City — Tokens de Diseño CSS Sistema de variables sobrio, denso, legible y situado. Cero fuentes
+ * externas: IBM Plex se sirve desde el propio sitio. */
+
+:root {
+  /* ========================================================================= Tipografías (Zero-CDN). IBM Plex
+   * autoalojada (fonts.css); las fuentes del sistema quedan como respaldo mientras cargan.
+   * ========================================================================= */
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-condensed: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Arial Narrow', system-ui, sans-serif;
+
+  /* =========================================================================
+   * Escala Espacial y Bordes
+   * ========================================================================= */
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* =========================================================================
+   * Fondo Base Ch’ixi (Carbón y Ceniza)
+   * ========================================================================= */
+  --color-bg-base: #070a13;
+
+  --color-text-primary: #f0f3f6;
+  --color-text-secondary: #9aa5b5;
+
+  /* Cosmograma */
+  --color-hanan: #93c5fd;
+  --color-kay: #f59e0b;
+  --color-uku: #a855f7;
+
+  /* Los cinco elementos: colores simbólicos, legibles sobre el fondo */
+  --element-agua: #5b9bd5;
+  --element-fuego: #f0643c;
+  --element-tierra: #b49a5e;
+  --element-aire: #cfd8e3;
+  --element-eter: #c9a7f2;
+
+  /* =========================================================================
+   * Capas de Apilamiento (Z-Index Tokens - M09.4)
+   * ========================================================================= */
+  --z-tooltip: 400;
+}

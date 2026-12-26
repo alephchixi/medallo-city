@@ -1,0 +1,23 @@
+---
+/* Un directorio de la Terminal entero, como texto; y, con el mismo molde, el estatuto, los créditos y el
+ * glosario, cada uno en su capítulo. */
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import ReadingEntry from '../../components/content/ReadingEntry.astro';
+import { appendix, entriesOf, readingGroups } from '../../graph/reading';
+export const getStaticPaths = () => [
+  ...readingGroups.map((g) => ({ params: { grupo: g.key as string }, props: { title: g.label.charAt(0).toUpperCase() + g.label.slice(1), hint: g.hint, entries: entriesOf(g.key), alone: false } })),
+  ...appendix.map((e) => ({ params: { grupo: e.anchor }, props: { title: e.title, hint: e.subtitle ?? '', entries: [e], alone: true } })),
+];
+const { title, hint, entries, alone } = Astro.props;
+---
+<ReadingLayout title={`${title} · Lectura completa · Medallo City Navigator`} description={hint ? `${title}, con todo su texto: ${hint}.` : `${title} de Medallo City Navigator, en texto corrido.`}>
+  {!alone && <header slot="top">
+    <h1>{title}</h1>
+    <p>{hint.charAt(0).toUpperCase() + hint.slice(1)}.</p>
+    <nav aria-label="Contenido" id="contenido">
+      <details open={entries.length < 40}><summary>{entries.length} archivos</summary>
+      <ul>{entries.map((e) => <li><a href={'#' + e.anchor}>{e.title}</a></li>)}</ul></details>
+    </nav>
+  </header>}
+  {entries.map((e) => <ReadingEntry entry={e} level={alone ? 1 : 2} />)}
+</ReadingLayout>

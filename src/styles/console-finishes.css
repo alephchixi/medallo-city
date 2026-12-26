@@ -1,0 +1,742 @@
+/* Un mismo instrumento. La elección sólo cambia la superficie que recibe la luz. */
+.machine-console {
+  /* El oscuro, casi negro, con un tinte de azul profundo */
+  --alloy: #16181e;
+  --lip: #4c5668;
+  --seam: #040507;
+  --legend: #e8edf6;
+  --signal: #101826;
+  --recess: #0a0d13;
+  --rule: #2e3747;
+  --edge-light: #a3b3cc;
+  --pilot: #8edfff;
+  --glint: #7f86e8;
+  --glass: #030406;
+  --ink: #e6ebf3;
+  --etched: #a3adbd;
+  --c-screen: var(--glass);
+  --c-line: color-mix(in srgb, var(--lip) 58%, var(--glass));
+  --c-line-2: var(--lip);
+  --c-brass: var(--pilot);
+  --c-brass-hi: var(--ink);
+  --c-mint: var(--pilot);
+  --c-text: var(--ink);
+  --c-dim: var(--etched);
+  --c-fault: #ffab8f;
+  --grain: url('/navigator/grano.png');
+  --plate: var(--grain), linear-gradient(165deg, color-mix(in srgb, var(--alloy) 76%, white), var(--alloy) 49%, color-mix(in srgb, var(--alloy) 86%, black));
+  --nv6-cap: linear-gradient(165deg, color-mix(in srgb, var(--alloy) 67%, white), var(--alloy) 52%, color-mix(in srgb, var(--alloy) 86%, black));
+  --nv6-hover: linear-gradient(145deg, color-mix(in srgb, var(--alloy) 75%, white), var(--alloy));
+  --nv6-brass: linear-gradient(155deg, #f3f7fb, var(--pilot) 55%, color-mix(in srgb, var(--pilot) 67%, black));
+  --nv6-metal: var(--plate);
+  --nv6-rail: var(--lip);
+  --nv6-signal: var(--signal);
+  --nv6-focus-inner: var(--edge-light);
+  background: var(--plate);
+  border-color: var(--lip);
+  box-shadow: inset 0 0 0 3px var(--seam), inset 0 0 0 4px var(--lip), 0 12px 32px #000b;
+}
+:root:not([data-acabado]) .machine-console,
+[data-acabado=solarpunk] .machine-console {
+  --alloy: #d7c9b2;
+  --lip: #a88b6c;
+  --seam: #695d50;
+  --legend: #241b16;
+  --signal: #34271c;
+  --recess: #1e1815;
+  --rule: #735b47;
+  --edge-light: #ffdda9;
+  --pilot: #ffcc83;
+  --glint: #bd7945;
+  --glass: #0b0b0a;
+  --ink: #f4ebdc;
+  --etched: #c0b4a5;
+}
+.machine-console::before { border: 1px solid var(--lip); box-shadow: inset 1px 1px #fff4, 0 1px 2px #0008; }
+.mc-chrome .mc-cable-rail { inset: auto 2.6% 9px; height: 6px; }
+.mc-chrome .mc-cable-rail i { height: 1px; background: var(--lip); box-shadow: 0 1px var(--seam); }
+.mc-chrome .mc-cable-rail i:nth-child(2) { background: var(--glint); }
+.mc-chrome .mc-case-bolt {
+  border-color: var(--seam);
+  background: linear-gradient(135deg, var(--lip) 32%, var(--seam) 37% 50%, var(--lip) 56%, white);
+  box-shadow: inset 0 1px #fff5, 0 1px 2px #000a;
+}
+.machine-console .mc-head {
+  border-block: 1px solid var(--lip); padding: 4px 10px;
+  border-radius: 5px; background: var(--plate);
+  box-shadow: 0 4px 0 var(--seam), 0 5px 0 var(--glint), inset 0 1px #fff3;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(7px, .7vw, 14px);
+}
+.machine-console .mc-head-l { justify-content: start; }
+.machine-console .mc-head-r { justify-content: end; }
+.mc-finish { justify-self: end; }
+.machine-console .mc-brand-plate { background: transparent; border: 0; box-shadow: none; padding: 1px 6px; }
+.machine-console .mc-brand, .machine-console .mc-brand b { color: var(--legend); font-size: clamp(13px,1.25vw,21px); letter-spacing: .095em; }
+.machine-console .mc-brand-sub { color: var(--legend); font-size: 11px; letter-spacing: .24em; }
+.machine-console :is(.mc-head-l,.mc-head-r,.mc-master) { gap: 8px; }
+.mc-finish { display: none; margin: 0; padding: 3px; border: 1px solid var(--lip); border-radius: 20px; background: var(--glass); box-shadow: inset 0 2px 4px #000; }
+[data-acabado] .mc-finish { display: inline-flex; }
+.mc-finish label { position: relative; display: flex; cursor: pointer; }
+.mc-finish input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mc-finish span { display: grid; place-items: center; padding: 5px 10px; color: var(--etched); font: 500 11px/1 var(--font-mono); border-radius: 16px; }
+.mc-finish input:checked + span { background: var(--nv6-brass); color: #181a1d; box-shadow: inset 0 1px #fff9; }
+.mc-finish input:focus-visible + span { outline: 2px solid var(--pilot); outline-offset: 2px; }
+.machine-console .mc-panel {
+  border: 3px solid var(--alloy); border-top-color: color-mix(in srgb, var(--lip) 75%, white);
+  box-shadow: inset 0 1px 4px #000a, 0 0 0 1px var(--lip), 0 0 0 2px var(--seam), 0 3px 6px #0005;
+}
+.machine-console .mc-panel-label { color: var(--legend); border-bottom: 1px solid var(--seam); font-size: 12px; }
+.machine-console .mc-title { color: var(--legend); letter-spacing: .17em; font-weight: 600; }
+.machine-console .mc-title::before { content: ''; width: 4px; height: 10px; border-radius: 2px; background: var(--pilot); box-shadow: 0 0 4px var(--glint); }
+.machine-console :is(.mc-key,.mc-modes a) { color: var(--legend); border-color: var(--seam); }
+.machine-console :is(.mc-sound,.mc-decoder,.sp-reading-scroll,.mc-modes,.mc-playback,.mc-menu-body),
+.machine-console #mc-audio-dialog { background: var(--glass); color: var(--ink); }
+.machine-console .sp-scene { background: radial-gradient(ellipse at 48% 65%, color-mix(in srgb, var(--glass) 88%, var(--pilot)), var(--glass) 73%); }
+.machine-console .mc-wire-core { stroke: var(--glint); }
+.machine-console :is(.sp-reading h2,.sp-reading .sp-front h2,.vm-folio a) { color: var(--ink); }
+.machine-console .xp-cover-box { border-color: var(--c-line); }
+.machine-console .sp-reading-scroll { padding: clamp(12px,1.35vw,22px); scrollbar-color: var(--lip) var(--glass); }
+.machine-console .vm-folio :is(p,blockquote) { font: 16px/1.55 var(--font-sans); color: var(--ink); max-width: 66ch; }
+.machine-console .vm-folio blockquote { margin-inline: 0; border-color: var(--pilot); }
+.machine-console .vm-folio header h2 { font-size: clamp(23px,2vw,34px); }
+.machine-console .mc-cabin { background: var(--plate); border-bottom-color: var(--seam); }
+.machine-console .mc-modes { border: 1px solid var(--lip); }
+.machine-console .mc-modes a { color: var(--etched); background: transparent; border-color: transparent; box-shadow: none; }
+.machine-console .mc-modes a:hover { color: var(--ink); background: var(--wash); }
+.machine-console .mc-modes a[aria-current=page] { background: var(--nv6-brass); color: #181a1d; border-color: var(--nv6-rail); box-shadow: inset 0 1px #fff9; }
+.machine-console .mc-modes a[aria-current=page]::before { display: none; }
+.machine-console .mc-toolbar { border-top-color: var(--seam); }
+.machine-console .mc-brand { text-shadow: 0 1px #0003; }
+.machine-console .mc-panel-label { text-shadow: none; }
+
+.sp-reading .vm-folio { max-inline-size: 72ch; overflow-wrap: anywhere; }
+.sp-reading .vm-page + .vm-page:not([hidden]) { margin-block-start: 1.3rem; }
+.sp-reading .vm-page:focus-visible { outline: 2px solid var(--lip); outline-offset: 2px; }
+.vm-contextual { margin-block: 1rem; border-top: 1px solid var(--lip); }
+.vm-contextual > summary { padding-block: .75rem; color: var(--ink); cursor: pointer; }
+
+/* Vidrio, señal y mandos compartidos por los instrumentos. */
+.machine-console {
+  --wash: color-mix(in srgb, var(--pilot) 13%, transparent);
+  --signal-shadow: color-mix(in srgb, var(--pilot) 38%, transparent);
+  --trace: color-mix(in srgb, var(--edge-light) 11%, transparent);
+  --bezel: 0 0 0 1px var(--lip), 0 0 0 3px var(--seam);
+  accent-color: var(--pilot);
+}
+.machine-console :focus-visible { outline-color: var(--edge-light); }
+[data-acabado=solarpunk] .machine-console :is(.mc-key,.mc-modes a,.nav-terminal-prompt button):focus-visible {
+  outline-color: #412a20;
+  box-shadow: inset 0 0 0 6px #fff0d6, var(--nv6-support);
+}
+.machine-console :is(.mc-key,.nav-terminal-prompt button):is(:disabled,[aria-disabled=true]) {
+  color: var(--etched);
+  background: var(--recess);
+}
+.machine-console .mc-key { max-inline-size: 100%; }
+.machine-console :is(.mc-pop,.mc-menu-body) {
+  color-scheme: dark;
+  background: var(--glass);
+  border-color: var(--lip);
+  box-shadow: var(--bezel), 0 12px 32px #000c;
+}
+.machine-console .mc-pop-h { background: var(--recess); color: var(--pilot); }
+.machine-console .mc-menu-h { border-color: var(--rule); }
+.machine-console :is(.nav-mode-tools,.mc-mode-tools,.vm-lane) :is(input,select) {
+  color: var(--ink);
+  background: var(--recess);
+  border-color: var(--lip);
+  color-scheme: dark;
+}
+.machine-console :is(.nav-mode-tools,.mc-mode-tools) :is(input,select):disabled { color: var(--etched); background: var(--glass); }
+.machine-console input::placeholder { color: var(--etched); }
+.machine-console input:placeholder-shown { text-overflow: ellipsis; }
+.machine-console .mc-panel-label::before, .machine-console .mc-panel-label::after {
+  background: radial-gradient(circle at 35% 30%, var(--edge-light), var(--lip) 46%, var(--seam) 72%);
+}
+.machine-console :is(.sp-hover,.sp-label,#error) { background: var(--recess); }
+.machine-console .sp-leaders line { stroke: var(--signal-shadow); }
+.machine-console .sp-leaders line.on { stroke: var(--pilot); }
+.machine-console.scene-expanded::after { background: var(--glass); }
+.machine-console.scene-expanded .sp-scene { box-shadow: 0 0 0 16px var(--glass); }
+.machine-console[data-isolated] .sp-scene { box-shadow: var(--bezel), 0 0 9px var(--signal-shadow); }
+.machine-console .sp-scene.mc-shutter::after {
+  background: repeating-linear-gradient(0deg,var(--trace) 0 2px,transparent 2px 5px), var(--glass);
+}
+
+.machine-console #navigator-mode-view {
+  color: var(--c-text);
+  background: linear-gradient(152deg, var(--recess), var(--glass) 55%);
+  color-scheme: dark;
+}
+.machine-console :is(.nav-mode-tools,.nav-terminal-tree,.nav-git-summary,.nav-terminal-manual,.nav-git-connections,.nav-terminal-out,.sp-explorer,.nav-terminal-out-wrap,.nav-terminal-manual-wrap) {
+  background: var(--recess);
+  border-color: var(--rule);
+}
+.machine-console .sp-stream-head { border-color: color-mix(in srgb, var(--rule) 55%, transparent); color: var(--c-dim); }
+.machine-console .sp-tree-toggle[aria-expanded=true] { background: var(--nv6-brass); color: #151b20; }
+.machine-console :is(.nav-mode-status,.nav-git-summary p,.nav-terminal-intro p,.nav-git-row em,.nav-terminal-tree button small,.nav-file-meta small,.nav-terminal-manual dd) {
+  color: var(--c-dim);
+}
+.machine-console .sp-term-bar .nav-terminal-prompt { background: transparent; border: 0; padding: 0; }
+.machine-console .sp-term-bar .nav-terminal-prompt label { background: transparent; color: var(--legend); }
+.machine-console :is(.nav-git-summary h3,.nav-terminal-intro h2,.nav-git-connections>span,.nav-terminal-files h3,.nav-file-meta code,.nav-terminal-manual :is(h3,h4,dt),.nav-out-cmd,.nav-empty) {
+  color: var(--pilot);
+}
+.machine-console :is(.nav-terminal-intro,.nav-terminal-files :is(h3,button),.nav-circuit-key,.vm-hit,.vm-lane) {
+  border-color: var(--rule);
+}
+.machine-console :is(.nav-git-operations button,.nav-git-connections button,.nav-circuit-key button,#circuit-options button,#circuit-incident) {
+  color: var(--c-text);
+  background: linear-gradient(var(--signal),var(--recess));
+  border: 1px solid var(--lip);
+  border-radius: 5px;
+}
+.machine-console .nav-circuit-key button { box-shadow: inset 3px 0 var(--ink); }
+.machine-console :is(.nav-circuit-key button,#circuit-options button)[aria-pressed=true] {
+  background: var(--signal);
+  border-color: var(--pilot);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.machine-console .nav-circuit>svg {
+  background: radial-gradient(ellipse at 50% 40%,var(--wash),transparent 72%),
+    linear-gradient(var(--trace) 1px,transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg,var(--trace) 1px,transparent 1px) 0 0 / 28px 28px;
+}
+.machine-console .nav-circuit .nav-node-shape, .machine-console .nav-circuit [data-cluster] rect { fill: var(--recess); }
+.machine-console .nav-circuit .nav-bare:not(:hover) .nav-node-shape { fill: color-mix(in srgb,var(--ink) 34%,var(--recess)); }
+.machine-console .nav-circuit .nav-panel { fill: var(--glass); }
+.machine-console .nav-circuit > .nav-mode-status { background: color-mix(in srgb,var(--glass) 82%,transparent); }
+.machine-console .nav-circuit [data-group=kernel-core] .nav-node-shape,
+.machine-console .nav-circuit g[role=button]:hover .nav-node-shape { fill: var(--signal); }
+.machine-console .nav-circuit-label { fill: var(--c-text); stroke: var(--recess); }
+.machine-console .nav-circuit-label:is(.nav-loose,.nav-zone,.nav-told) { stroke: var(--glass); }
+.machine-console .nav-circuit-label .nav-sub { fill: color-mix(in srgb,var(--ink) 72%,var(--etched)); }
+.machine-console .nav-circuit-label.nav-zone { fill: color-mix(in srgb,var(--ink) 82%,var(--etched)); }
+.machine-console .nav-circuit-label.nav-told { fill: var(--pilot); }
+.machine-console .nav-circuit-mini { background: var(--glass); border-color: var(--lip); }
+.machine-console .nav-circuit-mini svg > rect { stroke: var(--pilot); }
+.machine-console .nav-circuit pattern circle { fill: var(--trace); }
+.machine-console .nav-circuit :is(.nav-end,.nav-selected,g[role=button]:focus-visible) .nav-node-shape,
+.machine-console .nav-circuit [data-cluster]:is(.nav-contains,:focus-visible) rect,
+.machine-console .nav-circuit :is(.nav-chosen-edge,.nav-edge:hover,.nav-edge:focus-visible),
+.machine-console .nav-git-log [data-relation]:hover {
+  stroke: var(--pilot);
+  filter: none;
+}
+.machine-console :is(.nav-circuit .nav-mode-status strong,#circuit-options button small) { color: var(--c-dim); }
+.machine-console #circuit-options { border-color: var(--pilot); }
+.machine-console #circuit-options button[aria-pressed=true] { box-shadow: inset 3px 0 var(--pilot); }
+.machine-console .nav-git-row-top { color: var(--etched); }
+.machine-console .nav-git-row-top time { color: var(--pilot); }
+.machine-console .mc-pop :is(.nav-facet button,.nav-facet label,.nav-facet-wide,.nav-layer > button) { color: var(--c-text); background: var(--recess); border-color: var(--lip); }
+.machine-console .mc-pop .nav-facet label:not(:has(:checked)) { color: var(--c-dim); background: transparent; border-color: var(--rule); }
+.machine-console .mc-pop :is(.nav-facet,.nav-layer,.nav-mode-tools) button[aria-pressed=true] { background: var(--signal); border-color: var(--pilot); color: var(--pilot); }
+.machine-console .nav-git-log {
+  background: repeating-linear-gradient(to bottom,transparent 0 calc(var(--git-row) - 1px),var(--trace) 0 var(--git-row));
+}
+.machine-console .nav-git-log g[fill="#102822"] { fill: var(--glass); }
+.machine-console :is(.nav-git-row button,.nav-terminal-files button,.nav-terminal-tree button) { color: var(--c-text); }
+.machine-console :is(.nav-git-rows,.nav-terminal-files) button[data-decoded="0"] { color: var(--c-dim); }
+.machine-console :is(.nav-git-rows,.nav-terminal-files) button[data-decoded="0"] code,
+.machine-console .nav-git-row button[data-decoded="0"] .nav-git-row-top { color: var(--c-dim); }
+.machine-console :is(.nav-git-ref,.nav-terminal-tree button[aria-current=true]) {
+  background: var(--signal);
+  border-color: var(--rule);
+}
+.machine-console :is(.nav-git-row,.nav-terminal-files) button:is(:hover,.nav-selected),
+.machine-console .nav-terminal-tree button:hover { background: var(--wash); box-shadow: inset 3px 0 var(--pilot); }
+.machine-console .nav-git-row[data-context] button { outline-color: var(--lip); }
+.machine-console :is(.nav-terminal-files,.nav-terminal-out) { text-shadow: none; }
+
+.machine-console :is(.mc-transport-keys,.xp-left-screen,.xp-meta,.nav-git-scroll,.nav-terminal-main,.nav-terminal-tree) {
+  scrollbar-color: var(--lip) var(--glass);
+}
+.machine-console .xp-cover-box,
+.machine-console :is(.xp-list-h,.xp-worlds) { border-color: var(--rule); }
+.machine-console .xp-cover-box { background: var(--glass); }
+.machine-console .xp-card-meta { color: var(--etched); }
+.machine-console :is(.nav-git-row em,.nav-mode-status,.nav-file-meta small) { font-size: 11px; }
+.machine-console .xp-knob { background: var(--nv6-brass); box-shadow: 0 2px 4px #000c, 0 0 0 1px var(--seam), 0 0 9px var(--signal-shadow); }
+.machine-console .xp-stops::before { background: var(--recess); box-shadow: inset 0 2px 4px #000, 0 0 0 1px var(--lip); }
+.machine-console .xp-stops li::before { background: var(--lip); }
+.machine-console .xp-stop { color: var(--etched); }
+.machine-console .xp-stop:hover { color: var(--ink); background: var(--wash); }
+.machine-console .xp-dec-el[data-state='2'] .xp-stop:not([aria-current=true]) .xp-dec-el-name,
+.machine-console .xp-stop.xp-core { color: var(--pilot); }
+.machine-console .xp-stop[aria-current=true] { color: #151b20; background: var(--nv6-brass); }
+.machine-console :is(.xp-bar,.st-counts i) { background: linear-gradient(90deg,var(--pilot) calc(var(--s,0) * 100%),var(--signal) 0); }
+.machine-console .xp-stop[aria-current=true] .xp-bar { background: linear-gradient(90deg,var(--seam) calc(var(--s,0) * 100%),#0003 0); }
+
+.machine-console :is(.mc-guide,.mc-welcome-screen) { background: var(--glass); text-shadow: none; }
+.machine-console :is(.mc-guide h2,.mc-welcome h2,#vm-document a) { color: var(--pilot); }
+.machine-console :is(.mc-guide p,.mc-welcome-screen p,.mc-keymap dd,.st-counts li) { color: var(--c-text); }
+.machine-console #st-pct { text-shadow: 0 0 10px var(--signal-shadow); }
+.machine-console :is(.mc-state,.mc-welcome,.mc-help,.mc-method,.mc-credit,.mc-medida,#vm-document) {
+  max-inline-size: calc(100% - 18px);
+  max-block-size: 92dvh;
+  border: 4px solid var(--alloy);
+  border-top-color: var(--lip);
+  color: var(--c-text);
+  background: var(--glass);
+  box-shadow: var(--bezel), 0 22px 60px #000c;
+  color-scheme: dark;
+}
+.machine-console dialog::backdrop { background: color-mix(in srgb,var(--glass) 81%,transparent); }
+.machine-console :is(.mc-state-body,.mc-help-panel,.mc-welcome-screen,.mc-method-body,.mc-credit-body,.vm-sheet) { scrollbar-color: var(--lip) var(--glass); }
+.machine-console :is(.mc-medida textarea,.sp-parts button,.reading-node,.mc-method-tranche,.mc-method-chip,.mc-tour-action) { background: var(--recess); border-color: var(--rule); }
+.machine-console :is(.mc-welcome-keys .mc-enter,.mc-tour-activate) { background: var(--nv6-brass); color: #151b20; }
+.machine-console .mc-method-part h3, .machine-console .mc-method-pad, .machine-console .mc-method-prose a { color: var(--pilot); }
+.machine-console .mc-method-chip.is-open { background: var(--signal); border-color: var(--pilot); color: var(--pilot); }
+.machine-console .mc-method-tranche.is-open .mc-method-state { color: var(--pilot); }
+.machine-console :is(.mc-method-count,.nav-terminal-prompt button) { color: var(--legend); }
+.machine-console :is(.sp-reading p,.sp-reading .vm-jav,.reading-node a) { color: var(--c-text); }
+.machine-console :is(.sp-reading small,.sp-label[data-decoded="0"],.sp-label[data-decoded="1"]) { color: var(--c-dim); }
+.machine-console :is(#sp-support a,.reading-edge) { color: var(--pilot); }
+.machine-console .sp-reading :is(#sp-article,.vm-folio) { max-inline-size: 66ch; }
+.machine-console .vm-cross-body nav { flex-wrap: wrap; }
+
+/* La consola siempre mide lo que mide la pantalla. Lo que no cabe se desplaza dentro de su módulo; el encabezado,
+ * las barras y el transporte quedan a la vista. */
+@media (min-width:651px) and (max-width:1100px) {
+  .machine-console { grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); gap: 8px; }
+  .machine-console .mc-bus { display: none; }
+}
+@media (min-width:651px) and (max-width:900px) {
+  .machine-console { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) clamp(250px, 40dvh, 520px); }
+}
+@media (min-width:651px) and (max-height:700px) {
+  .machine-console { gap: 7px; grid-template-rows: auto minmax(0, 1fr) clamp(172px, 29dvh, 212px); }
+}
+/* la barra de la Terminal en dos renglones cuando su módulo es angosto */
+@container (max-width: 516px) {
+  /* la barra mide a su módulo y sus partes la miden a ella, que descuenta 16 px de margen: el corte es el mismo */
+  .machine-console .sp-term-bar { flex-wrap: wrap; row-gap: 4px; }
+}
+@container (max-width: 500px) {
+  .machine-console .sp-term-bar .mc-title { margin-right: auto; }
+  .machine-console .sp-term-bar .nav-terminal-prompt { order: 3; flex: 1 0 100%; }
+}
+@media (max-width:650px), (max-width:1100px) and (max-height:500px) and (orientation:landscape) {
+  .machine-console {
+    --case-edge: 12px;
+    padding: max(12px,env(safe-area-inset-top)) max(var(--case-edge),env(safe-area-inset-right))
+      max(26px,env(safe-area-inset-bottom)) max(var(--case-edge),env(safe-area-inset-left));
+  }
+  .machine-console .mc-head {
+    position: relative;
+    inset: auto;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-areas: "p p" "l r" "f f";
+    gap: 5px;
+    padding: 6px;
+  }
+  .machine-console .mc-brand-plate { white-space: normal; text-align: center; padding-block: 3px; }
+  .machine-console .mc-brand-sub { display: none; }
+  .machine-console .xp-info { padding: 5px 7px; }
+  .machine-console .xp-meta { gap: 5px; }
+  .machine-console .mc-finish { grid-area: f; }
+  .machine-console .mc-head .mc-key { --key: 44px; }
+  .machine-console .mc-modes a { min-height: 36px; font-size: 11px; letter-spacing: .04em; }
+  .machine-console:not(.scene-expanded) .sp-scene { height: clamp(330px,46dvh,450px); }
+  .machine-console .sp-reader-module { height: auto; }
+  .machine-console .sp-reading-scroll { min-height: 92px; max-height: clamp(396px,65dvh,680px); }
+  .machine-console .mc-pop { width: auto; max-width: none; }
+  .machine-console .sp-term-bar { flex-wrap: wrap; padding: 5px 6px !important; gap: 4px 6px; }
+  .machine-console .sp-term-bar .mc-title { order: 1; margin-right: auto; }
+  .machine-console .sp-term-actions { order: 2; }
+  .machine-console .sp-term-bar .nav-terminal-prompt { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: auto minmax(0,1fr) minmax(80px,28%) auto; gap: 4px; }
+  .machine-console .sp-term-bar .nav-terminal-prompt :is(input,select) { grid-column: auto; min-height: 36px; height: 36px; }
+  .machine-console .sp-term-bar .nav-terminal-prompt button { min-height: 36px; height: 36px; }
+  .machine-console :is(.mc-state-body,.mc-help-panel,.mc-credit-body,.vm-sheet) { max-height: 72dvh; }
+}
+@container (max-width: 275px) {
+  .machine-console #experience-info { gap: 6px 8px; }
+  #experience-info .xp-i-f { grid-template-columns: minmax(0,1fr); gap: 2px; }
+}
+@media (pointer:coarse) {
+  .machine-console :is(.xp-stop,.xp-worlds a,.xp-voice,.xp-embed-actions button,.mc-menu-body .mc-key,.mc-panel-label .mc-key,.mc-welcome .mc-key,.nav-circuit-key button,.nav-git-connections button,
+    .nav-git-operations button,#circuit-options button,#circuit-incident,.vm-contextual > summary,.vm-voice > summary,.sp-parts button) {
+    min-height: 44px;
+  }
+  .machine-console .mc-pop .mc-lever-box { height: 396px; }
+  .machine-console .mc-finish span, .machine-console .nav-terminal-prompt button { min-height: 44px; }
+  .machine-console .mc-head .mc-key { --key: 44px; }
+  .machine-console .xp-embed-close { min-width: 44px; }
+}
+@media (forced-colors:active) {
+  .machine-console :focus-visible, [data-acabado=solarpunk] .machine-console :focus-visible { outline-color: Highlight; }
+  .machine-console :is(.mc-finish input:checked + span,.mc-key[aria-pressed=true],.mc-modes a[aria-current=page],.mc-tabs [aria-selected=true],.xp-stop[aria-current=true]) {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  .machine-console .sp-scene #scene { forced-color-adjust: none; }
+  .machine-console .xp-card-title { -webkit-text-fill-color: CanvasText; }
+  .machine-console :is(.mc-key,.mc-modes a,.nav-terminal-prompt button):focus-visible,
+  [data-acabado=solarpunk] .machine-console :is(.mc-key,.mc-modes a,.nav-terminal-prompt button):focus-visible {
+    outline: 2px solid Highlight;
+    box-shadow: none;
+  }
+  .machine-console .nav-circuit g[role=button]:is(.nav-selected,:focus-visible) .nav-node-shape { stroke: Highlight; }
+}
+
+.machine-console .sp-reading :is(#sp-article,.vm-folio,.vm-folio p,.vm-folio blockquote) { max-inline-size: none; }
+.vm-version-folio { display: flow-root; container-type: inline-size; border-block-end: 1px solid var(--lip); padding-block: 12px 24px; }
+.vm-version-folio header + p, .vm-version-folio .vm-art + p { margin-block-start: .75rem; }
+.vm-version-folio .vm-framework, .vm-version-folio .vm-section-label { font: 600 12px/1.45 var(--font-mono); color: var(--c-brass); }
+.vm-version-folio h3 { color: var(--ink); font-family: var(--font-condensed); }
+.vm-flow { clear: both; margin: 1rem 0; }
+.vm-flow ol { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; padding: 0; margin: 0; border-block: 1px solid var(--lip); }
+.vm-flow li { position: relative; padding: .7rem .95rem .7rem .45rem; font: 600 12px/1.35 var(--font-mono); }
+.vm-flow li:not(:last-child)::after { content: '→'; position: absolute; right: .2rem; color: var(--c-brass); }
+.vm-art { max-inline-size: 12rem; margin: .4rem 0 1rem; }
+@container (min-width: 290px) {
+  .vm-art { float: inline-end; width: clamp(88px,27cqw,220px); max-inline-size: none; margin-inline-start: clamp(12px,3cqw,35px); }
+}
+.vm-art figcaption { margin-block-start: .45em; color: var(--c-dim); }
+.vm-art img { display: block; width: 100%; height: auto; }
+.vm-art figcaption, .vm-credits { font: 12px/1.45 var(--font-mono); }
+.vm-credits { list-style: none; padding: 0; }
+.vm-credits li + li { margin-block-start: .4rem; }
+.vm-video { position: relative; margin-block: .8rem; }
+.vm-video:has(iframe) > button[data-reader-video] { display: none; }
+/* La escucha guiada, en la línea del nombre de la versión */
+.mc-finish .ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+/* Encabezado compacto de dos líneas (título + transporte y menú); pestañas del Visor y controles dentro del
+ * Visor; Terminal · Lector, Visor y Decodificador en tres pestañas espejo de escritorio */
+.mc-tabs, .mc-bar-play, .mc-now-line { display: none; }
+@media (max-width:650px), (max-width:1100px) and (max-height:500px) and (orientation:landscape) {
+  .machine-console { gap: 8px; }
+  /* la barra superior: placa + una sola línea compacta de siete teclas (sin tercera fila de modos) */
+  .machine-console .mc-head { position: sticky; top: -42px; z-index: 30; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); grid-template-areas: none; align-items: stretch; gap: 4px; padding: 6px; }
+  .machine-console.scene-expanded .mc-head { z-index: 0; }
+  .machine-console .mc-brand-plate { grid-area: auto; grid-row: 1; grid-column: 1 / -1; height: auto; min-height: 32px; justify-content: center; gap: 3px; padding: 0; }
+  .machine-console .mc-brand, .machine-console .mc-brand b { font-size: 12px; letter-spacing: .16em; }
+  .machine-console .mc-brand-sub { display: block; font-size: 11px; letter-spacing: .14em; }
+  .machine-console :is(.mc-head-l,.mc-head-r,.mc-master,.mc-bar-play) { display: contents; }
+  .machine-console :is(#mc-back,#mc-main,#mc-prev,#experience-sound,#mc-next,.mc-finish,.mc-menu) { grid-row: 2; }
+  .machine-console #mc-back { grid-column: 1; } .machine-console #mc-main { grid-column: 2; } .machine-console #mc-prev { grid-column: 3; }
+  .machine-console #experience-sound { grid-column: 4; } .machine-console #mc-next { grid-column: 5; }
+  .machine-console .mc-finish { grid-column: 6; } .machine-console .mc-menu { grid-column: 7; }
+  .machine-console .mc-head :is(.mc-key,.mc-menu > summary,.mc-finish) { --key: 44px; width: 100%; min-width: 0; height: 44px; min-height: 44px; margin: 0; padding: 0; }
+  /* el acabado: una tecla que muestra el siguiente (claro, oscuro, rockola, claro) */
+  .machine-console .mc-finish { display: flex; padding: 0; border-radius: 5px; }
+  .machine-console .mc-finish label { display: none; flex: 1; }
+  .machine-console .mc-finish label:has(input:checked) + label,
+  .machine-console .mc-finish label:first-of-type:has(~ label:last-of-type input:checked) { display: flex; }
+  .machine-console .mc-finish span { flex: 1; height: 100%; min-height: 0; padding: 0; border-radius: 5px; }
+  /* el módulo de tres pestañas llena lo que queda de la pantalla; cada pantalla se desplaza por dentro */
+  .machine-console[data-tab] .mc-tabs { display: flex; gap: 3px; margin-bottom: -4px; padding: 3px; border: 1px solid var(--lip); border-radius: 6px; background: var(--glass); box-shadow: inset 0 2px 4px #000; }
+  /* La señal que suena y lo que falta, en las pestañas donde no está el Decodificador */
+  .machine-console[data-tab]:not([data-tab=decodificador]) .mc-now-line:not([hidden]) { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-block: -3px -4px; padding: 4px 12px; border: 1px solid var(--lip); border-radius: 6px; background: var(--glass); color: var(--ink); font: 500 12px/1.25 var(--font-mono); text-align: left; cursor: pointer; }
+  .mc-now-line .ic { flex: none; width: 14px; height: 14px; color: var(--pilot); }
+  .mc-now-line b { flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mc-now-line span { flex: 0 1 auto; color: var(--pilot); text-align: right; font-variant-numeric: tabular-nums; }
+  .mc-now-line:focus-visible { outline: 2px solid var(--pilot); outline-offset: 1px; }
+  .mc-tabs button { position: relative; flex: 1; min-height: 40px; border: 0; border-radius: 4px; background: none; color: var(--etched); font: 600 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+  .mc-tabs [aria-selected=true] { background: var(--nv6-brass); color: #181a1d; box-shadow: inset 0 1px #fff9; }
+  .mc-tabs button:focus-visible { outline: 2px solid var(--pilot); outline-offset: 1px; }
+  .mc-tabs [data-new]::after { content: ""; position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--nv6-brass); box-shadow: 0 0 6px #f2c66d; }
+  .machine-console[data-tab]:not([data-tab=visor]) :is(.sp-scene,.mc-toolbar), .machine-console[data-tab]:not([data-tab=lector]) .sp-reader-module { display: none; }
+  .machine-console[data-tab]:not(.scene-expanded) .sp-scene { flex: 1 1 0; height: auto; min-height: 240px; }
+  .machine-console[data-tab] .sp-reader-module { display: flex; flex: 1 1 0; height: auto; min-height: 300px; }
+  .machine-console[data-tab]:not([data-tab=lector]) .sp-reader-module { display: none; }
+  .machine-console[data-tab] .sp-reading { flex: 1; min-height: 0; }
+  .machine-console[data-tab] .sp-reading-scroll { max-height: none; }
+}
+
+/* Caja de nogal con cromo, el arco de arriba, tubos de neón por módulo y teclas de colores */
+[data-acabado=rockola] .machine-console {
+  --alloy: #4a2618;
+  --lip: #d9dbe3;
+  --seam: #140805;
+  --legend: #fff1d6;
+  --signal: #2b100c;
+  --recess: #160907;
+  --rule: #7c3d24;
+  --edge-light: #fff6dc;
+  --pilot: #ffb347;
+  --glint: #ff4f7b;
+  --glass: #070409;
+  --ink: #fff3e0;
+  --etched: #e3bf96;
+  --chrome: linear-gradient(180deg, #ffffff, #c9ccd6 38%, #8c909c 52%, #e6e8ee 70%, #a3a7b3);
+  --wood: var(--grain), repeating-linear-gradient(97deg, #ffffff07 0 2px, transparent 2px 9px), linear-gradient(90deg, #3c1e12, #6e3c22 22%, #4f2817 48%, #7a4426 74%, #43200f);
+  --plate: var(--wood);
+  --nv6-metal: var(--wood);
+  --nv6-brass: linear-gradient(180deg, #fff3b0, #ffb347 55%, #e0711b);
+  --nv6-rail: #ffcf6b;
+  --nv6-signal: #fff;
+  border-radius: clamp(60px, 9vw, 150px) clamp(60px, 9vw, 150px) 22px 22px;
+  box-shadow: inset 0 0 0 3px #1a0a05, inset 0 0 0 7px #39ff88, inset 0 0 22px 7px #39ff8866, inset 0 0 0 10px #1a0a05, inset 0 0 0 13px #ffb347, inset 0 0 26px 12px #ff7a1a44, 0 0 34px #39ff8855, 0 14px 40px #000d;
+}
+[data-acabado=rockola] .machine-console::before { border-radius: inherit; border-color: #d9dbe3; box-shadow: inset 0 0 0 1px #fff6, 0 0 0 1px #0008; }
+[data-acabado=rockola] body, [data-acabado=rockola] { background: #0b0507; }
+/* el encabezado: cromo, con el nombre en una placa roja de neón como la corona de la rockola */
+[data-acabado=rockola] .machine-console .mc-head { background: var(--chrome); border-color: #f4f5f8; box-shadow: 0 0 0 1px #3a3d46, 0 4px 0 #5b2a17, 0 0 16px #ff4f7b55; }
+[data-acabado=rockola] .machine-console .mc-brand-plate { background: radial-gradient(ellipse at 50% 30%, #d0142f, #b80d26 55%, #7c0516); border: 1px solid #ffd0d0; border-radius: 999px; padding-inline: 22px; box-shadow: 0 0 14px #ff2a4d, 0 0 30px #ff2a4d88, inset 0 1px #fff8; }
+[data-acabado=rockola] .machine-console :is(.mc-brand,.mc-brand b,.mc-brand-sub) { color: #fff7e8; text-shadow: 0 0 6px #ffd0d0, 0 1px #6b0010; }
+/* los módulos: cada uno con su tubo de neón */
+[data-acabado=rockola] .machine-console .mc-panel { --tube: #ffb347; border-color: var(--tube); border-top-color: color-mix(in srgb, var(--tube) 60%, white); box-shadow: 0 0 0 1px #000, 0 0 12px var(--tube), 0 0 26px color-mix(in srgb, var(--tube) 45%, transparent), inset 0 2px 7px #000; }
+[data-acabado=rockola] .machine-console .sp-scene { --tube: #ffb347; }
+[data-acabado=rockola] .machine-console .sp-reading { --tube: #4fc3ff; }
+[data-acabado=rockola] .machine-console .mc-panel-label { background: var(--chrome); color: #241109; border-bottom-color: #3a3d46; }
+[data-acabado=rockola] .machine-console .sp-term-bar .nav-terminal-prompt label { background: transparent; color: #241109; font-weight: 600; }
+[data-acabado=rockola] .machine-console :is(.mc-title,.mc-method-count) { color: #241109; }
+[data-acabado=rockola] .machine-console .mc-title::before { background: var(--tube, #ffb347); box-shadow: 0 0 6px var(--tube, #ffb347); }
+[data-acabado=rockola] .machine-console .sp-scene { background: radial-gradient(ellipse at 50% 70%, #2a0f1a, #070409 72%); }
+[data-acabado=rockola] .machine-console .sp-reading-scroll { background: #0a0508; }
+[data-acabado=rockola] .machine-console #st-pct { color: #ffcf6b; text-shadow: 0 0 8px #ff9f1a, 0 0 18px #ff7a1a88; }
+/* las teclas: plástico de colores, con su brillo y su luz */
+[data-acabado=rockola] .machine-console :is(.mc-key,.mc-modes a,.nav-terminal-prompt button,.mc-finish span) {
+  --k: #ffa62b;
+  color: #1d0d05;
+  border: 1px solid color-mix(in srgb, var(--k) 45%, black);
+  background: radial-gradient(120% 70% at 50% 0%, #fffb 0 18%, transparent 46%), linear-gradient(180deg, color-mix(in srgb, var(--k) 70%, white), var(--k) 48%, color-mix(in srgb, var(--k) 62%, black));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--k) 65%, transparent), inset 0 -2px 4px #0005, 0 2px #1a0905;
+}
+[data-acabado=rockola] .machine-console :is(.mc-key,.mc-modes a):hover { filter: brightness(1.12); background: radial-gradient(120% 70% at 50% 0%, #fffc 0 18%, transparent 46%), linear-gradient(180deg, color-mix(in srgb, var(--k) 60%, white), var(--k) 48%, color-mix(in srgb, var(--k) 62%, black)); }
+[data-acabado=rockola] .machine-console :is(.mc-key,.mc-modes a):is([aria-pressed=true],[aria-expanded=true],[aria-current=page]),
+[data-acabado=rockola] .machine-console .mc-menu[open] > summary,
+[data-acabado=rockola] .machine-console .mc-finish input:checked + span {
+  color: #1d0d05;
+  border-color: #fff;
+  background: radial-gradient(120% 70% at 50% 0%, #fff 0 22%, transparent 50%), linear-gradient(180deg, color-mix(in srgb, var(--k) 45%, white), var(--k));
+  box-shadow: 0 0 0 2px #fff, 0 0 16px var(--k), 0 0 30px color-mix(in srgb, var(--k) 60%, transparent);
+}
+[data-acabado=rockola] .machine-console :is(.mc-master,.mc-bar-play,.mc-transport-keys,.mc-tb-pops,.mc-group,.sp-tools,.mc-finish) > :is(.mc-key,label):nth-child(5n+1) { --k: #ff3b5c; }
+[data-acabado=rockola] .machine-console :is(.mc-master,.mc-bar-play,.mc-transport-keys,.mc-tb-pops,.mc-group,.sp-tools,.mc-finish) > :is(.mc-key,label):nth-child(5n+2) { --k: #ffd23f; }
+[data-acabado=rockola] .machine-console :is(.mc-master,.mc-bar-play,.mc-transport-keys,.mc-tb-pops,.mc-group,.sp-tools,.mc-finish) > :is(.mc-key,label):nth-child(5n+3) { --k: #3ddc84; }
+[data-acabado=rockola] .machine-console :is(.mc-master,.mc-bar-play,.mc-transport-keys,.mc-tb-pops,.mc-group,.sp-tools,.mc-finish) > :is(.mc-key,label):nth-child(5n+4) { --k: #4fc3ff; }
+[data-acabado=rockola] .machine-console :is(.mc-master,.mc-bar-play,.mc-transport-keys,.mc-tb-pops,.mc-group,.sp-tools,.mc-finish) > :is(.mc-key,label):nth-child(5n) { --k: #c77dff; }
+[data-acabado=rockola] .machine-console .mc-finish label { --k: inherit; }
+[data-acabado=rockola] .machine-console .mc-finish label span { --k: #ff9f1a; }
+[data-acabado=rockola] .machine-console .mc-play { --k: #ff3b5c; }
+[data-acabado=rockola] .machine-console .mc-modes a[data-nav-mode=machine] { --k: #ff9f1a; }
+[data-acabado=rockola] .machine-console .mc-modes a[data-nav-mode=circuit] { --k: #3ddc84; }
+[data-acabado=rockola] .machine-console .mc-modes a[data-nav-mode=git] { --k: #4fc3ff; }
+[data-acabado=rockola] .machine-console .mc-menu > summary { --k: #ffd23f; }
+[data-acabado=rockola] .machine-console .mc-cabin { background: var(--wood); }
+[data-acabado=rockola] .machine-console .mc-modes { background: #0b0507; box-shadow: inset 0 2px 6px #000, 0 0 0 1px #d9dbe3; }
+[data-acabado=rockola] .machine-console .mc-tabs { border-color: #d9dbe3; box-shadow: inset 0 2px 4px #000, 0 0 12px #ff4f7b66; }
+[data-acabado=rockola] .machine-console .mc-tabs [aria-selected=true] { color: #1d0d05; background: linear-gradient(180deg, #fff3b0, #ffb347 55%, #e0711b); box-shadow: 0 0 14px #ff9f1a; }
+[data-acabado=rockola] .machine-console .mc-tabs button { color: #ffd9a8; }
+@media (max-width:650px), (max-width:1100px) and (max-height:500px) and (orientation:landscape) {
+  [data-acabado=rockola] .machine-console { border-radius: 46% 46% 18px 18px / 96px 96px 18px 18px; padding-top: max(34px, env(safe-area-inset-top)); }
+  [data-acabado=rockola] .machine-console .mc-head { border-radius: 40% 40% 8px 8px / 30px 30px 8px 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-acabado=rockola] .machine-console .mc-brand-plate { animation: rockola-neon 3.2s ease-in-out infinite alternate; }
+}
+@keyframes rockola-neon { to { box-shadow: 0 0 20px #ff2a4d, 0 0 42px #ff2a4daa, inset 0 1px #fff8; } }
+
+.machine-console .mc-tooltip {
+  position: fixed;
+  inset: auto;
+  z-index: var(--z-tooltip);
+  max-width: calc(100vw - 12px);
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--lip);
+  border-radius: 3px;
+  color: var(--ink);
+  background: var(--glass);
+  font: var(--t-s)/1.25 var(--font-mono);
+  box-shadow: 0 4px 12px #0006;
+  pointer-events: none;
+}
+
+.sp-first-listen { display: none; }
+.sp-reading[data-entry][data-reading="init-ana-metellinum"]:not([data-decoded="2"],[data-file]) .sp-first-listen {
+  display: grid;
+  justify-items: start;
+  gap: .65rem;
+  margin: .35rem 0 1.1rem;
+}
+.sp-first-listen h2, .sp-first-listen p { margin: 0; }
+.sp-first-listen .mc-key { min-height: 44px; text-transform: none; }
+.sp-reading:has(.sp-first-listen) .sp-first-listen:not([hidden]) ~ .vm-condition { margin-block-start: .5rem; }
+.sp-reading[data-entry][data-reading="init-ana-metellinum"]:not([data-decoded="2"],[data-file]) #sp-canonical-body { display: none; }
+
+.machine-console .mc-brand-sub { font-size: 11px; line-height: 1.25; }
+.machine-console .mc-cap, .machine-console .nav-circuit-key button {
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+.machine-console .nav-circuit-key { flex-wrap: nowrap; justify-content: start; scrollbar-width: thin; }
+.machine-console .sp-label[data-wrap="1"] { max-height: 28px; }
+@media (max-width:650px), (max-width:1100px) and (max-height:500px) and (orientation:landscape) {
+  .machine-console .nav-circuit-key { flex-wrap: nowrap; }
+}
+
+.machine-console .mc-section-heading { display: flex; align-items: baseline; gap: 8px; }
+.machine-console .mc-section-play { flex: none; min-width: 32px; min-height: 32px; padding: 0; }
+.machine-console .mc-section-play[aria-pressed="true"] { color: var(--signal); }
+/* La señal propia de una pieza, con su rótulo a la vista */
+.machine-console .mc-own-signal { gap: 6px; padding-inline: 10px; text-transform: none; }
+.machine-console .mc-own-signal[aria-pressed="true"] { color: inherit; }
+.vm-condition + .mc-own-signal { margin-block-end: 1rem; }
+.sp-reading[data-entry][data-reading="init-ana-metellinum"]:not([data-decoded="2"],[data-file]) .mc-own-signal { display: none; }
+
+@media (max-width:650px), (max-width:1100px) and (max-height:500px) and (orientation:landscape) {
+  .machine-console .mc-section-play { min-width: 44px; min-height: 44px; }
+  .machine-console #experience-info > .xp-deck[data-youtube] { order: 1; }
+  .machine-console[data-tab] .sp-scene {
+    display: flex;
+    flex-direction: column;
+  }
+  .machine-console[data-tab]:not([data-tab=visor]) .sp-scene { display: none; }
+  .machine-console[data-tab] .sp-view {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .machine-console[data-tab] #navigator-mode-view { inset: 0; }
+  .machine-console[data-tab] .sp-view :is(canvas,.sp-fallback) { top: 0; height: 100%; }
+  .machine-console[data-tab] .mc-toolbar {
+    position: relative;
+    inset: auto;
+    max-width: 100%;
+    flex: none;
+  }
+  .machine-console[data-tab] .mc-tb-keys { --key: 40px; padding: 5px 6px; }
+  .machine-console[data-tab] .mc-toolbar .sp-tools { --key: 40px; }
+  .machine-console .mc-tabs button { min-height: 44px; font-size: 11px; }
+  .machine-console[data-tab] .mc-modes a { min-height: 44px; font-size: 11px; }
+}
+
+@media (min-width:651px) and (max-width:900px) and (min-height:501px) and (max-height:700px) {
+  .machine-console { grid-template-rows: auto minmax(0, 1fr) clamp(196px, 32dvh, 224px); }
+}
+@media (pointer: coarse) and (min-width: 350px) and (max-width: 1100px) {
+  .machine-console :is(.mc-head .mc-key,.mc-modes a,.mc-finish label,.mc-transport-keys .mc-key) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* El panel se apoya en la barra de mandos, tenga uno o dos renglones */
+@media (max-width:650px) and (orientation:portrait) {
+  .machine-console .mc-pop { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); max-height: min(420px, 48dvh); }
+}
+/* Una sola fila con los mandos y las pestañas; en el Visor, vistas y controles comparten la suya. Casi todo el
+ * alto queda para la pantalla. */
+@media (min-width:501px) and (max-width:1100px) and (max-height:500px) and (orientation:landscape) {
+  .machine-console[data-tab] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .72fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px;
+    height: 100dvh;
+    min-height: 300px;
+    padding: 9px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .machine-console[data-tab] .mc-head { grid-area: 1 / 1; top: 0; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; padding: 2px 4px; }
+  .machine-console[data-tab] .mc-brand-plate { display: none; }
+  .machine-console[data-tab] :is(#mc-back,#mc-main,#mc-prev,#experience-sound,#mc-next,.mc-finish,.mc-menu) { grid-row: 1; }
+  .machine-console[data-tab] .mc-tabs { grid-area: 1 / 2; margin: 0; padding: 2px; align-items: stretch; }
+  .machine-console[data-tab] .mc-tabs button { padding: 0 4px; font-size: 11px; letter-spacing: 0; }
+  .machine-console[data-tab]:not(.scene-expanded) :is(.sp-scene,.sp-reader-module,.mc-decoder) { grid-area: 2 / 1 / auto / -1; height: auto; min-height: 0; }
+  .machine-console[data-tab]:not([data-tab=decodificador]):has(> .mc-now-line:not([hidden])) { --now-line: 40px; grid-template-rows: auto auto minmax(0, 1fr); }
+  .machine-console[data-tab] .mc-now-line { grid-area: 2 / 1 / auto / -1; min-height: 32px !important; margin-block: 0 !important; }
+  .machine-console[data-tab]:not([data-tab=decodificador],.scene-expanded):has(> .mc-now-line:not([hidden])) :is(.sp-scene,.sp-reader-module) { grid-row: 3; }
+  .machine-console[data-tab=visor] .sp-scene { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  .machine-console[data-tab] .mc-visor-bar { grid-area: 1 / 1; padding: 0 5px !important; border-bottom: 0; }
+  .machine-console[data-tab] .mc-toolbar { grid-area: 1 / 2; display: flex; border: 0; }
+  .machine-console[data-tab] .mc-tb-keys { padding: 2px 5px 2px 0; }
+  .machine-console[data-tab] .mc-tb-pops .mc-pop-btn { padding: 0; }
+  .machine-console[data-tab] .mc-tb-pops .mc-pop-btn span { display: none; }
+  .machine-console[data-tab] .sp-view { grid-area: 2 / 1 / auto / -1; }
+  .machine-console[data-tab] .mc-pop { bottom: 10px; max-height: calc(100dvh - 124px - var(--now-line, 0px)); }
+  .machine-console #mc-welcome[data-stage="guide"] { width: min(380px, 52vw); max-height: calc(100dvh - 16px); }
+  .machine-console .nav-circuit > .nav-mode-status { position: absolute; z-index: 1; left: 0; bottom: 0; pointer-events: none; }
+  .machine-console .sp-term-bar { flex-wrap: nowrap; }
+  .machine-console .sp-term-bar .mc-title { margin-right: 4px; }
+  .machine-console .sp-term-bar .nav-terminal-prompt { order: 1; flex: 1 1 0; }
+  [data-acabado=rockola] .machine-console { border-radius: 24px 24px 14px 14px; padding-top: 12px; }
+  [data-acabado=rockola] .machine-console .mc-head { border-radius: 14px 5px 5px 5px; }
+}
+/* en los apaisados angostos, los controles del Visor pasan a dos columnas a la derecha */
+@media (min-width:501px) and (max-width:830px) and (max-height:500px) and (orientation:landscape) {
+  .machine-console[data-tab] .mc-toolbar { grid-area: 1 / 2 / -1 / auto; align-items: stretch; border-left: 1px solid var(--seam); }
+  .machine-console[data-tab] .mc-tb-keys { --key: 40px; box-sizing: content-box; width: 92px; align-content: flex-start; gap: 4px; padding: 3px; overflow: hidden auto; }
+  .machine-console[data-tab] .mc-tb-keys .mc-group { flex-wrap: wrap; }
+  .machine-console[data-tab] .mc-toolbar .sp-tools > :first-child { margin-left: 0; }
+  .machine-console[data-tab] .mc-tb-keys .mc-group .mc-key { margin-left: 0; }
+  .machine-console[data-tab] .sp-view { grid-area: 2 / 1; }
+  .machine-console[data-tab] .mc-pop { right: 118px; }
+}
+@media (max-height:340px) and (min-width:501px) and (max-width:830px) {
+  .machine-console[data-tab] .mc-tb-keys { gap: 2px; padding-block: 1px; }
+  .machine-console[data-tab] .mc-tb-keys .mc-key { min-height: 0; height: 37px; }
+}
+
+/* La letra, las teclas y la lectura crecen con la pantalla. */
+@media (min-width:1800px) and (min-height:950px) {
+  .machine-console { --key: 34px; --t-xs: 12.5px; --t-s: 12.5px; --t-m: 13px; --t-l: 15px; --u: 1.14; }
+}
+@media (min-width:2300px) and (min-height:1150px) {
+  .machine-console { --key: 40px; --t-xs: 15px; --t-s: 15px; --t-m: 15.5px; --t-l: 18px; --u: 1.36; }
+}
+@media (min-width:1800px) and (min-height:950px) {
+  .machine-console { font-size: calc(12px * var(--u)); }
+  .machine-console :is(.mc-head .mc-key,.mc-tb-keys,.mc-toolbar .sp-tools,.mc-transport-keys .mc-key) { --key: calc(30px * var(--u)); }
+  .machine-console .ic { width: calc(16px * var(--u)); height: calc(16px * var(--u)); }
+  .machine-console .mc-toolbar .sp-tools .ic { width: calc(16px * var(--u)); height: calc(16px * var(--u)); }
+  .machine-console .mc-brand-sub { font-size: calc(11px * var(--u)); }
+  .machine-console .mc-finish span { padding: calc(5px * var(--u)) calc(10px * var(--u)); }
+  .machine-console .mc-panel-label { min-height: calc(28px * var(--u)); font-size: calc(12px * var(--u)); }
+  .machine-console .mc-modes a { min-height: calc(26px * var(--u)); font-size: calc(11px * var(--u)); }
+  .machine-console :is(.sp-term-bar .mc-title,.nav-terminal-prompt label,.nav-terminal-prompt select,.nav-terminal-prompt input,.mc-cap,.nav-circuit-key button,.nav-mode-status,.nav-git-row strong,.nav-git-row em,.nav-git-row-top,.nav-git-branches :is(legend,label,button),.nav-terminal-tree button,.nav-terminal-tree button small,.nav-file-meta small,.sp-label) { font-size: calc(12px * var(--u)); }
+  .machine-console .sp-term-bar :is(.nav-terminal-prompt :is(input,select,button),.mc-key) { height: calc(26px * var(--u)); min-height: calc(26px * var(--u)); }
+  .machine-console .sp-reading-scroll { padding: calc(20px * var(--u)); }
+  .machine-console .vm-folio :is(p,blockquote) { font-size: calc(16px * var(--u)); }
+  .machine-console .sp-reading :is(small,.sp-parts button,#sp-connections button) { font-size: calc(12px * var(--u)); }
+
+  .machine-console .nav-git-summary h3 { font-size: calc(12px * var(--u)); }
+  .machine-console .nav-circuit-mini { width: calc(150px * var(--u)); height: calc(96px * var(--u)); }
+}
+
+@media (max-width: 375px) {
+  .machine-console { --case-edge: 6px; }
+  .machine-console[data-tab] .mc-head { gap: 2px; padding-inline: 2px; }
+}
+
+@container (max-width: 32rem) {
+  .vm-flow ol { grid-template-columns: 1fr; padding-block: .4rem; }
+  .vm-flow li { padding: .65rem .5rem; font-size: 13px; overflow-wrap: anywhere; }
+  .vm-flow li:not(:last-child)::after { content: '↓'; left: .5rem; right: auto; bottom: -.55rem; }
+}
+.vm-lane[hidden] { display: none; }
+.vm-art a { display: block; cursor: zoom-in; }
+.machine-console .sp-label[data-wrap="1"] { font-size: 11px; line-height: 12px; padding-block: 1px; max-height: 28px; }
+.machine-console .sp-label:is(:hover,:focus-visible,[aria-current=true]) { border-color: var(--c-brass); color: var(--c-text); outline: 1px solid var(--c-brass); }
+.sp-original, #sp-more {
+  position: absolute; inset: auto auto 8px 50%; transform: translateX(-50%); z-index: 5;
+  color: var(--c-text); background: var(--recess); padding: .45rem .65rem; white-space: nowrap;
+  font: 600 12px/1.35 var(--font-mono); border: 1px solid var(--c-brass);
+}
+.sp-original { display: none; }
+/* En el teléfono las etiquetas van en una sola columna, a la izquierda; el rótulo y «Ver piezas» le dejan sitio */
+@container (max-width: 439px) {
+  .sp-place[data-columns] { left: 142px; right: 8px; max-width: none; }
+  #sp-more { inset-inline: auto 8px; transform: none; }
+}
+[data-nav-mode=machine] .sp-scene[data-ready=fallback] .sp-original { display: block; }
+.machine-console .nav-circuit .nav-near .nav-node-shape { stroke: var(--c-brass); }
+.machine-console .nav-circuit-key { scroll-snap-type: x proximity; scroll-padding-inline: 6px; }
+.nav-circuit-key button { scroll-snap-align: start; }
+@media (max-width:650px) {
+  .sp-scene[data-ready=fallback] .sp-fallback { object-fit: cover; object-position: left center; }
+}
+
+.vm-figure { margin-block: .7rem 1.2rem; }
+.vm-figure summary { color: var(--c-brass); cursor: pointer; }
+.vm-figure ol { margin-block: .6rem; padding-inline-start: 2.2rem; border-inline-start: 1px solid var(--rule); }
+.vm-figure li { padding-block: .35rem; }
+.vm-figure li::marker { color: var(--c-brass); font-family: var(--font-mono); }
+.vm-figure p { border-block-start: 1px dashed var(--c-brass); padding-top: .6rem; }
+#nav-layer-count button { width: 100%; white-space: normal; }

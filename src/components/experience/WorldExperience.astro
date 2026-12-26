@@ -1,0 +1,281 @@
+---
+/* La consola: lo que llena la Controladora, el Reproductor y el Decodificador. El Reproductor reúne la playlist,
+ * la carátula con sus créditos, el transporte y el volumen; el Decodificador dice lo que la escucha está
+ * abriendo. Una palanca de versiones, sin figura, sustituye a la rosa: nueve paradas, de v0 al código, cada una
+ * con su porcentaje. Un toque elige la versión (su pieza en la máquina); el segundo, o un doble clic, la aísla.
+ * El cartel de la versión va en la pantalla de Control; las circulaciones y el total, en el encabezado. */
+import priorCredits from '../../data/creditos-sonido.json';
+import Console from './MachineConsole.astro';
+import { EXPERIENCE_WORLDS } from '../../domain/experience';
+import { CIRCUIT_PATH } from '../../domain/paths';
+import { MACHINE_LOOP } from '../../domain/experience-sound';
+import { defaultRepository } from '../../graph/repository';
+import { embedPresentation } from '../../domain/embed-presentation';
+import { CIRCULATION_LAYER } from '../../domain/circulation-layer';
+import { WORLD_KEYS, VOICE_SOURCES, EMBED_SOURCES, LEGACY_EMBED_REFS, CODE_ELEMENTS } from '../../domain/listening';
+
+import { VERSION_KEYS, VERSION_SECONDS, VERSION_TRACKS, versionKey, versionStageKey } from '../../domain/version-tracks';
+import { versions } from '../../data/lector/versiones';
+const codeMeta = `historial de git · ${defaultRepository.getAllNodes().length} piezas · ${defaultRepository.getAllRelations().length} conexiones`;
+const PADS: Record<string, string> = { 'init-ana-metellinum': 'v0', b01: 'v0.1', b02: 'v0.2', b03: 'v1.5', b04: 'v2.0', b05: 'crash', b07: 'v3.0' };
+const ROWS = VERSION_KEYS.map(key => {
+  const node = WORLD_KEYS[key];
+  return { key, node, pad: PADS[node], elements: CODE_ELEMENTS.filter(e => versionKey(e.key) === key) };
+});
+
+/** Lo que hay que oír de cada señal, en segundos enteros. */
+const need = (id: string) => Math.ceil(EMBED_SOURCES.find((e) => e.id === id)?.threshold ?? VERSION_SECONDS);
+const VOICE_TRACKS = ['debora-cara-a-cara', 'gonzalo-mi-vida', 'maluma-aviso'];
+const ICON: Record<string, string> = Object.fromEntries(CODE_ELEMENTS.map((e) => [e.id, `#i-${e.id}`]));
+---
+<div class="xp" id="experience" data-experience-ready="0">
+  <Console id="experience-console" mode="home">
+    {/* La palanca de versiones, en la Controladora */}
+    <div slot="holo" class="xp-lever" id="experience-stage" style="--i:7">
+      <ol class="xp-stops" id="experience-dec-worlds" aria-label="Palanca de versiones: un toque elige la versión; el segundo, o un doble clic, la aísla">
+        {ROWS.map((row, i) => (
+          <li class="xp-dec-el" data-key={row.key} data-node={row.node} data-version={versionKey(row.key)} data-pad={row.pad} data-state="0">
+            <button type="button" class="xp-stop" tabindex={i === ROWS.length - 1 ? 0 : -1} aria-label={`${row.pad}, versión cifrada`}><span class="xp-dec-el-name">{row.pad}</span>{" "}<span class="xp-bar" style="--s:0"></span><span class="xp-dec-el-pct">0%</span></button>
+            {row.elements.map((e) => <span class="sr-only" data-element={e.id} data-open="0">{e.name}</span>)}
+          </li>
+        ))}
+        <li><button type="button" class="xp-stop xp-core" tabindex="-1" aria-label="Núcleo del código"><span class="xp-dec-el-name">código</span></button></li>
+      </ol>
+      <span class="xp-knob" aria-hidden="true"></span>
+    </div>
+
+    {/* Las señales disponibles. A la izquierda, de qué versión son; a la derecha, lo que falta oír de cada una */}
+    <div slot="list" class="xp-left-screen">
+      <nav class="xp-worlds" aria-label="Señales de decodificación · Visaje Decoder">
+        {VERSION_KEYS.map((key) => {
+          const node = WORLD_KEYS[key], world = EXPERIENCE_WORLDS.find(w => w.nodeId === node);
+          const [main, ...rest] = VERSION_TRACKS[key];
+          return <section class="xp-version-tracks" aria-label={versions[key].label}>
+            <ol>
+              <li><a href={'/?node=' + node} data-world-link={key} data-prior-song={priorCredits.loops.find(cut => cut.world === key)?.title} data-node-id={node} data-label={versions[key].label} data-weights={world?.weights.join(',')} data-key={key} data-track-id={main.id} data-reader-video={main.id} data-song={main.title}>
+                <span class="xp-n">{PADS[node]}</span><span class="xp-song">{main.title}</span><span class="xp-left">{need(main.id)} s</span>
+              </a></li>
+              {rest.map((track, stage) => <li><a href={track.page} data-track-id={track.id} data-reader-video={track.id} data-node-id={node} data-stage={stage + 1} data-listening-key={versionStageKey(key, stage + 1)}>
+                <span class="xp-n"></span><span class="xp-song">{track.title}</span><span class="xp-left">{need(track.id)} s</span>
+              </a></li>)}
+            </ol>
+          </section>;
+        })}
+        <p class="xp-list-h"><span>Código fuente</span></p>
+        <ol><li><a href={CIRCUIT_PATH} data-code-link data-reader-video="codigo" data-key="codigo" data-label="código fuente" data-title="Código fuente" data-meta={codeMeta} data-enter="el circuito"><span class="xp-n"></span><span class="xp-song">{MACHINE_LOOP.title}</span><span class="sr-only">: código fuente, {codeMeta}. </span><span class="xp-left">{need('codigo')} s</span></a></li></ol>
+        {/* Las voces, primeros audios de la decodificación */}
+        <p class="xp-list-h"><span>Voces</span></p>
+        <ol>
+          {VOICE_SOURCES.map((v, i) => (
+            <li><button type="button" class="xp-voice" data-voice={v.id} data-reader-video={VOICE_TRACKS[i]} data-key={v.key} data-song={v.title} data-artist={v.artist}><span class="xp-n"></span><span class="xp-song">{v.title}</span><span class="xp-left">{need(VOICE_TRACKS[i])} s</span></button></li>
+          ))}
+        </ol>
+      </nav>
+    </div>
+
+    {/* La imagen de lo que suena, su video o por qué no suena; el transporte baja al pie */}
+    <div slot="deck" class="mc-signal-deck" id="mc-signal-deck">
+      <img id="dec-cover" alt="" width="160" height="160" decoding="async" hidden />
+      <section id="xp-external-controls" class="xp-deck" aria-label="Transmisión del Navigator" hidden>
+        <div class="xp-deck-transport">
+          <button type="button" class="mc-key xp-deck-play" aria-label="Reproducir la señal"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <div class="xp-deck-position">
+            <input id="xp-position" type="range" min="0" max="0" value="0" step="1" aria-label="Posición de la señal" disabled />
+            <div class="xp-deck-clock"><output for="xp-position" aria-live="off">0:00 / —</output><span id="xp-play-state" role="status"></span></div>
+          </div>
+          <button type="button" class="mc-key xp-embed-close" aria-label="Detener la transmisión">×</button>
+        </div>
+        <div id="xp-external-player" hidden></div>
+        {/* Por qué no suena una señal y cómo seguir */}
+        <div id="xp-failure" class="xp-failure" hidden data-copy={JSON.stringify({
+          blocked: 'La plataforma no la deja sonar aquí.', missing: 'Ya no está en la plataforma.',
+          timeout: 'La fuente no respondió a tiempo.', offline: 'No hay conexión a la red.', media: 'El archivo de audio no llegó.',
+          player: 'El reproductor no pudo abrirla.', cut: 'El archivo entero no llegó: suena el corte de la misma grabación que guarda la consola.', passed: 'Abierta sin oír la señal. La marca se va cuando la señal suene.',
+          queued: 'Anotada sin oír. Se abre después de las señales anteriores de su versión.',
+          tap: 'Toca el video para oírla.', maybe: 'Si no suena, toca el video.', stuck: 'El video sigue sin sonar.', press: 'Toca ▶ para oírla.',
+          unsaved: 'No se pudo guardar. Revisa la conexión y vuelve a intentarlo.' })}>
+          <p role="status"></p>
+          <div class="xp-failure-ways">
+            <button type="button" id="xp-retry">Reintentar</button>
+            <button type="button" id="xp-pass" title="Abre lo que guarda esta señal y la deja anotada como no oída">Seguir sin oírla</button>
+            <a id="xp-full-reading">Abrir la lectura completa</a>
+          </div>
+        </div>
+        <div class="xp-deck-links">
+          <a id="xp-original" target="_blank" rel="noopener">Fuente original ↗</a>
+          <a id="xp-edition-original" target="_blank" rel="noopener" hidden>Registro de edición ↗</a>
+        </div>
+      </section>
+    </div>
+
+    {/* La cuenta de la señal que suena: cuánto falta y qué se abre */}
+    <Fragment slot="now">
+      <div class="dc-progress" data-state="idle"><p id="dec-left">Elige una señal</p><progress id="dec-bar" max="100" value="0" aria-label="Avance de la señal"></progress></div>
+    </Fragment>
+    <div slot="opened" class="dc-after">
+      <p id="dec-keep" hidden>Si cambias antes, no se abre. Lo oído se guarda.</p>
+      <p id="sp-new"></p>
+      <button type="button" class="mc-key" id="dec-found" hidden>Leer lo abierto</button>
+    </div>
+
+    <div slot="playback" class="mc-playback-content">
+      <div class="xp-info" id="experience-info" data-state="off">
+        <div class="xp-meta">
+          <dl class="xp-i-f">
+            <dt>señal</dt><dd id="experience-song">—</dd>
+            <dt>origen</dt><dd id="experience-artist">—</dd>
+            <dt>registro</dt><dd id="experience-release">—</dd>
+            <dt>fecha</dt><dd id="experience-year">—</dd>
+          </dl>
+          <div class="xp-credit-links">
+            <a class="xp-edition" id="experience-edition" target="_blank" rel="noopener" hidden></a>
+            <a class="xp-edition" id="mc-credit-original" target="_blank" rel="noopener" hidden>Abrir fuente original ↗</a>
+          </div>
+          <div class="xp-embed-actions" id="experience-embed-actions"></div>
+        </div>
+        <span class="xp-cover-box"><img class="xp-cover" id="experience-cover" alt="" width="320" height="320" decoding="async" hidden /></span>
+        <ul id="experience-embeds" hidden>
+          {EMBED_SOURCES.map((e) => <li data-id={e.id} data-key={e.key} data-provider={e.provider} data-ref={e.ref} data-prior-refs={LEGACY_EMBED_REFS[e.id]?.join(' ')} data-title={e.title} data-artist={e.artist} data-release={e.release} data-year={e.year} data-cover={e.cover} data-trim={e.trim} data-cut={e.cut} data-cut-from={e.cutFrom} data-page={e.page} data-edition={e.edition} data-edition-label={e.editionLabel} data-version={e.version} data-threshold={e.threshold} {...embedPresentation(e)}></li>)}
+        </ul>
+      </div>
+    </div>
+
+    {/* El Monitor, parte de la versión: qué guarda cada señal y la escucha guiada */}
+    <div slot="decoder" class="dc-strip" data-copy={
+      JSON.stringify({
+        wait: ['{0} s', 'de escucha abren {1} de {2}'], count: ['{0} s', 'más y se {3} {1} de {2}'],
+        waitAlone: ['{0} s', 'de escucha y se abre'], countAlone: ['{0} s', 'más y se abre'],
+        decoded: 'Señal decodificada', paused: 'En pausa', loading: 'Cargando la señal', prompt: 'Elige una señal para decodificar.',
+        later: 'Oída. Se abre cuando oigas {0}.', passed: 'Abierta sin oír la señal', newFolio: 'Se abrió {0}.', heard: 'oída', seconds: '{0} s', left: 'faltan {0} s',
+      })
+    }>
+      <section class="dc-version" id="dc-version" hidden aria-label="Señales de la versión">
+        <h3 id="dec-version-label"></h3>
+        <progress id="dec-version-bar" class="sr-only" max="100" value="0" aria-label="Decodificación de la versión"></progress>
+        <p id="dec-guide-state" data-copy={JSON.stringify({
+          start: ['Oír las tres', 'Oír las tres señales, una tras otra'], rest: ['Oír lo que falta', 'Oír lo que falta, una señal tras otra'],
+          again: ['Oír de nuevo', 'Oír de nuevo las tres señales, una tras otra'], stop: ['Detener', 'Detener la escucha guiada'],
+          loading: 'Señal {0} de {1} · cargando', playing: 'Señal {0} de {1} · suena', held: 'Señal {0} de {1} · en pausa',
+          opened: 'Abierta. Sigue la {0} de {1}.', tap: 'Señal {0} de {1} · espera un toque',
+          failed: 'No suena. Reintenta o sigue sin oírla.', skip: 'No suena. Pasa a la siguiente.',
+          done: 'Las tres señales de {0} están abiertas.', next: 'Seguir con {0}',
+        })}></p>
+        <p class="dc-order">Se abren en orden</p>
+        <button type="button" class="dc-guide" id="dec-guide" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-play" /></svg><span></span></button>
+        <button type="button" class="dc-guide" id="dec-guide-next" hidden></button>
+        <ol id="dec-version-tracks"></ol>
+        {VERSION_KEYS.map(key => <template id={'dec-' + key}>
+          {VERSION_TRACKS[key].map((track, i) => <li><small>{['marco', 'circulaciones', 'piezas'][i]}</small><button type="button" data-source={track.id}>{track.title}</button><span></span></li>)}
+        </template>)}
+        <template id="dec-codigo">
+          <li><small>núcleo</small><button type="button" data-source="codigo" data-code-key="codigo">{MACHINE_LOOP.title}</button><span></span></li>
+          {VOICE_SOURCES.map((v, i) => <li><small>voz</small><button type="button" data-source={VOICE_TRACKS[i]} data-code-key={v.key}>{v.title}</button><span></span></li>)}
+        </template>
+      </section>
+      <section class="dc-openings" hidden><h3>Lo que abre la señal</h3><p id="dec-opens"></p><ul id="dec-pieces"></ul></section>
+    </div>
+
+    {/* Lo cifrado es lo que cuentan */}
+    <div slot="info" class="mc-elements" id="mc-elements" role="toolbar" aria-label="Circulaciones del código: un toque enfoca su recorrido en la vista activa; otro lo suelta o, en Maquinaria, lo aísla">
+      {CODE_ELEMENTS.map((e) => (
+        <button type="button" class="mc-element" data-element={e.id} data-flow={e.flow} data-key={e.key} data-layer={CIRCULATION_LAYER[e.flow]} data-open="0" aria-pressed="false" aria-label={`${e.name} · 0 %`} style="--p:0">
+          <svg class="ic" aria-hidden="true"><use href={ICON[e.id]} /></svg><span class="mc-element-name">{e.name}</span><span class="mc-element-share"></span>
+        </button>
+      ))}
+    </div>
+
+    {/* El cartel de la versión elegida, en la pantalla de la Controladora */}
+    <div slot="text" class="xp-text">
+      <div class="xp-card" id="experience-card">
+        <p class="xp-card-version" id="experience-version">Elige una versión</p>
+        <p class="xp-card-title" id="experience-title-text">Siete versiones de Medellín</p>
+        <p class="xp-card-meta" id="experience-meta"></p>
+      </div>
+      <p class="xp-now sr-only" id="experience-now" data-state="off" hidden><span class="sr-only">Suena: </span><span id="experience-now-text"></span></p>
+    </div>
+
+    <Fragment slot="hw">
+      {/* Anterior, reproducir o pausar, siguiente y volumen */}
+      <button type="button" class="mc-key" id="mc-prev" aria-label="Señal anterior" data-tip="Anterior"><svg class="ic"><use href="#i-prev"/></svg></button>
+      <button type="button" class="xp-sound mc-key mc-play" id="experience-sound" aria-pressed="true" aria-label="Pausar la señal" data-tip="Reproducir o pausar" hidden><svg class="ic mc-ico-on"><use href="#i-pause"/></svg><svg class="ic mc-ico-off"><use href="#i-play"/></svg></button>
+      <button type="button" class="mc-key" id="mc-next" aria-label="Señal siguiente" data-tip="Siguiente"><svg class="ic"><use href="#i-next"/></svg></button>
+      <label class="mc-volume" for="experience-volume"><span>Volumen</span><output data-volume-value>80%</output><input id="experience-volume" type="range" min="0" max="100" step="5" value="80" aria-label="Volumen" /></label>
+    </Fragment>
+  </Console>
+  <p class="sr-only" id="experience-status" aria-live="polite" data-entering="Abriendo"></p>
+</div>
+
+<style>
+  .xp { position: relative; width: 100%; min-height: 0; }
+
+  /* La palanca de versiones: ocho paradas en columna y una manija que se corre a la elegida */
+  .xp-lever { position: absolute; inset: 0; display: flex; }
+  .xp-stops { list-style: none; margin: 0; padding: 0 0 0 26px; flex: 1; display: grid; grid-template-rows: repeat(8, minmax(0, 1fr)); position: relative; }
+  .xp-stops::before { content: ''; position: absolute; left: 9px; top: 4px; bottom: 4px; width: 6px; border-radius: 3px; background: #06120f; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #3b5240; }
+  .xp-stops li { position: relative; min-height: 0; display: flex; }
+  .xp-stops li::before { content: ''; position: absolute; left: -21px; top: 50%; width: 10px; height: 1px; background: #4c6650; }
+  .xp-stop { flex: 1; display: grid; grid-template-columns: 5.5ch minmax(0, 1fr) 4.5ch; align-items: center; gap: 8px; min-height: 0; padding: 0 6px; border: 0; border-radius: 3px; background: none; color: #8fa391; font: 600 11px/1 var(--font-mono); letter-spacing: .04em; text-align: left; cursor: pointer; }
+  .xp-stop:hover { background: #16302a; color: #e4dcb7; }
+  .xp-stop:focus-visible { outline: 1px solid #f2d48d; outline-offset: -1px; }
+  .xp-stop[aria-current='true'] { color: #1d1306; background: linear-gradient(90deg, #f2d48d, #d3a858); }
+  .xp-dec-el[data-state='2'] .xp-stop:not([aria-current='true']) .xp-dec-el-name { color: #f2d48d; }
+  .xp-dec-el[data-isolated] .xp-stop { box-shadow: inset 0 0 0 1px #a6f4e6; }
+  .xp-bar { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #a6f4e6 calc(var(--s, 0) * 100%), #24382e 0); }
+  .xp-stop[aria-current='true'] .xp-bar { background: linear-gradient(90deg, #1d3a2c calc(var(--s, 0) * 100%), #a8875055 0); }
+  .xp-dec-el-pct { text-align: right; font-weight: 500; font-size: 11px; }
+  .xp-core { grid-template-columns: 1fr; color: #d9b66c; }
+  .xp-knob { position: absolute; left: 3px; top: calc((var(--i, 7) + .5) * (100% / 8)); width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff1c4, #d9b66c 45%, #7a5a26); box-shadow: 0 2px 4px #000c, 0 0 0 1px #3a2a10; transition: top .35s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+  /* Sin versión elegida, la manija descansa */
+  .xp-lever:not(:has([aria-current='true'])) .xp-knob { opacity: .4; }
+  @media (prefers-reduced-motion: reduce) { .xp-knob { transition: none; } }
+
+  /* el cartel de la versión, en el Monitor de decodificación */
+  .xp-text { width: 100%; min-width: 0; text-align: left; }
+  .xp-text p { margin: 0; }
+  .xp-card { --look: #d9b66c; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 8px; border-left: 3px solid var(--look); }
+  .xp-card-version { color: var(--look); font: 600 11px/1.1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xp-card-title { margin: 0; padding-inline-end: 2px; font: 600 16px/1.2 var(--font-condensed); color: #efe6c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xp-card-meta { color: #9fae95; font: 500 11px/1.15 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; }
+  .xp-card-meta:empty { display: none; }
+  .xp-card[data-decoded='0'] .xp-card-title, .xp-card[data-decoded='1'] .xp-card-title { color: #7d9182; font: 500 13px/1.25 var(--font-mono); letter-spacing: .08em; opacity: .78; }
+  .xp-card[data-decoded='0'] .xp-card-meta, .xp-card[data-decoded='1'] .xp-card-meta { opacity: .45; }
+  /* Cada título toma la apariencia de su mundo */
+  .xp-card[data-look][data-decoded='2'] .xp-card-title { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .xp-card[data-look='origen'] { --look: #c9d98a; }
+  .xp-card[data-look='origen'][data-decoded='2'] .xp-card-title { font-family: var(--font-sans); font-weight: 600; background-image: linear-gradient(180deg, #efe0a8 0%, #b9c97a 45%, #6f9a4c 70%, #8fc4c9 100%); }
+  .xp-card[data-look='tacita-de-plata'] { --look: #dfe5ea; }
+  .xp-card[data-look='tacita-de-plata'][data-decoded='2'] .xp-card-title { font-family: Georgia, 'Times New Roman', 'Noto Serif', serif; font-style: italic; font-weight: 400; background-image: linear-gradient(180deg, #ffffff 0%, #c9d1d8 38%, #8d97a1 52%, #e9eef2 70%, #aab3bb 100%); }
+  .xp-card[data-look='capital-industrial'] { --look: #e8a46a; }
+  .xp-card[data-look='capital-industrial'][data-decoded='2'] .xp-card-title { font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background-image: linear-gradient(180deg, #d9dde0 0%, #9aa3a8 48%, #d08355 52%, #b06a42 100%); }
+  .xp-card[data-look='eterna-primavera'] { --look: #ffb3c7; }
+  .xp-card[data-look='eterna-primavera'][data-decoded='2'] .xp-card-title { font-family: var(--font-sans); font-style: italic; background-image: linear-gradient(90deg, #ffd166 0%, #ff9a3c 30%, #ff6fa5 62%, #c9e27a 100%); }
+  .xp-card[data-look='medellin-de-las-nieves'] { --look: #c3c8cc; }
+  .xp-card[data-look='medellin-de-las-nieves'][data-decoded='2'] .xp-card-title { font-weight: 700; text-transform: uppercase; background-image: linear-gradient(180deg, #f4f6f7 0%, #c7ccd0 49.5%, #8d959c 50.5%, #6f777e 100%); }
+  .xp-card[data-look='ciudad-podrida'] { --look: #c39bff; }
+  .xp-card[data-look='ciudad-podrida'][data-decoded='2'] .xp-card-title { font-weight: 700; background-image: linear-gradient(180deg, #f0e4ff 0%, #c39bff 52%, #9bd07a 100%); }
+  .xp-card[data-look='medallo-city'] { --look: #c9f27a; }
+  .xp-card[data-look='medallo-city'][data-decoded='2'] .xp-card-title { background-image: linear-gradient(180deg, #f3ffd9 0%, #c9f27a 60%, #8fd15a 100%); }
+  .xp-card[data-look='medellinnovation'] { --look: #8fe3ff; }
+  .xp-card[data-look='medellinnovation'][data-decoded='2'] .xp-card-title { font-family: var(--font-mono); background-image: repeating-linear-gradient(180deg, #b8f3ff 0 3px, #7fb4ff 3px 4px), linear-gradient(90deg, #8fe3ff, #c39bff); background-blend-mode: multiply; }
+  .xp-card[data-look='codigo'] { --look: #ffd166; }
+  .xp-card[data-look='codigo'] .xp-card-title { font-family: var(--font-mono); background-image: linear-gradient(180deg, #fff3c4 0%, #ffd166 50%, #e0a23a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .xp-now[hidden] { display: none; }
+
+  /* Reproductor: créditos a la izquierda y carátula a la derecha */
+  .xp-info { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 8px 12px; padding: 9px 12px; }
+  .xp-cover-box { aspect-ratio: 1; width: clamp(48px, 24cqw, 118px); border: 1px solid var(--lip); }
+  .xp-cover-box:has(img[hidden]) { display: none; }
+  .xp-cover { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--recess); }
+  .xp-meta { align-self: stretch; padding-block: 4px; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--lip) var(--glass); }
+  .xp-i-f { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 3px 6px; margin: 0; font: 12px/1.35 var(--font-mono); }
+  .xp-i-f dt { margin-top: 0; color: var(--c-dim); font-size: 11px; letter-spacing: .045em; text-transform: uppercase; }
+  .xp-credit-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .xp-edition { color: var(--pilot, var(--c-brass)); font: 12px/1.35 var(--font-mono); }
+  .xp-i-f dt:first-child { margin-top: 0; }
+  .xp-i-f dd { margin: 0; color: var(--c-text); overflow-wrap: anywhere; }
+  .xp-i-f dd:is(#experience-song, :first-of-type) { font: 500 clamp(16px, 1.3vw, 22px)/1.15 var(--font-condensed); color: var(--c-brass); }
+  .xp-embed-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .xp-embed-actions:empty { display: none; }
+  .xp-embed-actions :global(button) { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 9px; font: 11px/1.2 var(--font-mono); color: var(--legend); background: var(--nv6-cap); border: 1px solid var(--lip); border-radius: 4px; cursor: pointer; }
+  .xp-embed-actions :global(button[aria-pressed='true']) { background: var(--nv6-brass); color: #151b20; border-color: var(--pilot); }
+</style>

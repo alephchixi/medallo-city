@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Para citar Medallo City Navigator, usa estos datos."
+title: "Medallo City Navigator"
+abstract: "Una ciudad leída como una computadora, que se abre escuchando. Código, grafo de Medellín y plantilla para otras ciudades."
+type: software
+authors:
+  - name: "aleph::ch’ixi"
+    website: "https://alephchixi.xyz/"
+version: "1.0.0"
+date-released: "2026-12-26"
+url: "https://medallo.city/"
+repository-code: "https://github.com/alephchixi/medallo-city"
+license: AGPL-3.0-or-later
+keywords:
+  - Medellín
+  - escucha
+  - ficción sónica
+  - grafo
+  - ingeniería reversa

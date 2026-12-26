@@ -1,0 +1,1453 @@
+{
+  "version": 1,
+  "positions": [
+    {
+      "id": "vm",
+      "title": "Abrir Medallo City",
+      "block": "R01",
+      "anchor": "b06",
+      "focus": [
+        "b06",
+        "framework-b06",
+        "k03",
+        "k01"
+      ],
+      "nodes": [
+        "b06",
+        "framework-b06",
+        "b06-reboot",
+        "b06-fenix-fantasma",
+        "b06-leyenda",
+        "b06-visaje-memetica",
+        "b06-parches-civicos",
+        "b06-pop",
+        "k03",
+        "k01",
+        "programa-medellin",
+        "kernel",
+        "acerca",
+        "metodo-escucha",
+        "b06-reordenamientos",
+        "b06-fronteras",
+        "territorio",
+        "territorio-calles-edificios",
+        "infra-metro-medellin"
+      ],
+      "relations": [
+        "rel-escucha-pop",
+        "rel-escucha-kernel",
+        "rel-k03-visaje-memetica",
+        "rel-framework-b06-version",
+        "rel-isc3-metro-2",
+        "rel-isc3-metro-4",
+        "rel-isc3-chasis-placa"
+      ],
+      "events": [
+        "event-isc2-metro",
+        "event-isc2-metro-k",
+        "event-isc2-metro-j",
+        "event-isc2-ayacucho",
+        "event-r4-medallo-city-2020",
+        "event-r4-marca-2021",
+        "event-r4-marca-licencia-2025",
+        "event-u12-plan-piloto-1948",
+        "event-u101-biblioteca-espana-2007",
+        "event-nn5-eleccion-alcaldes-1988"
+      ],
+      "returnPosition": "vm"
+    },
+    {
+      "id": "productor",
+      "title": "Quién produce la Virtual Machine",
+      "block": "R02",
+      "anchor": "b07",
+      "focus": [
+        "b07",
+        "b06",
+        "mod-made-in-medellin",
+        "usuarios",
+        "k07"
+      ],
+      "nodes": [
+        "b07",
+        "framework-b07",
+        "b06-innovacion",
+        "b06-valle-software",
+        "ext-silicon-valley",
+        "modelos",
+        "api-medellificacion",
+        "ext-miami",
+        "ext-miami-dependency",
+        "api-ultrarresistencia",
+        "mod-el-poblado",
+        "mod-ciudad-primavera",
+        "mod-made-in-medellin",
+        "b06-made-in-medellin",
+        "b06-primavera-actualizada",
+        "b06-pretty-dirty",
+        "b06-guaracha",
+        "b06-techno",
+        "b06-diciembre",
+        "usuarios",
+        "perfilamiento",
+        "perfiles-usuario",
+        "permisos-usuario",
+        "perfil-berraco",
+        "perfil-emprendedor",
+        "k07",
+        "k08",
+        "programa-exito",
+        "programa-norte",
+        "cpu",
+        "k04",
+        "cpu-fabricacion",
+        "cpu-destruccion",
+        "k06",
+        "b07-ruta-n",
+        "b07-distrito-cti",
+        "b07-siata"
+      ],
+      "relations": [
+        "rel-miami-medellificacion",
+        "rel-medellificacion-b06",
+        "rel-miami-api-dependency",
+        "rel-valle-software-rebusque",
+        "rel-k07-b06",
+        "rel-escucha-b06-diciembre",
+        "rel-k06-pretty-dirty",
+        "rel-k01-innovacion",
+        "rel-k08-b06-made-in-medellin",
+        "rel-guaracha-techno-tension",
+        "rel-diciembre-guaracha",
+        "rel-f10-exec-extraccion-comercio",
+        "rel-f10-exec-visaje-norte",
+        "rel-f10-exec-destruccion-patriarcado",
+        "rel-f10-exec-fabricacion-comercio",
+        "rel-f10-exec-fabricacion-exito",
+        "rel-f10-man-exito-innovacion",
+        "rel-f10-man-norte-madeinmedellin",
+        "rel-f10-sus-norte-medellificacion",
+        "rel-f10-open-norte-miami",
+        "rel-f10-react-medellificacion-kernel",
+        "rel-f10-man-fabricacion-pop",
+        "rel-f11-ten-ultra-medellificacion",
+        "rel-f11-ten-ultra-valle",
+        "rel-f11-seq-b06-b07",
+        "rel-f11-fork-silicon-b07",
+        "rel-r4-b07-b06-vm",
+        "rel-f12-fork-b06-made-in-medellin",
+        "rel-poblado-virtual-machine",
+        "rel-poblado-ciudad-primavera",
+        "rel-ciudad-primavera-fork-b06",
+        "rel-gateway-medellificacion",
+        "rel-gateway-miamification",
+        "rel-gateway-ciudad-primavera",
+        "rel-f12-react-made-in-medellin",
+        "rel-f12-man-norte-made-in",
+        "rel-framework-b06-input-1",
+        "rel-framework-b07-version",
+        "rel-framework-b07-input-1",
+        "rel-usuarios-kernel-perfilamiento",
+        "rel-usuarios-k03-perfilamiento",
+        "rel-usuarios-usuarios-k03",
+        "rel-usuarios-perfilamiento-perfiles-usuario",
+        "rel-usuarios-perfiles-usuario-permisos-usuario",
+        "rel-usuarios-usuarios-perfilamiento",
+        "rel-usuarios-usuarios-perfiles-usuario",
+        "rel-usuarios-usuarios-permisos-usuario",
+        "rel-usuarios-k07-perfilamiento",
+        "rel-usuarios-k08-perfilamiento",
+        "rel-usuarios-programa-exito-perfilamiento",
+        "rel-usuarios-programa-norte-perfilamiento",
+        "rel-usuarios-perfiles-usuario-perfil-berraco",
+        "rel-usuarios-perfiles-usuario-perfil-emprendedor",
+        "rel-usuarios-programa-exito-perfil-berraco",
+        "rel-usuarios-k08-perfil-berraco",
+        "rel-usuarios-k08-perfil-emprendedor",
+        "rel-usuarios-b07-perfil-emprendedor",
+        "rel-isc3-premio-medellinnovation",
+        "rel-isc3-visaje-gateway",
+        "rel-nn6-exito-ruta-n",
+        "rel-nn6-ruta-n-distrito",
+        "rel-nn6-capitalidad-distrito"
+      ],
+      "events": [
+        "event-isc2-city-year",
+        "event-isc2-provenza-edicion",
+        "event-r4-hp-ruta-n-2010",
+        "event-r4-escudo-oro-2017",
+        "event-r4-valle-plan",
+        "event-r4-medallo-video-2020",
+        "event-r4-distrito-cti-2021",
+        "event-nn5-escuela-minas-1887",
+        "event-nn5-teatro-junin-1924",
+        "event-nn6-pulso-cti-2026",
+        "event-nn6-ley-2286-2023",
+        "event-nn6-siata-panel-2022"
+      ],
+      "returnPosition": "productor"
+    },
+    {
+      "id": "crash",
+      "title": "Inspeccionar el crash",
+      "block": "R03",
+      "anchor": "b05",
+      "focus": [
+        "b05",
+        "b05-crash",
+        "api-rizoma-punk",
+        "k05",
+        "k06"
+      ],
+      "nodes": [
+        "b05",
+        "framework-b05",
+        "b05-corrupted-state",
+        "b05-crash",
+        "b05-no-futuro",
+        "b05-ciudad-podrida",
+        "b05-rizoma-punk",
+        "b05-mala-hierba",
+        "b05-parabellum",
+        "b05-ultrametal",
+        "b05-nadaismo",
+        "b05-futuro-roto",
+        "api-rizoma-punk",
+        "mod-ciudad-podrida",
+        "k05",
+        "glitches",
+        "glitch-conflicto-armado",
+        "b05-moravia"
+      ],
+      "relations": [
+        "rel-seq-b05-b06",
+        "rel-k04-b05",
+        "rel-k05-b05",
+        "rel-flor-mala-hierba-primavera",
+        "rel-ultrametal-pop",
+        "rel-crash-reboot",
+        "rel-crash-fenix",
+        "rel-escucha-ultrametal",
+        "rel-nadaismo-rizoma",
+        "rel-rizoma-ultrametal",
+        "rel-k08-b05-quiebre",
+        "rel-f10-exec-aceleracion-exito",
+        "rel-f10-leak-destruccion-conflicto",
+        "rel-f10-leak-aceleracion-conflicto",
+        "rel-f10-leak-comercio-conflicto",
+        "rel-f10-man-conflicto-fronteras",
+        "rel-f10-man-destruccion-crash",
+        "rel-f11-open-podrida-mierdallo",
+        "rel-f11-react-podrida-concepto",
+        "rel-f11-open-podrida-rizoma",
+        "rel-f11-react-rizoma-punk",
+        "rel-f11-open-rizoma-calles",
+        "rel-r5-futuro-roto-rizoma",
+        "rel-f12-react-rizoma-mala-hierba",
+        "rel-f12-ten-rizoma-capitalidad",
+        "rel-framework-b05-version",
+        "rel-framework-b05-input-1",
+        "rel-framework-b05-input-2",
+        "rel-isc3-nadaismo-visaje",
+        "rel-isc3-nadaismo-api-punk",
+        "rel-isc3-patriarcado-nadaismo",
+        "rel-isc3-glitch-vm",
+        "rel-nn6-ciudad-podrida-moravia",
+        "rel-nn6-reordenamientos-moravia"
+      ],
+      "events": [
+        "event-isc2-manifiesto",
+        "event-r4-rodrigo-1990",
+        "event-u12-debora-1939",
+        "event-u12-orion-2002",
+        "event-u12-escombrera-2025",
+        "event-u12-medellinazo-1948",
+        "event-u12-cadenas-1994",
+        "event-f6-escombrera-fase-v",
+        "event-f6-escombrera-fase-vi",
+        "event-nn5-ciudad-podrida-1990",
+        "event-nn5-v-centenario-1992",
+        "event-nn5-acuerdo-milicias-1994",
+        "event-nn5-comite-memoria-2012",
+        "event-nn6-moravia-basurero",
+        "event-nn6-moravia-centro-cultural",
+        "event-nn6-archivo-vivo-2023"
+      ],
+      "returnPosition": "crash"
+    },
+    {
+      "id": "metrallo",
+      "title": "Metrallo y el duelo",
+      "block": "R04",
+      "anchor": "b04",
+      "focus": [
+        "b04",
+        "runtime-meridiano",
+        "b04-despecho"
+      ],
+      "nodes": [
+        "b04",
+        "framework-b04",
+        "b04-meridiano",
+        "b04-nieve",
+        "b04-metrallo",
+        "b04-poder",
+        "b04-aire-radio",
+        "b04-aeronautica",
+        "b04-perifericos",
+        "b04-miami",
+        "b04-medellificacion",
+        "b04-medetroit",
+        "b04-fiesta-dolor",
+        "b04-despecho",
+        "runtime-meridiano",
+        "territorio-aire",
+        "b04-parlache"
+      ],
+      "relations": [
+        "rel-seq-b04-b05",
+        "rel-medellificacion-b04",
+        "rel-k04-b04",
+        "rel-medetroit-no-futuro",
+        "rel-k03-perifericos",
+        "rel-perifericos-visaje",
+        "rel-tension-aire-ultrametal",
+        "rel-metrallo-opens-crash",
+        "rel-escucha-aire-radio",
+        "rel-aire-aeronautica",
+        "rel-k08-b04-meridiano",
+        "rel-fiesta-diciembre",
+        "rel-f10-man-conflicto-metrallo",
+        "rel-f10-man-exito-poder",
+        "rel-f10-man-destruccion-metrallo",
+        "rel-f10-open-meridiano-nieve",
+        "rel-f10-open-meridiano-mercado",
+        "rel-f10-open-meridiano-aeronautica",
+        "rel-f10-open-meridiano-nadaismo",
+        "rel-f10-open-meridiano-techno",
+        "rel-f10-sus-meridiano-conflicto",
+        "rel-f11-fork-metrallo-podrida",
+        "rel-r5-miamification-b04",
+        "rel-r5-medellificacion-b04",
+        "rel-poblado-fork-b04",
+        "rel-f12-sus-gpu-gui",
+        "rel-framework-b04-version",
+        "rel-framework-b04-input-1",
+        "rel-nn6-aire-siata"
+      ],
+      "events": [
+        "event-r4-tranquilandia-1984",
+        "event-r4-homicidios-1991",
+        "event-u12-voz-antioquia-1935",
+        "event-nn6-parlache-academia-2001"
+      ],
+      "returnPosition": "metrallo"
+    },
+    {
+      "id": "eterna",
+      "title": "La Eterna",
+      "block": "R04",
+      "anchor": "b03",
+      "focus": [
+        "b03",
+        "b03-flor",
+        "k02",
+        "glitch-crisis-climatica"
+      ],
+      "nodes": [
+        "b03",
+        "framework-b03",
+        "b03-interfaz",
+        "b03-clima",
+        "b03-flor",
+        "b03-silleteros",
+        "b03-feria",
+        "b03-belleza-genero",
+        "b03-turismo",
+        "b03-autodesestabilizacion",
+        "b03-actualizaciones-florales",
+        "b03-montana-neblina",
+        "k02",
+        "cpu-elevacion",
+        "glitch-crisis-climatica"
+      ],
+      "relations": [
+        "rel-seq-b03-b04",
+        "rel-flor-mala-hierba",
+        "rel-k02-b03",
+        "rel-k08-b03-turismo",
+        "rel-flor-feria-tension",
+        "rel-montana-silleteros",
+        "rel-f10-leak-aceleracion-clima",
+        "rel-f10-leak-extraccion-clima",
+        "rel-f10-leak-comercio-clima",
+        "rel-f10-leak-fabricacion-clima",
+        "rel-f10-man-elevacion-neblina",
+        "rel-f10-man-elevacion-flor",
+        "rel-f10-open-meridiano-neblina",
+        "rel-f10-open-meridiano-elevacion",
+        "rel-f11-ten-rizoma-limpieza",
+        "rel-r5-florece-interfaz",
+        "rel-framework-b03-version",
+        "rel-usuarios-k02-perfilamiento",
+        "rel-isc3-primaveras",
+        "rel-nn6-crisis-siata",
+        "rel-nn6-limpieza-moravia"
+      ],
+      "events": [
+        "event-r4-desfile-1957",
+        "event-r4-orquideologia-1966",
+        "event-u12-dsc-1968",
+        "event-nn5-acuerdo-008-2011",
+        "event-nn5-acuerdo-102-2018"
+      ],
+      "returnPosition": "eterna"
+    },
+    {
+      "id": "detroit",
+      "title": "La Pequeña Detroit",
+      "block": "R04",
+      "anchor": "b02",
+      "focus": [
+        "b02",
+        "b02-industria-discografica",
+        "b02-hidroelectricidad",
+        "psu"
+      ],
+      "nodes": [
+        "b02",
+        "framework-b02",
+        "b02-hidroelectricidad",
+        "b02-ferrocarril",
+        "b02-epm",
+        "b02-industria-textil",
+        "b02-maquina-obrera",
+        "b02-conurbacion",
+        "b02-pequena-detroit",
+        "b02-flor-hollin",
+        "b02-aceleracion",
+        "b02-industria-discografica",
+        "ext-detroit",
+        "mod-medetroit",
+        "mod-guayaquil",
+        "territorio-rio-medellin",
+        "psu",
+        "glitch-neoliberalismo",
+        "b02-acueductos-comunitarios",
+        "b02-nombres-prestados"
+      ],
+      "relations": [
+        "rel-seq-b02-b03",
+        "rel-ext-detroit-b02",
+        "rel-opt-detroit-eterna",
+        "rel-rio-hidroelectricidad",
+        "rel-hidro-epm",
+        "rel-epm-reordenamientos",
+        "rel-b02-conurbacion-rio",
+        "rel-flor-hollin",
+        "rel-analogia-detroit",
+        "rel-reactiva-medetroit",
+        "rel-escucha-obrera",
+        "rel-k06-flor-hollin",
+        "rel-k05-aceleracion",
+        "rel-k08-b02-textil",
+        "rel-discografica-despecho",
+        "rel-f10-leak-exito-neoliberalismo",
+        "rel-f10-leak-comercio-neoliberalismo",
+        "rel-f10-leak-aceleracion-neoliberalismo",
+        "rel-f10-leak-patriarcado-neoliberalismo",
+        "rel-f10-man-neoliberalismo-detroit",
+        "rel-f10-man-neoliberalismo-valle",
+        "rel-f10-man-clima-rio",
+        "rel-f10-man-exito-detroit",
+        "rel-f10-man-fabricacion-textil",
+        "rel-f11-psu-pachaboard",
+        "rel-f11-psu-gpu",
+        "rel-f11-fork-detroit-medetroit",
+        "rel-f11-react-medetroit",
+        "rel-f11-react-medetroit-asedio",
+        "rel-framework-b02-version",
+        "rel-framework-b02-input-1",
+        "rel-isc3-metro-1",
+        "rel-isc3-hidro-psu",
+        "rel-isc3-ferro-guayaquil",
+        "rel-isc3-discos-guayaquil",
+        "rel-nn6-tango-parlache",
+        "rel-nn6-acueductos-epm",
+        "rel-av5-nombres-bloque"
+      ],
+      "events": [
+        "event-isc2-ferro-contrato",
+        "event-isc2-quiebra",
+        "event-isc2-guadalupe-i",
+        "event-isc2-guadalupe-cierre",
+        "event-isc2-codiscos-iniciativa",
+        "event-isc2-codiscos-formal",
+        "event-isc2-combo",
+        "event-isc2-camellon",
+        "event-isc2-guayaquil-consolidacion",
+        "event-r4-coltejer-1907",
+        "event-r4-simesa",
+        "event-r4-epm-1955",
+        "event-r4-fuentes-1955",
+        "event-u12-pelon-mexico-1908",
+        "event-u12-lira-ny-1910",
+        "event-u12-huelga-bello-1920",
+        "event-u12-municipalizacion-1918",
+        "event-u12-a-oscuras-1960",
+        "event-u12-fuentes-1943",
+        "event-nn5-inspeccion-fabricas-1918-1927",
+        "event-nn5-acuerdo-ruido-2019",
+        "event-nn6-acueducto-aldea-1961",
+        "event-av5-cerro-nutibara-1929",
+        "event-av5-bachue-1954"
+      ],
+      "returnPosition": "detroit"
+    },
+    {
+      "id": "villa",
+      "title": "La Villa",
+      "block": "R05",
+      "anchor": "b01",
+      "focus": [
+        "b01",
+        "b01-territorio",
+        "cpu-blanqueamiento",
+        "ext-metellinum"
+      ],
+      "nodes": [
+        "b01",
+        "framework-b01",
+        "b01-ontologia",
+        "b01-capitalidad",
+        "b01-comercio",
+        "b01-limpieza",
+        "b01-territorio",
+        "b01-patriarcado",
+        "b01-arrieria-huasca",
+        "b01-exploits",
+        "b01-medallo-york",
+        "ext-metellinum",
+        "ext-new-york",
+        "mod-medayork",
+        "cpu-blanqueamiento",
+        "glitch-colonialismo-interno",
+        "b01-esclavizacion-libertad"
+      ],
+      "relations": [
+        "rel-seq-b01-b02",
+        "rel-ext-metellinum-b01",
+        "rel-ext-new-york-b01",
+        "rel-rio-territorio-b01",
+        "rel-tacita-ciudad-podrida",
+        "rel-k01-b01",
+        "rel-k02-b01",
+        "rel-k05-b01",
+        "rel-limpieza-pretty-dirty",
+        "rel-k03-arrieria",
+        "rel-arrieria-perifericos",
+        "rel-arrieria-discografica",
+        "rel-escucha-arrieria",
+        "rel-k07-patriarcado",
+        "rel-k08-b01-comercio",
+        "rel-f10-exec-blanqueamiento-limpieza",
+        "rel-f10-leak-norte-colonialismo",
+        "rel-f10-leak-patriarcado-colonialismo",
+        "rel-f10-leak-extraccion-colonialismo",
+        "rel-f10-man-colonialismo-tacita",
+        "rel-f10-man-norte-medayork",
+        "rel-f10-man-blanqueamiento-tacita",
+        "rel-f10-man-blanqueamiento-poder",
+        "rel-f10-man-blanqueamiento-reboot",
+        "rel-f11-ten-ultra-medayork",
+        "rel-r4-b06-b01-tacita",
+        "rel-f11-fork-villa-medayork",
+        "rel-guayaquil-fork-tacita",
+        "rel-f11-react-medayork",
+        "rel-framework-b01-version",
+        "rel-framework-b01-input-1",
+        "rel-usuarios-cpu-blanqueamiento-perfilamiento",
+        "rel-isc3-metro-3",
+        "rel-isc3-medayork-calles",
+        "rel-nn6-comercio-esclavizacion"
+      ],
+      "events": [
+        "event-isc2-medayork-radio",
+        "event-isc2-medayork-album",
+        "event-isc2-medayork-digital",
+        "event-r4-auto-villa",
+        "event-r4-solares-plaza",
+        "event-r4-capital-1826",
+        "event-r4-tacita-1846",
+        "event-r4-limosna-1871",
+        "event-r4-tacita-2024",
+        "event-u12-bailes-1756",
+        "event-u12-candelaria-1776",
+        "event-u12-banda-1851",
+        "event-u12-imprenta-musical-1886",
+        "event-u12-retreta-1892",
+        "event-u12-espectador-1893",
+        "event-nn5-otrabanda-pedaneos-1787",
+        "event-nn5-coltejer-1972",
+        "event-nn6-juicio-libertad"
+      ],
+      "returnPosition": "villa"
+    },
+    {
+      "id": "ana",
+      "title": "Sitio de Aná / INIT",
+      "block": "R05",
+      "anchor": "init-ana-metellinum",
+      "focus": [
+        "init-ana-metellinum",
+        "territorio-quebrada-santa-elena",
+        "zero-day-bugs"
+      ],
+      "nodes": [
+        "init-ana-metellinum",
+        "territorio-quebrada-santa-elena",
+        "zero-day-bugs",
+        "zd-picardia",
+        "zd-despecho",
+        "ana-relacion-1541",
+        "ana-sal-caminos",
+        "ana-nutabes-tahamies",
+        "ana-yanaconas",
+        "ana-caribe",
+        "ana-viviendas-de-los-muertos",
+        "ana-casas-piedras-blancas",
+        "ana-san-lorenzo-1616",
+        "ana-estilo-no-pueblo",
+        "ana-lengua"
+      ],
+      "relations": [
+        "rel-seq-init-b01",
+        "rel-prog-metellinum-init",
+        "rel-quebrada-santa-elena-b01",
+        "rel-f10-ten-picardia-limpieza",
+        "rel-f10-ten-despecho-exito",
+        "rel-f10-man-picardia-exploits",
+        "rel-f10-man-picardia-nadaismo",
+        "rel-f10-man-despecho-cantina",
+        "rel-nn6-relacion-otra-banda",
+        "rel-nn6-sal-comercio",
+        "rel-nn6-yanaconas-cuzco",
+        "rel-nn6-colonialismo-nutabes",
+        "rel-nn6-nutabes-hidroelectricidad",
+        "rel-nn6-extraccion-yanaconas",
+        "rel-nn6-colonialismo-caribe",
+        "rel-nn6-picardia-parlache",
+        "rel-nn6-picardia-libertad",
+        "rel-nn6-quebradas-acueductos",
+        "rel-av5-tumba-casa",
+        "rel-av5-casa-sal",
+        "rel-av5-cuenco-casa",
+        "rel-av5-estilo-lengua",
+        "rel-av5-lengua-relacion",
+        "rel-av5-lengua-caribe",
+        "rel-av5-lengua-nutabes",
+        "rel-av5-san-lorenzo-villa",
+        "rel-av5-san-lorenzo-solares",
+        "rel-av5-nombres-relacion",
+        "rel-av5-nutabes-embalse"
+      ],
+      "events": [
+        "event-r4-ana-parroquia",
+        "event-rc4-san-lorenzo-1616",
+        "event-rc4-santa-elena-proyecto-1925",
+        "event-rc4-santa-elena-foto-1941",
+        "event-u12-ferreria-va098",
+        "event-u12-ferreria-va046",
+        "event-u12-piedras-blancas-e2",
+        "event-u12-tiestero",
+        "event-u12-aburra-1541",
+        "event-u12-rumores-1781",
+        "event-u12-peticion-1812",
+        "event-u12-libertad-vientres-1814",
+        "event-ab-avurra-1541",
+        "event-ab-sal-santa-elena",
+        "event-nn6-quito-1536",
+        "event-nn6-valdivia-1575",
+        "event-av4-telemedellin-2015",
+        "event-av5-volador-monumento-1993",
+        "event-av5-ana-ancerma-1627"
+      ],
+      "returnPosition": "ana"
+    },
+    {
+      "id": "codigo-foraneo",
+      "title": "Inspeccionar las importaciones",
+      "block": "R06",
+      "anchor": "modelos",
+      "focus": [
+        "modelos",
+        "ext-metellinum",
+        "ext-new-york",
+        "ext-detroit",
+        "ext-miami-dependency",
+        "ext-silicon-valley"
+      ],
+      "nodes": [
+        "kext-medellin-extremadura",
+        "kext-new-york",
+        "kext-detroit",
+        "kext-silicon-valley",
+        "kext-miami",
+        "io-metellinum",
+        "io-new-york",
+        "io-detroit",
+        "io-silicon-valley",
+        "io-miami"
+      ],
+      "relations": [
+        "rel-kext-medellin-metellinum",
+        "rel-kext-new-york",
+        "rel-kext-detroit",
+        "rel-kext-silicon-valley",
+        "rel-kext-miami",
+        "rel-f11-open-hiphop-ultra",
+        "rel-f11-io-metellinum",
+        "rel-f11-io-new-york",
+        "rel-f11-io-detroit",
+        "rel-f11-io-silicon-valley",
+        "rel-f11-io-miami",
+        "rel-miami-io-disqueras",
+        "rel-f11-man-guasca-arrieria",
+        "rel-f11-man-guasca-despecho",
+        "rel-f11-man-calle",
+        "rel-f11-man-techno",
+        "rel-f11-man-cuerpo",
+        "rel-f11-man-pop",
+        "rel-f11-man-memetica",
+        "rel-guayaquil-open-io",
+        "rel-f11-open-io-medayork",
+        "rel-f11-open-io-medetroit",
+        "rel-f11-open-io-made-in-medellin",
+        "rel-poblado-io-miami",
+        "rel-ciudad-primavera-io",
+        "rel-nn6-io-metellinum-relacion",
+        "rel-nn6-io-silicon-ruta-n"
+      ],
+      "events": [
+        "event-av4-sofasa-1969"
+      ],
+      "returnPosition": "ana"
+    },
+    {
+      "id": "cordillera",
+      "title": "El código necesita suelo",
+      "block": "R06",
+      "anchor": "territorio",
+      "focus": [
+        "territorio",
+        "territorio-quebrada-santa-elena",
+        "psu",
+        "elementos"
+      ],
+      "nodes": [
+        "territorio-valle-aburra",
+        "territorio-montanas",
+        "territorio-filos-cerros",
+        "territorio-cloacas-tuneles",
+        "elementos",
+        "elemento-agua",
+        "elemento-fuego",
+        "elemento-tierra",
+        "elemento-aire",
+        "elemento-eter",
+        "mod-chibcariwak",
+        "mod-karmata-rua",
+        "mod-san-andres-girardota"
+      ],
+      "relations": [
+        "rel-montanas-neblina",
+        "rel-el-tierra-init",
+        "rel-el-agua-init",
+        "rel-el-tierra-b01",
+        "rel-el-fuego-b02",
+        "rel-el-tierra-b02",
+        "rel-el-fuego-detroit",
+        "rel-el-tierra-detroit",
+        "rel-el-fuego-kdetroit",
+        "rel-el-tierra-kdetroit",
+        "rel-el-aire-b03",
+        "rel-el-agua-b03",
+        "rel-el-fuego-b04",
+        "rel-el-aire-b04",
+        "rel-el-fuego-calles-edificios",
+        "rel-el-fuego-b05",
+        "rel-el-tierra-b05",
+        "rel-el-eter-b06",
+        "rel-el-fuego-b06",
+        "rel-el-tierra-metellinum",
+        "rel-el-tierra-kmedellin-extremadura",
+        "rel-el-eter-kmedellin-extremadura",
+        "rel-el-tierra-new-york",
+        "rel-el-agua-new-york",
+        "rel-el-tierra-knew-york",
+        "rel-el-agua-knew-york",
+        "rel-el-eter-silicon-valley",
+        "rel-el-aire-silicon-valley",
+        "rel-el-eter-ksilicon-valley",
+        "rel-el-aire-ksilicon-valley",
+        "rel-el-aire-miami",
+        "rel-el-agua-miami",
+        "rel-el-aire-kmiami",
+        "rel-el-agua-kmiami",
+        "rel-el-eter-medellificacion",
+        "rel-el-agua-rio-medellin",
+        "rel-el-agua-quebrada-santa-elena",
+        "rel-el-tierra-valle-aburra",
+        "rel-el-aire-valle-aburra",
+        "rel-el-tierra-montanas",
+        "rel-el-tierra-filos-cerros",
+        "rel-el-aire-filos-cerros",
+        "rel-el-aire-aire",
+        "rel-el-eter-aire",
+        "rel-el-agua-cloacas-tuneles",
+        "rel-el-tierra-cloacas-tuneles",
+        "rel-f10-man-clima-valle",
+        "rel-f11-psu-agua",
+        "rel-f11-psu-fuego",
+        "rel-f11-psu-tierra",
+        "rel-f11-psu-aire",
+        "rel-f11-psu-eter",
+        "rel-f11-el-tierra-podrida",
+        "rel-f11-el-fuego-podrida",
+        "rel-f11-el-fuego-rizoma",
+        "rel-f11-el-aire-ultra",
+        "rel-f11-el-tierra-io-metellinum",
+        "rel-f11-el-aire-io-new-york",
+        "rel-f11-el-fuego-io-detroit",
+        "rel-f11-el-eter-io-silicon-valley",
+        "rel-r5-el-aire-miami-dependency",
+        "rel-r5-el-agua-miami-dependency",
+        "rel-r5-el-fuego-io-miami",
+        "rel-r5-el-tierra-guayaquil",
+        "rel-r5-el-fuego-poblado",
+        "rel-r5-el-eter-ciudad-primavera",
+        "rel-r5-valle-artificio",
+        "rel-f11-el-eter-b07",
+        "rel-f11-el-tierra-medayork",
+        "rel-f11-el-fuego-medetroit",
+        "rel-f11-el-eter-made-in-medellin",
+        "rel-framework-b01-input-2",
+        "rel-framework-b02-input-2",
+        "rel-framework-b03-input-1",
+        "rel-framework-b03-input-2",
+        "rel-framework-b04-input-2",
+        "rel-framework-b05-input-3",
+        "rel-framework-b06-input-2",
+        "rel-framework-b07-input-2",
+        "rel-x9-ana-chibcariwak",
+        "rel-x9-chibcariwak-colonialismo",
+        "rel-x9-chibcariwak-valle",
+        "rel-x9-karmata-colonialismo",
+        "rel-x9-karmata-escucha",
+        "rel-x9-karmata-valle",
+        "rel-x9-san-andres-blanqueamiento",
+        "rel-x9-san-andres-escucha",
+        "rel-x9-san-andres-valle",
+        "rel-nn6-valle-sal",
+        "rel-av5-viviendas-cerros"
+      ],
+      "events": [
+        "event-isc2-nomenclatura",
+        "event-u12-res-796-1998",
+        "event-f6-morena-beta245566",
+        "event-nn5-sainete-decreto-2018",
+        "event-nn5-galena-1928"
+      ],
+      "returnPosition": "ana"
+    },
+    {
+      "id": "pachas",
+      "title": "Escuchar entre mundos",
+      "block": "R07",
+      "anchor": "cosmograma",
+      "focus": [
+        "cosmograma-kay",
+        "cosmograma-uku",
+        "cosmograma-hanan",
+        "metodo-escucha",
+        "k06"
+      ],
+      "nodes": [
+        "cosmograma",
+        "cosmograma-kay",
+        "cosmograma-uku",
+        "cosmograma-hanan",
+        "b06-ambient-microsound"
+      ],
+      "relations": [
+        "rel-sit-hanan-b03",
+        "rel-sit-hanan-flor",
+        "rel-sit-hanan-silleteros",
+        "rel-sit-hanan-clima",
+        "rel-sit-hanan-actualizaciones",
+        "rel-sit-hanan-escucha",
+        "rel-sit-hanan-montanas",
+        "rel-sit-hanan-b06",
+        "rel-sit-hanan-primavera-actualizada",
+        "rel-sit-hanan-metrocable",
+        "rel-sit-hanan-arrieria",
+        "rel-sit-kay-kernel",
+        "rel-sit-kay-b01",
+        "rel-sit-kay-ontologia",
+        "rel-sit-kay-medayork",
+        "rel-sit-kay-b02",
+        "rel-sit-kay-discografica",
+        "rel-sit-kay-feria",
+        "rel-sit-kay-turismo",
+        "rel-sit-kay-belleza",
+        "rel-sit-kay-b06",
+        "rel-sit-kay-pop",
+        "rel-sit-kay-diciembre",
+        "rel-sit-kay-made-in-medellin",
+        "rel-sit-kay-pretty-dirty",
+        "rel-sit-kay-software",
+        "rel-sit-kay-metellinum",
+        "rel-sit-kay-new-york",
+        "rel-sit-kay-detroit",
+        "rel-sit-kay-silicon",
+        "rel-sit-kay-miami",
+        "rel-sit-kay-medellificacion",
+        "rel-sit-kay-aire",
+        "rel-sit-kay-valle",
+        "rel-sit-kay-rio",
+        "rel-sit-uku-b04",
+        "rel-sit-uku-metrallo",
+        "rel-sit-uku-nieve",
+        "rel-sit-uku-meridiano",
+        "rel-sit-uku-fiesta-dolor",
+        "rel-sit-uku-perifericos",
+        "rel-sit-uku-b05",
+        "rel-sit-uku-ultrametal",
+        "rel-sit-uku-parabellum",
+        "rel-sit-uku-crash",
+        "rel-sit-uku-corrupted",
+        "rel-sit-uku-mala-hierba",
+        "rel-sit-uku-fronteras",
+        "rel-sit-uku-leyenda",
+        "rel-sit-uku-fenix",
+        "rel-sit-uku-visaje-memetico",
+        "rel-sit-uku-k03",
+        "rel-sit-uku-miami",
+        "rel-sit-uku-santa-elena",
+        "rel-sit-uku-embalses",
+        "rel-sit-hanan-montana-neblina",
+        "rel-sit-hanan-ambient",
+        "rel-sit-kay-guaracha",
+        "rel-sit-kay-techno",
+        "rel-sit-uku-techno",
+        "rel-sit-uku-despecho",
+        "rel-escucha-ambient",
+        "rel-ambient-pop-tension",
+        "rel-sit-uku-cloacas",
+        "rel-sit-kay-calles",
+        "rel-f10-man-elevacion-ambient",
+        "rel-f10-open-kay-meridiano",
+        "rel-f10-sit-hanan-elevacion",
+        "rel-f10-sit-uku-conflicto",
+        "rel-f10-sit-uku-despecho",
+        "rel-f11-sit-uku-brujeria",
+        "rel-f11-sit-kay-b07",
+        "rel-r3-sit-kay-escucha",
+        "rel-r3-sit-uku-escucha",
+        "rel-r3-sit-kay-ana",
+        "rel-r3-sit-uku-ana",
+        "rel-r3-sit-uku-rizoma",
+        "rel-nn6-uku-esclavizacion"
+      ],
+      "events": [
+        "event-nn5-medelink-2006-2008"
+      ],
+      "returnPosition": "ana"
+    },
+    {
+      "id": "pachaboard",
+      "title": "Reunir el algoritmo",
+      "block": "R08",
+      "anchor": "kernel",
+      "focus": [
+        "kernel",
+        "programa-medellin",
+        "cpu",
+        "zero-day-bugs",
+        "glitches",
+        "k06"
+      ],
+      "nodes": [
+        "zd-matrifocalidad",
+        "zd-convite",
+        "zd-pueblo-grande",
+        "zd-terruno",
+        "perfil-el-putas",
+        "perfil-capo",
+        "etiqueta-guiso",
+        "etiqueta-guasca",
+        "etiqueta-mane",
+        "etiqueta-nea",
+        "etiqueta-montanero"
+      ],
+      "relations": [
+        "rel-f10-ten-matrifocalidad-patriarcado",
+        "rel-f10-ten-convite-comercio",
+        "rel-f10-ten-pueblo-capitalidad",
+        "rel-f10-ten-terruno-norte",
+        "rel-f10-man-convite-rizoma",
+        "rel-f10-man-terruno-silleteros",
+        "rel-f10-man-matrifocalidad-metrallo",
+        "rel-f10-man-pueblo-conurbacion",
+        "rel-r3-sit-uku-terruno",
+        "rel-usuarios-perfiles-usuario-perfil-el-putas",
+        "rel-usuarios-perfiles-usuario-perfil-capo",
+        "rel-usuarios-perfiles-usuario-etiqueta-guiso",
+        "rel-usuarios-perfiles-usuario-etiqueta-guasca",
+        "rel-usuarios-perfiles-usuario-etiqueta-mane",
+        "rel-usuarios-perfiles-usuario-etiqueta-nea",
+        "rel-usuarios-perfiles-usuario-etiqueta-montanero",
+        "rel-usuarios-programa-exito-perfil-el-putas",
+        "rel-usuarios-zd-picardia-perfil-el-putas",
+        "rel-usuarios-k07-perfil-el-putas",
+        "rel-usuarios-b04-perfil-capo",
+        "rel-usuarios-ext-miami-dependency-perfil-capo",
+        "rel-usuarios-zd-terruno-etiqueta-montanero",
+        "rel-isc3-perfilamiento-nea",
+        "rel-isc3-perfilamiento-putas",
+        "rel-nn6-parlache-nea",
+        "rel-nn6-convite-acueductos"
+      ],
+      "events": [
+        "event-u12-censo-1675"
+      ],
+      "returnPosition": "ana"
+    }
+  ],
+  "eventNodes": {
+    "event-isc2-ferro-contrato": [
+      "b02-ferrocarril",
+      "mod-guayaquil"
+    ],
+    "event-isc2-quiebra": [
+      "b02-ferrocarril",
+      "mod-guayaquil"
+    ],
+    "event-isc2-guadalupe-i": [
+      "b02-hidroelectricidad",
+      "psu",
+      "territorio-rio-medellin",
+      "b02-epm"
+    ],
+    "event-isc2-guadalupe-cierre": [
+      "b02-hidroelectricidad",
+      "territorio-rio-medellin",
+      "b02-epm",
+      "psu"
+    ],
+    "event-isc2-codiscos-iniciativa": [
+      "b02-industria-discografica"
+    ],
+    "event-isc2-codiscos-formal": [
+      "b02-industria-discografica"
+    ],
+    "event-isc2-manifiesto": [
+      "b05-nadaismo"
+    ],
+    "event-isc2-combo": [
+      "io-miami",
+      "b02-industria-discografica"
+    ],
+    "event-isc2-nomenclatura": [
+      "territorio-calles-edificios"
+    ],
+    "event-isc2-metro": [
+      "b06-reordenamientos",
+      "infra-metro-medellin",
+      "b02-ferrocarril",
+      "mod-medayork",
+      "territorio-calles-edificios"
+    ],
+    "event-isc2-metro-k": [
+      "b06-reordenamientos",
+      "infra-metro-medellin",
+      "b02-ferrocarril",
+      "mod-medayork",
+      "territorio-calles-edificios"
+    ],
+    "event-isc2-metro-j": [
+      "b06-reordenamientos",
+      "infra-metro-medellin",
+      "b02-ferrocarril",
+      "mod-medayork",
+      "territorio-calles-edificios"
+    ],
+    "event-isc2-ayacucho": [
+      "b06-reordenamientos",
+      "infra-metro-medellin",
+      "b02-ferrocarril",
+      "mod-medayork",
+      "territorio-calles-edificios"
+    ],
+    "event-isc2-medayork-radio": [
+      "mod-medayork",
+      "api-ultrarresistencia",
+      "territorio-calles-edificios"
+    ],
+    "event-isc2-medayork-album": [
+      "mod-medayork",
+      "api-ultrarresistencia"
+    ],
+    "event-isc2-medayork-digital": [
+      "mod-medayork",
+      "api-ultrarresistencia"
+    ],
+    "event-isc2-city-year": [
+      "b06-innovacion",
+      "b07"
+    ],
+    "event-isc2-provenza-edicion": [
+      "mod-ciudad-primavera",
+      "mod-el-poblado",
+      "b06-pop",
+      "b03"
+    ],
+    "event-isc2-camellon": [
+      "mod-guayaquil",
+      "territorio-calles-edificios",
+      "b02-ferrocarril"
+    ],
+    "event-isc2-guayaquil-consolidacion": [
+      "mod-guayaquil",
+      "b02-ferrocarril",
+      "b02-industria-discografica"
+    ],
+    "event-r4-ana-parroquia": [
+      "init-ana-metellinum"
+    ],
+    "event-r4-auto-villa": [
+      "b01",
+      "ext-metellinum"
+    ],
+    "event-r4-solares-plaza": [
+      "b01",
+      "b01-ontologia",
+      "b01-territorio"
+    ],
+    "event-r4-capital-1826": [
+      "b01-capitalidad",
+      "k01"
+    ],
+    "event-r4-tacita-1846": [
+      "b01",
+      "b01-limpieza",
+      "framework-b01"
+    ],
+    "event-r4-limosna-1871": [
+      "b01-limpieza"
+    ],
+    "event-r4-coltejer-1907": [
+      "b02",
+      "b02-industria-textil",
+      "framework-b02"
+    ],
+    "event-r4-simesa": [
+      "ext-detroit",
+      "b02-pequena-detroit"
+    ],
+    "event-r4-epm-1955": [
+      "b02",
+      "b02-epm",
+      "framework-b02"
+    ],
+    "event-r4-fuentes-1955": [
+      "b02-industria-discografica"
+    ],
+    "event-r4-desfile-1957": [
+      "b03",
+      "b03-feria",
+      "framework-b03"
+    ],
+    "event-r4-orquideologia-1966": [
+      "b03-flor"
+    ],
+    "event-r4-tranquilandia-1984": [
+      "runtime-meridiano",
+      "b04-meridiano"
+    ],
+    "event-r4-rodrigo-1990": [
+      "b05",
+      "b05-no-futuro",
+      "framework-b05"
+    ],
+    "event-r4-homicidios-1991": [
+      "b04",
+      "b04-metrallo",
+      "framework-b04"
+    ],
+    "event-r4-hp-ruta-n-2010": [
+      "b07",
+      "ext-silicon-valley",
+      "framework-b07",
+      "b06"
+    ],
+    "event-r4-escudo-oro-2017": [
+      "b07",
+      "b06-pop"
+    ],
+    "event-r4-valle-plan": [
+      "b07",
+      "framework-b07",
+      "b06-valle-software"
+    ],
+    "event-r4-medallo-city-2020": [
+      "b06",
+      "b06-pop"
+    ],
+    "event-r4-medallo-video-2020": [
+      "b07",
+      "b06"
+    ],
+    "event-r4-distrito-cti-2021": [
+      "b07",
+      "framework-b07",
+      "b06"
+    ],
+    "event-r4-marca-2021": [
+      "b06",
+      "framework-b06",
+      "b06-parches-civicos"
+    ],
+    "event-r4-tacita-2024": [
+      "b06",
+      "b01",
+      "framework-b01"
+    ],
+    "event-r4-marca-licencia-2025": [
+      "b06",
+      "framework-b06"
+    ],
+    "event-rc4-san-lorenzo-1616": [
+      "init-ana-metellinum"
+    ],
+    "event-rc4-santa-elena-proyecto-1925": [
+      "territorio-quebrada-santa-elena"
+    ],
+    "event-rc4-santa-elena-foto-1941": [
+      "territorio-quebrada-santa-elena"
+    ],
+    "event-u12-ferreria-va098": [
+      "init-ana-metellinum"
+    ],
+    "event-u12-ferreria-va046": [
+      "init-ana-metellinum"
+    ],
+    "event-u12-piedras-blancas-e2": [
+      "init-ana-metellinum"
+    ],
+    "event-u12-tiestero": [
+      "init-ana-metellinum"
+    ],
+    "event-u12-aburra-1541": [
+      "init-ana-metellinum"
+    ],
+    "event-u12-rumores-1781": [
+      "zd-picardia"
+    ],
+    "event-u12-peticion-1812": [
+      "zd-picardia"
+    ],
+    "event-u12-censo-1675": [
+      "zd-pueblo-grande"
+    ],
+    "event-u12-bailes-1756": [
+      "b01-limpieza"
+    ],
+    "event-u12-candelaria-1776": [
+      "b01"
+    ],
+    "event-u12-res-796-1998": [
+      "territorio-filos-cerros"
+    ],
+    "event-u12-libertad-vientres-1814": [
+      "zd-picardia"
+    ],
+    "event-u12-banda-1851": [
+      "b01"
+    ],
+    "event-u12-imprenta-musical-1886": [
+      "b01"
+    ],
+    "event-u12-retreta-1892": [
+      "b01"
+    ],
+    "event-u12-espectador-1893": [
+      "b01-capitalidad"
+    ],
+    "event-u12-pelon-mexico-1908": [
+      "b02-industria-discografica"
+    ],
+    "event-u12-voz-antioquia-1935": [
+      "b04-aire-radio"
+    ],
+    "event-u12-lira-ny-1910": [
+      "b02-industria-discografica"
+    ],
+    "event-u12-huelga-bello-1920": [
+      "b02-maquina-obrera"
+    ],
+    "event-u12-municipalizacion-1918": [
+      "b02-epm"
+    ],
+    "event-u12-a-oscuras-1960": [
+      "b02-hidroelectricidad"
+    ],
+    "event-u12-plan-piloto-1948": [
+      "territorio-calles-edificios"
+    ],
+    "event-u12-debora-1939": [
+      "b05-nadaismo"
+    ],
+    "event-u12-orion-2002": [
+      "b06-fronteras",
+      "glitch-conflicto-armado"
+    ],
+    "event-u12-escombrera-2025": [
+      "glitch-conflicto-armado",
+      "b06-fronteras"
+    ],
+    "event-u12-dsc-1968": [
+      "k02"
+    ],
+    "event-u12-medellinazo-1948": [
+      "glitch-conflicto-armado"
+    ],
+    "event-u12-cadenas-1994": [
+      "b05-rizoma-punk"
+    ],
+    "event-u12-fuentes-1943": [
+      "b02-industria-discografica"
+    ],
+    "event-f6-morena-beta245566": [
+      "territorio-valle-aburra"
+    ],
+    "event-f6-escombrera-fase-v": [
+      "glitch-conflicto-armado",
+      "b06-fronteras"
+    ],
+    "event-f6-escombrera-fase-vi": [
+      "glitch-conflicto-armado",
+      "b06-fronteras"
+    ],
+    "event-u101-biblioteca-espana-2007": [
+      "b06-reordenamientos"
+    ],
+    "event-ab-avurra-1541": [
+      "init-ana-metellinum"
+    ],
+    "event-ab-sal-santa-elena": [
+      "init-ana-metellinum"
+    ],
+    "event-nn5-inspeccion-fabricas-1918-1927": [
+      "b02-maquina-obrera",
+      "k07"
+    ],
+    "event-nn5-medelink-2006-2008": [
+      "b06-ambient-microsound"
+    ],
+    "event-nn5-sainete-decreto-2018": [
+      "mod-san-andres-girardota"
+    ],
+    "event-nn5-otrabanda-pedaneos-1787": [
+      "b01-territorio"
+    ],
+    "event-nn5-coltejer-1972": [
+      "b01-medallo-york"
+    ],
+    "event-nn5-escuela-minas-1887": [
+      "k04"
+    ],
+    "event-nn5-galena-1928": [
+      "elemento-aire"
+    ],
+    "event-nn5-acuerdo-008-2011": [
+      "b03-belleza-genero"
+    ],
+    "event-nn5-acuerdo-102-2018": [
+      "b03-belleza-genero"
+    ],
+    "event-nn5-acuerdo-ruido-2019": [
+      "b02-flor-hollin"
+    ],
+    "event-nn5-teatro-junin-1924": [
+      "cpu-destruccion"
+    ],
+    "event-nn5-ciudad-podrida-1990": [
+      "b05-ciudad-podrida",
+      "mod-ciudad-podrida"
+    ],
+    "event-nn5-v-centenario-1992": [
+      "mod-ciudad-podrida"
+    ],
+    "event-nn5-eleccion-alcaldes-1988": [
+      "b06-reboot"
+    ],
+    "event-nn5-acuerdo-milicias-1994": [
+      "b05-corrupted-state"
+    ],
+    "event-nn5-comite-memoria-2012": [
+      "glitch-conflicto-armado"
+    ],
+    "event-nn6-pulso-cti-2026": [
+      "b07-ruta-n"
+    ],
+    "event-nn6-ley-2286-2023": [
+      "b07-distrito-cti"
+    ],
+    "event-nn6-siata-panel-2022": [
+      "b07-siata"
+    ],
+    "event-nn6-moravia-basurero": [
+      "b05-moravia"
+    ],
+    "event-nn6-moravia-centro-cultural": [
+      "b05-moravia"
+    ],
+    "event-nn6-archivo-vivo-2023": [
+      "b05-moravia"
+    ],
+    "event-nn6-parlache-academia-2001": [
+      "b04-parlache"
+    ],
+    "event-nn6-acueducto-aldea-1961": [
+      "b02-acueductos-comunitarios"
+    ],
+    "event-nn6-juicio-libertad": [
+      "b01-esclavizacion-libertad"
+    ],
+    "event-nn6-quito-1536": [
+      "ana-yanaconas"
+    ],
+    "event-nn6-valdivia-1575": [
+      "ana-nutabes-tahamies"
+    ],
+    "event-av4-telemedellin-2015": [
+      "init-ana-metellinum"
+    ],
+    "event-av4-sofasa-1969": [
+      "kext-detroit"
+    ],
+    "event-av5-cerro-nutibara-1929": [
+      "b02-nombres-prestados"
+    ],
+    "event-av5-bachue-1954": [
+      "b02-nombres-prestados"
+    ],
+    "event-av5-volador-monumento-1993": [
+      "ana-viviendas-de-los-muertos"
+    ],
+    "event-av5-ana-ancerma-1627": [
+      "ana-san-lorenzo-1616"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+---
+/* Lectura de una conexión como documento mínimo. /kernel/ la pide al abrir «Lectura y condiciones de la
+ * conexión»; sin JavaScript, su enlace trae este mismo documento. */
+import { relationArrow } from '../../../../domain/relation-direction.mjs';
+import ConnectionReadingBody from '../../../../components/content/ConnectionReadingBody.astro';
+import { defaultRepository as repo } from '../../../../graph/repository';
+import { resolveNavigation } from '../../../../graph/resolve-navigation';
+import { RELATION_KIND_LABEL } from '../../../../domain/editorial';
+import { withStatus } from '../../../../domain/presentation';
+export function getStaticPaths() {
+  return repo.getAllRelations().map(relation => ({ params: { id: relation.id }, props: { relation } }));
+}
+const { relation: r } = Astro.props;
+const nodeMap = new Map(repo.getAllNodes().map(n => [n.id, n] as const));
+const link = (id: string) => { const n = nodeMap.get(id); const nav = n ? resolveNavigation(n, nodeMap) : null; return { title: n?.title ?? id, href: nav?.isAvailable ? nav.href : null }; };
+const source = link(r.sourceId), target = link(r.targetId);
+const arrow = relationArrow(r.kind);
+---
+<!doctype html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width"/><meta name="robots" content="noindex"/><title>Lectura de la conexión · {source.title} {arrow} {target.title}</title></head><body><main>
+<h1>{source.href ? <a href={source.href}>{source.title}</a> : source.title} {arrow} {target.href ? <a href={target.href}>{target.title}</a> : target.title}</h1>
+<p>{withStatus(RELATION_KIND_LABEL[r.kind] ?? r.kind, r.status)}</p>
+<div data-connection-reading={r.id}><ConnectionReadingBody relation={r} /></div>
+</main></body></html>
+<style is:global>
+  /* Documento autónomo sin JS; estos estilos no se importan al incrustar el cuerpo. */
+  html { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.65; }
+  body { margin: 0; }
+  main { max-width: 70ch; margin: 2rem auto; padding: 0 1.25rem 3rem; overflow-wrap: anywhere; }
+  h1 { line-height: 1.2; font-size: 1.75rem; }
+  a { text-underline-offset: .2em; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+</style>

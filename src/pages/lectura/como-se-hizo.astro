@@ -1,0 +1,111 @@
+---
+/* Cómo se hizo, en una página. Las cuentas, el caso y los archivos salen de los mismos datos que la consola: si
+ * cambian, cambia la página. */
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import { defaultRepository as repo } from '../../graph/repository';
+import { columnsOf, graphFiles, GRAPH_LICENSE, GRAPH_PATH, openGraph, REPOSITORY_URL, TABLES, VALUES } from '../../graph/open-graph';
+import { entriesOf, pieceHref } from '../../graph/reading';
+
+const g = openGraph(repo), files = graphFiles(repo);
+const weight = (name: string) => { const kb = Buffer.byteLength(files.get(name)!.body) / 1024; return kb >= 1000 ? `${(kb / 1024).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(kb))} KB`; };
+const facts = g.afirmaciones.filter((c) => c.clase === 'hecho' && c.estatuto === 'apoyada').length;
+const questions = g.afirmaciones.filter((c) => c.estatuto === 'pregunta').length;
+
+// Un caso, elegido por ser corto: una señal, la pieza que abre, una afirmación, su pasaje y una conexión
+const need = <T,>(x: T | undefined, what: string): T => { if (!x) throw new Error(`Cómo se hizo: falta ${what}`); return x; };
+const piece = need(g.piezas.find((p) => p.id === 'init-ana-metellinum'), 'la pieza');
+const signal = need(g.senales.find((s) => piece.abre_con[0].senales.includes(s.id)), 'la señal');
+const claim = need(g.afirmaciones.find((c) => c.id === 'ab-memoria-pueblos' && piece.afirmaciones.includes(c.id)), 'la afirmación');
+const passage = need(claim.apoyos[0], 'el pasaje'), source = need(g.fuentes.find((f) => f.id === passage.fuente), 'la fuente');
+const passageHref = `/lectura/fuentes/#${need(entriesOf('fuentes').find((e) => e.title.includes(source.titulo)), 'el registro de la fuente').anchor}`;
+const edge = need(g.conexiones.find((c) => c.desde === piece.id && c.tipo === 'reactivates'), 'la conexión');
+const other = need(g.piezas.find((p) => p.id === edge.hacia), 'la otra pieza');
+const about: Record<string, string> = {
+  versiones: 'las siete versiones de la ciudad; la última, con sus dos marcos', senales: 'lo que suena, con la página donde se oye', piezas: 'cada pieza, con su estatuto y lo que la abre', conexiones: 'qué une a qué, y por qué',
+  afirmaciones: 'cada cosa que se afirma', apoyos: 'el pasaje exacto de cada afirmación', fuentes: 'los originales', acontecimientos: 'lo que tiene fecha', glosario: 'las palabras'
+};
+---
+<ReadingLayout title="Cómo se hizo · Medallo City Navigator" description="Qué lee la consola, con qué está armada, cómo se comprueba, y el grafo y el código para hacer la de otra ciudad.">
+  <header slot="top">
+    <h1>Cómo se hizo</h1>
+    <p>Una ciudad se puede leer como una computadora si se dice de dónde sale cada parte. Aquí está Medallo City abierta: lo que lee, las herramientas con que está armada, las pruebas que pasa y los archivos para usarla, cambiarla o hacer la de otra ciudad.</p>
+    <nav aria-label="Contenido">
+      <ul>
+        <li><a href="#lee">Qué lee</a></li>
+        <li><a href="#caso">Un caso, de la señal a la fuente</a></li>
+        <li><a href="#arma">Con qué está armada</a></li>
+        <li><a href="#comprueba">Cómo se comprueba</a></li>
+        <li><a href="#grafo">El grafo, para descargar</a></li>
+        <li><a href="#otra">Hacer la de otra ciudad</a></li>
+        <li><a href="#licencias">Licencias y derechos</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section aria-labelledby="lee">
+    <h2 id="lee">Qué lee</h2>
+    <p>Primero se escucha. {g.senales.length} grabaciones, entre canciones, voces y sonidos del valle, llevan a preguntas, y las preguntas llevan a libros, archivos, prensa, catálogos de discos y normas. De ahí salen {g.piezas.length} piezas, {g.conexiones.length} conexiones, {g.afirmaciones.length} afirmaciones, {g.fuentes.length} fuentes y {g.acontecimientos.length} acontecimientos, repartidos en las siete versiones de Medellín que corren a la vez.</p>
+    <p>La computadora es ficción. Las grabaciones, las fechas y las fuentes son de la ciudad. Para que nadie confunda una cosa con la otra, cada parte lleva su estatuto:</p>
+    <dl>{Object.entries(VALUES.estatutos).map(([k, v]) => <div><dt>{k.replace('-', ' ')}</dt><dd>{v}</dd></div>)}</dl>
+    <p>De las afirmaciones, {facts} son hechos con un pasaje que los sostiene, y {questions} siguen siendo preguntas. El <a href="/lectura/metodo/">Método</a> cuenta la escucha entera, con sus dudas.</p>
+  </section>
+
+  <section aria-labelledby="caso">
+    <h2 id="caso">Un caso, de la señal a la fuente</h2>
+    <ol>
+      <li><strong>Suena.</strong> <a href={signal.pagina} rel="noopener">«{signal.titulo}», {signal.autoria}</a>, {signal.anio}. A los {signal.segundos} segundos se abre su texto.</li>
+      <li><strong>Abre una pieza.</strong> <a href={pieceHref(piece.id)}>{piece.titulo}</a>: {piece.subtitulo.replace(/^Versión v0: /, '').replace(/^./, (c) => c.toLowerCase())}. Su estatuto es «{piece.estatuto}».</li>
+      <li><strong>La pieza se apoya en afirmaciones.</strong> Una de ellas: {claim.texto} Es un hecho, con un pasaje que lo sostiene.</li>
+      <li><strong>La afirmación lleva a un pasaje.</strong> Está en {passage.localizador.replace(/ \(PDF.*\)/, '')} de <a href={passageHref}><cite>{source.titulo}</cite></a>, {source.autoria}, en la edición de {source.anio}. El original <a href={source.url} rel="noopener">se puede abrir y leer</a>.</li>
+      <li><strong>La pieza se une a otras.</strong> Con <a href={pieceHref(other.id)}>{other.titulo}</a>, por «{edge.rotulo}». Esa conexión es una {edge.estatuto}, y así queda dicho.</li>
+    </ol>
+    <p>Cada hecho de la ciudad tiene ese mismo camino. Quien dude de una frase puede llegar a la página de donde sale.</p>
+  </section>
+
+  <section aria-labelledby="arma">
+    <h2 id="arma">Con qué está armada</h2>
+    <p>Los datos son archivos de texto con un esquema: si a una conexión le falta un extremo o a un hecho le falta su fuente, el sitio no se construye. <a href="https://astro.build/" rel="noopener">Astro</a> y TypeScript los convierten en páginas y archivos fijos, y <a href="https://zod.dev/" rel="noopener">Zod</a> revisa el esquema.</p>
+    <p>La consola es JavaScript sin otras bibliotecas. La Maquinaria se dibuja con WebGL2 desde una lista de volúmenes; el Circuito y el Historial son SVG. La letra es IBM Plex. No hay base de datos, cuentas ni servidor propio: se sirve como archivos. El código se escribió con asistentes de programación basados en modelos de lenguaje.</p>
+    <p>Lo que ya se oyó y se leyó queda guardado en el navegador de cada quien y no sale de ahí. El sitio no lleva código que mida visitas. Algunas grabaciones suenan en los reproductores de YouTube, archive.org y Bandcamp, que tienen sus propias reglas y solo se cargan cuando se tocan.</p>
+  </section>
+
+  <section aria-labelledby="comprueba">
+    <h2 id="comprueba">Cómo se comprueba</h2>
+    <p>Antes de cada edición corren tres clases de pruebas. Unas leen los datos: que cada fuente exista, que cada hecho tenga su pasaje, que ningún nombre ni dirección cambie sin querer. Otras leen las páginas: que no haya enlaces rotos y que el peso no pase de un límite. Las últimas abren la consola en Chromium y en WebKit, con ratón, teclado y pantalla de teléfono, y la recorren.</p>
+    <p>Las pruebas no dicen si una lectura es buena. Para eso están las fuentes a la vista, y quien quiera leerlas de otra manera.</p>
+  </section>
+
+  <section aria-labelledby="grafo">
+    <h2 id="grafo">El grafo, para descargar</h2>
+    <p>Son los mismos datos de la consola, en formatos que abren otras herramientas. No traen audio.</p>
+    <ul>
+      <li><a href={GRAPH_PATH + 'medallo-city.json'} download>medallo-city.json</a> ({weight('medallo-city.json')}): todo, en un archivo.</li>
+      <li><a href={GRAPH_PATH + 'medallo-city.graphml'} download>medallo-city.graphml</a> ({weight('medallo-city.graphml')}): piezas y conexiones, para Gephi, Cytoscape o yEd.</li>
+      <li><a href={GRAPH_PATH + 'diccionario.csv'} download>diccionario.csv</a> ({weight('diccionario.csv')}): qué trae cada campo y qué quiere decir cada valor.</li>
+      <li><a href={GRAPH_PATH + 'LEEME.txt'}>LEEME.txt</a>: por dónde empezar y cómo citarlo.</li>
+    </ul>
+    <h3>Tabla por tabla</h3>
+    <p>En CSV, para una hoja de cálculo.</p>
+    <ul>{TABLES.map((t) => <li><a href={`${GRAPH_PATH}${t}.csv`} download>{t}.csv</a> ({weight(t + '.csv')}, {columnsOf(t).length} columnas): {about[t]}.</li>)}</ul>
+  </section>
+
+  <section aria-labelledby="otra">
+    <h2 id="otra">Hacer la de otra ciudad</h2>
+    <p>El código es abierto. <a href={REPOSITORY_URL} rel="noopener">El repositorio</a> se puede descargar, bifurcar y cambiar. Trae tres cosas:</p>
+    <ul>
+      <li><strong>La consola</strong>, con los datos de Medallo City, para estudiarla o partir de ella.</li>
+      <li><strong>Una plantilla</strong> mucho más pequeña, sin nada que instalar aparte de Node. Arranca con una ciudad inventada: se cambia un archivo y ya es otra.</li>
+      <li><strong>Una guía</strong> para pasar de lo que suena en un lugar a sus piezas, sus afirmaciones y sus fuentes, y para acordar con la gente qué se publica y qué no.</li>
+    </ul>
+    <p>Las siete versiones, el Pachaboard y los nombres de aquí salieron de escuchar Medellín. Otra ciudad pedirá los suyos.</p>
+  </section>
+
+  <section aria-labelledby="licencias">
+    <h2 id="licencias">Licencias y derechos</h2>
+    <dl>
+      <div><dt>Código</dt><dd><a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="noopener">AGPL-3.0 o posterior</a>. Se puede usar y cambiar; quien publique una versión, también en la web, comparte su código.</dd></div>
+      <div><dt>Textos y grafo</dt><dd><a href={GRAPH_LICENSE.url} rel="noopener">{GRAPH_LICENSE.nombre}</a>. Se pueden usar y cambiar, con crédito a aleph::ch’ixi y la misma licencia.</dd></div>
+      <div><dt>De otras personas</dt><dd>Las grabaciones, las carátulas y los logos son de quienes los hicieron y no van en el repositorio. Las frases citadas van con su fuente, y la licencia no las cubre. Los créditos de lo que suena están en <a href="/lectura/creditos/">Créditos del sonido</a>.</dd></div>
+    </dl>
+  </section>
+</ReadingLayout>

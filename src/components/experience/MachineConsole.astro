@@ -1,0 +1,365 @@
+---
+import SpineView from './SpineView.astro';
+import ConsoleHardware from './ConsoleHardware.astro';
+import ConsoleIcons from './ConsoleIcons.astro';
+import { layerGroups } from '../../graph/layers';
+import { CODE_ELEMENTS } from '../../domain/listening';
+import { VERSION_SECONDS } from '../../domain/listening-thresholds';
+import { CIRCULATION_LAYER } from '../../domain/circulation-layer';
+import '../../styles/machine-console.css';
+import '../../styles/console-finishes.css';
+import '../../styles/console-reading.css';
+import '../../styles/console-guide.css';
+import '../../styles/console-decoder.css';
+interface Props {id?:string;mode?:string}
+const {id}=Astro.props;
+// Los botones de prueba existen solo en la versión privada; PUBLIC_MCS_PUBLICO=1 los deja fuera del HTML
+const privado=import.meta.env.PUBLIC_MCS_PUBLICO!=='1';
+const MODES=[['circuit','Circuito'],['git','Historial'],['machine','Maquinaria']] as const;
+// Cuatro pasos cortos. El primero dice qué es esto y qué se puede hacer; los otros tres, una cosa cada uno. Lo
+// cifrado es la ciudad: el recorrido no adelanta el nombre de ninguna versión.
+const ways = [
+  ['ear', 'Oír', `Quédate ${VERSION_SECONDS} segundos en una señal y se abre un texto.`],
+  ['book', 'Leer', 'Lo abierto se lee en la Terminal, con sus fuentes.'],
+  ['eye', 'Mirar', 'El Visor la muestra como circuito, como historia y en tres dimensiones.'],
+];
+const views = [
+  ['circuit', 'Circuito', 'Sus capas y sus módulos: qué se conecta con qué.'],
+  ['git', 'Historial', 'El tiempo: versiones y fechas, como en un registro de cambios.'],
+  ['machine', 'Maquinaria', 'El cuerpo entero en 3D: se gira, se acerca y se desarma.'],
+];
+const tour = [
+  {
+    kicker: 'Una computadora imaginaria',
+    title: 'Medallo City corre bajo tierra',
+    paragraphs: [
+      'Siete versiones de Medellín corren ahí a la vez, como si la ciudad fuera un programa. Nadie la ve entera: está cifrada.',
+      // Los tres nombres, una vez y en la entrada. La placa los lleva escritos
+      'Medallo City Navigator es esta consola. Visaje Decoder es lo que hace: la descifra mientras la escuchas.',
+    ],
+    ways: true,
+    note: 'La computadora es ficción. Las grabaciones, las fechas y las fuentes son de la ciudad.',
+  },
+  {
+    kicker: 'Oír · Decodificador',
+    title: 'Quédate en la señal',
+    paragraphs: [
+      `Cada señal guarda un texto y lo suelta a los ${VERSION_SECONDS} segundos. Si cambias antes, no se abre; lo que ya oíste se guarda, y la cuenta sigue cuando vuelvas.`,
+      'Cada versión tiene tres señales: la primera abre su marco; la segunda, sus circulaciones; la tercera, sus piezas.',
+    ],
+    interactive: true,
+  },
+  {
+    kicker: 'Leer · Terminal',
+    title: 'Lo que se abre, se lee aquí',
+    paragraphs: [
+      'La Terminal es la vista más directa: un texto detrás de otro, con las fuentes de cada afirmación. Para buscar, escribe un nombre; para recorrerlo todo, abre Directorios.',
+      '«Partes de la máquina» explica en una línea cada palabra rara: Pachaboard, circulaciones, zero-day bugs. Está abierta desde el principio.',
+    ],
+  },
+  {
+    kicker: 'Mirar · Visor',
+    title: 'La misma ciudad, de tres maneras',
+    paragraphs: ['Prueba las tres. Lo que elijas en una sigue elegido en las otras.'],
+    views: true,
+    note: 'En el menú ⋯ están la Ayuda, el Método y la lectura completa, por si prefieres leer sin escuchar.',
+  },
+];
+const meterText = {
+  passes: ['la máquina entera, como está', 'la máquina entera, todo el detalle a 60', 'de cerca, todo el detalle a 60'],
+  title: 'Medallo City Navigator · medida de la fluidez',
+  screen: 'pantalla {} × {}, densidad {} · lienzo {} × {}',
+  hardware: 'tarjeta: {}',
+  quality: 'calidad: arranca en el nivel {} de {} y queda en el {}, a {} cuadros por segundo',
+  sample: '{}. {}: {} cuadros/s · intervalo {} ms (p95 {}) · {} largos · nivel {} a {}',
+  gpu: ' · tarjeta {} ms',
+  draws: ' · {} callbacks/s · {} instancias',
+  cpu: 'lo que se mueve en la CPU: {} ms por cuadro',
+  reduced: 'con movimiento reducido la máquina no gira: la medida no vale',
+};
+---
+<div id={id} class="cx machine-console mc-n4" data-nav-mode="circuit" data-share="oir">
+ <ConsoleIcons />
+ <ConsoleHardware />
+ {/* El bus de señal entre módulos; corre por las juntas de la carcasa */}
+ <svg class="mc-bus" aria-hidden="true"></svg>
+ {/* Encabezado limpio y compacto: mandos maestros a la izquierda, placa al centro, acabado y menú a la derecha */}
+ <header class="mc-head">
+  <div class="mc-head-l">
+   <div class="mc-master" role="group" aria-label="Mandos maestros"><button type="button" class="mc-key" id="mc-back" aria-label="Atrás" data-tip="Atrás" data-tip-down><svg class="ic"><use href="#i-back"/></svg></button><button type="button" class="mc-key" id="mc-main" aria-label="Volver a la vista principal" data-tip="Inicio" data-tip-down><svg class="ic"><use href="#i-main"/></svg></button></div>
+   {/* El reparto de la pantalla; en el teléfono lo hacen las pestañas */}
+   <div class="mc-share" role="group" aria-label="Reparto de la pantalla">{[['leer', 'Leer', 'book', 'Más sitio para la Terminal'], ['mirar', 'Mirar', 'eye', 'Más sitio para el Visor'], ['oir', 'Oír', 'ear', 'El Decodificador entero']].map(([value, label, icon, tip]) => <button type="button" class="mc-key" data-share-to={value} aria-pressed={value === 'oir'} data-tip={tip} data-tip-down><svg class="ic" aria-hidden="true"><use href={'#i-' + icon}/></svg><span>{label}</span></button>)}</div>
+   {/* En el teléfono, anterior, reproducir y siguiente suben a la barra de arriba (navigator/mobile.js) */}
+   <div class="mc-bar-play" role="group" aria-label="Reproducción"></div>
+  </div>
+  <div class="mc-brand-plate"><span class="mc-brand">Medallo City <b>Navigator</b></span><span class="mc-brand-sub">Visaje Decoder</span></div>
+  <div class="mc-head-r">
+   {/* «Explicar». En el teléfono está en la barra de la Terminal y en el menú ⋯ */}
+   <button type="button" class="mc-key mc-explain-key" data-explain aria-pressed="false" data-tip="Qué es cada palabra y cada mando" data-tip-down><svg class="ic" aria-hidden="true"><use href="#i-explain"/></svg><span>Explicar</span></button>
+   <fieldset class="mc-finish"><legend class="sr-only">Acabado de la máquina</legend>
+     {/* Claro, oscuro y rockola */}
+     {[['solarpunk', 'Claro', 'sun'], ['cyberpunk', 'Oscuro', 'moon'], ['rockola', 'Rockola', 'rockola']].map(([value, title, icon]) => <label title={title}><input type="radio" name="mc-acabado" value={value} aria-label={title} checked={value === 'solarpunk'} /><span><svg class="ic" aria-hidden="true"><use href={'#i-' + icon} /></svg></span></label>)}
+     <script is:inline>
+       {
+         const panel = document.currentScript.parentElement;
+         const key = 'mcs-acabado';
+         let saved;
+         try { saved = localStorage.getItem(key); } catch {}
+         function apply() {
+           const radio = [...panel.elements].find(r => r.value === saved) ?? panel.elements[0];
+           radio.checked = true;
+           document.documentElement.dataset.acabado = radio.value;
+           document.dispatchEvent(new Event('mcs-acabado'));
+         }
+         apply();
+         panel.onchange = event => {
+           saved = event.target.value;
+           apply();
+           try { localStorage.setItem(key, saved); } catch {}
+         };
+       }
+     </script>
+   </fieldset>
+   <details class="mc-menu"><summary class="mc-key" aria-label="Más opciones" data-tip="Más" data-tip-down><svg class="ic"><use href="#i-more"/></svg></summary>
+    <div class="mc-menu-body">
+     <button type="button" class="mc-key" data-explain aria-pressed="false"><svg class="ic"><use href="#i-explain"/></svg>Explicar</button>
+     <button type="button" class="mc-key" data-method-open aria-haspopup="dialog" aria-controls="mc-method-dialog"><svg class="ic"><use href="#i-book"/></svg>Método</button>
+     <button type="button" class="mc-key" data-full-reading data-back="Volver a mi escucha"><svg class="ic"><use href="#i-cipher"/></svg><span>Lectura completa</span></button>
+     <button type="button" class="mc-key" data-keymap-open><svg class="ic"><use href="#i-help"/></svg>Ayuda</button>
+     <button type="button" class="mc-key" id="experience-dec-reset" data-confirm="¿Reiniciar la decodificación? Se borra lo escuchado en este navegador."><svg class="ic"><use href="#i-reset"/></svg>Reiniciar la decodificación</button>
+     {privado && <Fragment><p class="mc-menu-h" data-privado>Pruebas · versión privada</p>
+     <button type="button" class="mc-key" data-privado data-dev="todo"><svg class="ic"><use href="#i-cipher"/></svg>Decodificar todo</button>
+     <button type="button" class="mc-key" data-privado data-dev="mitad"><svg class="ic"><use href="#i-cipher"/></svg>Decodificar la mitad</button>
+     <button type="button" class="mc-key" data-privado data-dev="siguiente"><svg class="ic"><use href="#i-next"/></svg>Abrir la llave siguiente</button>
+     <button type="button" class="mc-key" data-privado data-dev="medir"><svg class="ic"><use href="#i-spin"/></svg>Medir la fluidez (15 s)</button></Fragment>}
+    </div>
+   </details>
+  </div>
+ </header>
+  {/* Detalle numérico de la decodificación; las 14 circulaciones viven en el Decodificador */}
+  <dialog class="mc-state" id="mc-state" aria-labelledby="mc-state-h">
+   <div class="mc-panel-label"><span class="mc-title" id="mc-state-h">Estado de la decodificación</span><button type="button" class="mc-key" data-state-close aria-label="Cerrar"><svg class="ic"><use href="#i-close"/></svg></button></div>
+   <div class="mc-state-body">
+    <section class="st-total"><span id="st-count">0 de 25</span><small>señales oídas</small><p id="st-listen"></p>
+     <p>Cada señal que oyes abre una parte. De las tres de cada versión, la primera abre su marco (50 %); la segunda, sus circulaciones (25 %); la tercera, sus piezas (25 %). «Código fuente» y las voces guardan lo que no pertenece a una sola versión.</p>
+     <h3>Versiones</h3><ol id="st-shares"></ol></section>
+    <section class="st-counts"><h3>Lo que se ha abierto</h3><p class="st-pct"><span id="st-pct">0%</span> <small id="st-status">señal latente</small></p><ul>{[['nodes','Piezas'],['fragments','Tramos de las circulaciones'],['relations','Conexiones'],['events','Acontecimientos']].map(([k,l])=><li data-st={k}><span>{l}</span><i style="--s:0"></i><b>0</b></li>)}</ul></section>
+   </div>
+  </dialog>
+  {/* Fuente original y crédito en modal discreto, fuera de la superficie principal */}
+  <dialog class="mc-keymap mc-credit" id="mc-audio-dialog" aria-labelledby="mc-credit-title">
+   <div class="mc-panel-label"><span class="mc-title" id="mc-credit-title">Fuente original y crédito</span><button type="button" class="mc-key" data-audio-close aria-label="Cerrar fuente original y crédito"><svg class="ic"><use href="#i-close"/></svg></button></div>
+   <div class="mc-credit-body">
+    <div class="mc-playback"><slot name="playback" /></div>
+   </div>
+  </dialog>
+ {/* En el teléfono, qué señal suena y cuánto falta, desde cualquier pestaña; lleva al Decodificador */}
+ <button type="button" class="mc-now-line" id="mc-now-line" hidden data-copy={JSON.stringify({
+  load: 'cargando', on: 'suena', hold: 'en pausa', fail: 'no suena', left: 'faltan {0} s', done: 'decodificada', gap: 'La cuenta se detuvo con la pestaña oculta' })}><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><b></b><span></span></button>
+ {/* En el teléfono, que «Explicar» está encendido se ve en cualquier pestaña, y ahí mismo se apaga */}
+ <div class="mc-explain-on" hidden><p>Explicar: toca una palabra subrayada o un mando</p><button type="button" class="mc-key" data-explain aria-pressed="true">Apagar</button></div>
+ {/* En el teléfono, tres pestañas espejo de escritorio: Terminal, Visor y Decodificador */}
+ <div class="mc-tabs" role="tablist" aria-label="Módulos">{[['lector', 'Terminal', 'sp-reader'], ['visor', 'Visor', 'sp-scene'], ['decodificador', 'Decodificador', 'mc-decoder']].map(([tab, label, panel]) => <button type="button" role="tab" id={'mc-tab-' + tab} data-tab-to={tab} aria-controls={panel} aria-selected={tab === 'visor' ? 'true' : 'false'} tabindex={tab === 'visor' ? 0 : -1}>{label}</button>)}</div>
+ {privado && <dialog data-report={JSON.stringify(meterText)} id="mc-medida" class="mc-medida" data-privado aria-label="Medida de la fluidez"><textarea readonly rows="15" aria-label="Informe de la medida"></textarea><p><button type="button" class="mc-key" data-copy>Copiar</button><button type="button" class="mc-key" data-close>Cerrar</button></p></dialog>}
+ <SpineView>
+ {/* Pestañas textuales del Visor arriba (Circuito por defecto, Historial, Maquinaria) */}
+ <div slot="tabs" class="mc-cabin">
+  <nav class="mc-modes" aria-label="Vistas del Visor">{MODES.map(([mode,label])=><a data-nav-mode={mode} href={`/?mode=${mode}`} aria-current={mode==='circuit'?'page':'false'} aria-label={label}><span>{label}</span></a>)}</nav>
+ </div>
+ {/* Controles propios de cada vista en una fila inferior del Visor, separados de las pestañas */}
+ <section slot="controls" class="mc-hardware mc-toolbar" aria-label="Controles del Visor">
+  <span class="sr-only" id="navigator-mode-label">Modo · Circuito</span>
+  <div class="mc-tb-keys">
+   <div class="mc-tb-pops" role="group" aria-label="Paneles">
+    <button type="button" class="mc-key mc-pop-btn" data-pop-open="versions" data-only="machine" aria-expanded="false" aria-controls="mc-pop-versions" aria-label="Versiones: abrir la palanca" data-tip="Versiones"><svg class="ic" aria-hidden="true"><use href="#i-lever"/></svg><span>Versiones</span></button>
+    <button type="button" class="mc-key mc-pop-btn" data-pop-open="tools" data-only="other" aria-expanded="false" aria-controls="mc-pop-tools" aria-label="Filtros: buscar y filtrar" data-tip="Filtros"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Filtros</span></button>
+    <button type="button" class="mc-key mc-pop-btn" data-pop-open="layer" aria-expanded="false" aria-controls="mc-pop-layer" aria-label="Capa: abrir el panel" data-tip="Capa"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Capa</span></button>
+   </div>
+   {/* Los mandos de la vista activa en horizontal; al ampliar, viajan con el Visor */}
+   <div class="sp-tools" role="toolbar" aria-label="Controles de cámara y vista" aria-orientation="horizontal">
+    <div class="mc-group" role="group" aria-label="Distancia"><button id="plus" class="mc-key" aria-label="Acercar el circuito" data-tip="Acercar · +"><svg class="ic"><use href="#i-plus"/></svg><span class="mc-cap">Acercar</span></button><button id="minus" class="mc-key" aria-label="Alejar el circuito" data-tip="Alejar · −"><svg class="ic"><use href="#i-minus"/></svg><span class="mc-cap">Alejar</span></button></div>
+    <div class="mc-group" data-only="machine" role="group" aria-label="Movimiento"><button id="spin" class="mc-key" aria-label="Giro automático" data-tip="Girar sola" aria-pressed="false" disabled><svg class="ic"><use href="#i-spin"/></svg><span class="mc-cap">Giro</span></button><button id="pause" class="mc-key" aria-label="Pausar la máquina" data-tip="Pausar · Espacio" aria-pressed="false" disabled><svg class="ic"><use href="#i-hold"/></svg><span class="mc-cap">Pausar</span></button></div>
+    <div class="mc-group" role="group" aria-label="Vista"><button id="home" class="mc-key" aria-label="Centrar el circuito" data-tip="Centrar · Inicio"><svg class="ic"><use href="#i-home"/></svg><span class="mc-cap">Centrar</span></button><button class="mc-key sp-expand" data-scene-expand aria-expanded="false" aria-label="Ampliar el circuito" data-tip="Ampliar"><svg class="ic"><use href="#i-expand"/></svg><span class="mc-cap">Ampliar</span></button></div>
+    <div class="mc-group" role="group" aria-label="Pieza"><button id="locate" class="mc-key" aria-label="Localizar la selección" data-tip="Localizar la selección"><svg class="ic"><use href="#i-locate"/></svg><span class="mc-cap">Localizar</span></button><button id="relations" class="mc-key" data-only="machine" aria-label="Conexiones de la pieza" data-tip="Conexiones" aria-pressed="true" disabled><svg class="ic"><use href="#i-link"/></svg><span class="mc-cap">Conexiones</span></button><button id="isolate" class="mc-key" data-only="machine" aria-label="Aislar" data-tip="Aislar · I" aria-pressed="false" disabled><svg class="ic"><use href="#i-isolate"/></svg><span class="mc-cap">Aislar</span></button><button id="explode" class="mc-key" data-only="machine" aria-label="Despiezar" data-tip="Despiezar · D" aria-pressed="false" disabled><svg class="ic"><use href="#i-explode"/></svg><span class="mc-cap">Despiezar</span></button></div>
+   </div>
+  </div>
+  {/* los paneles: se abren hacia arriba, sobre el Visor */}
+  <div class="mc-pop" id="mc-pop-versions" data-pop="versions" role="group" aria-label="Panel de versiones" hidden><p class="mc-pop-h">Versiones</p><div class="mc-lever-box"><slot name="holo" /></div></div>
+  <div class="mc-pop" id="mc-pop-tools" data-pop="tools" role="group" aria-label="Panel de filtros" hidden><p class="mc-pop-h"><span>Buscar y filtrar</span><button type="button" class="mc-key" data-pop-close aria-label="Cerrar los filtros"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></p><div class="mc-mode-tools" role="group" aria-label="Mandos del modo"></div></div>
+  {/* Una capa filtra a la vez Circuito, Historial y Terminal. Cada grupo es una pregunta; las circulaciones son las
+ * catorce del Decodificador, con su nombre y su icono, también en Maquinaria */}
+  <div class="mc-pop" id="mc-pop-layer" data-pop="layer" role="group" aria-label="Panel de la capa" hidden>
+   <p class="mc-pop-h"><span>Capa de lectura</span><button type="button" class="mc-key" data-pop-close aria-label="Cerrar el panel de la capa"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></p>
+   <div id="nav-layer" class="nav-layer" data-value="" data-shared="{} y los demás transportes">
+    <button type="button" data-layer="" aria-pressed="true">Todo, sin capa</button>
+    <button type="button" data-layer="ruta" aria-pressed="false" disabled hidden>Ruta entre dos piezas</button>
+    <div id="nav-route-info" hidden><p></p><label><input type="checkbox"/> Incluir contexto en Historial y Terminal</label></div>
+    <p id="nav-layer-count" role="status"></p>
+    <fieldset class="nav-facet"><legend>Qué circula</legend>{CODE_ELEMENTS.map((e) => { const name = e.name[0].toUpperCase() + e.name.slice(1), layer = CIRCULATION_LAYER[e.flow]; return <button type="button" data-flow={e.flow} data-layer={layer} data-name={name} aria-pressed="false"><svg class="ic" aria-hidden="true"><use href={'#i-' + e.id}/></svg>{name}{!layer && <small data-only="other">en Maquinaria</small>}</button>; })}</fieldset>
+    {layerGroups().map((g) => <fieldset class="nav-facet" data-only="other"><legend>{g.label}</legend>{g.items.map((l) => <button type="button" data-layer={l.id} data-name={l.label} aria-pressed="false">{l.label}<small>{l.count}</small></button>)}</fieldset>)}
+   </div>
+   <details class="nav-layer-notes" data-only="other"><summary>Qué cuenta cada vista</summary><p>El archivo reúne 476 conexiones. Circuito muestra 474 al juntar las dos últimas bahías; sus dos conexiones internas se leen en la Terminal.</p><p>Ferrocarril, carretera, arriería y metro comparten una capa, la de los transportes. Datos, petróleo y nieve solo corren en Maquinaria.</p><p>Para ver el camino entre dos piezas, escribe «ruta» y sus nombres en la Terminal.</p></details>
+  </div>
+ </section>
+ {/* El Decodificador en cuatro partes. Ahora: qué suena y cuánto falta. Señales: qué más se puede oír. Monitor: qué
+ * guarda cada versión. Bitácora: qué pasó. Donde no caben, las tres últimas van en pestañas */}
+ <section slot="after-reader" class="mc-decoder mc-sound mc-panel" aria-labelledby="mc-decoder-title" id="mc-decoder" tabindex="-1" data-dec-view="signals">
+  <section class="mc-dec-now" aria-label="Lo que suena">
+   <div class="mc-col-head"><h2 class="mc-title" id="mc-decoder-title">Decodificador sónico</h2><span class="mc-speakers" aria-hidden="true"><i data-speaker></i><i data-speaker></i></span></div>
+   <div class="mc-now-body">
+    <div class="mc-signal-head">
+     <p id="dec-track">Elige una señal</p>
+     <button type="button" class="mc-key mc-credit-btn" data-audio-open aria-haspopup="dialog" aria-controls="mc-audio-dialog" aria-label="Fuente original y crédito" data-tip="Fuente original y crédito"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button>
+    </div>
+    <div class="mc-now-main"><slot name="deck" /><slot name="now" /></div>
+    <slot name="opened" />
+   </div>
+   <div class="mc-transport-footer">
+    <div id="xp-dock"></div>
+    <div class="mc-transport-keys" role="group" aria-label="Control de señal sónica"><slot name="hw" /></div>
+   </div>
+   <button type="button" class="mc-key mc-share-open" data-share-to="oir" data-share-open>Abrir el Decodificador</button>
+  </section>
+  <div class="mc-dec-tabs" role="group" aria-label="Partes del Decodificador">{[['signals', 'Señales'], ['progress', 'Monitor'], ['log', 'Bitácora']].map(([value, label]) => <button type="button" data-dec-to={value} aria-pressed={value === 'signals'}>{label}</button>)}</div>
+  <section class="mc-dec-col mc-dec-signals" aria-labelledby="mc-signals-heading">
+   <div class="mc-col-head"><h3 id="mc-signals-heading">Señales</h3><small>lo que falta oír</small></div>
+   <slot name="list" />
+  </section>
+  <section class="mc-dec-col mc-dec-status" aria-labelledby="mc-monitor-heading">
+   <div class="mc-col-head mc-monitor-head">
+    <h3 id="mc-monitor-heading">Monitor</h3>
+    <button type="button" class="mc-status" id="mc-status" aria-haspopup="dialog" aria-controls="mc-state" data-copy={JSON.stringify({ count: '{0} de {1} señales', all: 'lectura completa' })}><b id="dec-count">0 de 25 señales</b><small id="experience-dec-status" data-levels={JSON.stringify([[90, 'ciudad desbaratada'], [60, 'núcleo desensamblado'], [30, 'descodificando estratos'], [10, 'señal sónica activa'], [1, 'primeras frecuencias'], [0, 'señal latente']])}>señal latente</small><span class="sr-only">. Abrir el detalle</span></button>
+    {/* El aviso temporal; la región viva lo dice y la Bitácora lo guarda */}
+    <span class="mc-toast" aria-hidden="true"></span>
+   </div>
+   <div class="dc-screen" tabindex="0" aria-label="Monitor">
+    <ol id="st-versions" class="st-versions" aria-label="Las siete versiones y el código fuente"></ol>
+    <div class="dc-monitor-body">
+     <div class="dc-monitor-main">
+      <div class="mc-version-screen"><slot name="text" /></div>
+      <slot name="decoder" />
+     </div>
+     <section class="dc-flows" aria-label="Circulaciones del código"><h4>Circulaciones</h4><slot name="info" /></section>
+    </div>
+   </div>
+  </section>
+  <section class="mc-dec-col mc-dec-log" aria-labelledby="mc-log-heading">
+   <div class="mc-col-head">
+    <h3 id="mc-log-heading">Bitácora</h3>
+    <div class="mc-log-actions">
+     <a class="mc-key mc-log-export" id="mc-log-export" download="escucha.txt" aria-label="Exportar bitácora" data-tip="Exportar bitácora" hidden><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></a>
+     <button type="button" class="mc-key mc-log-clear" id="mc-log-clear" aria-label="Limpiar bitácora">Limpiar</button>
+    </div>
+   </div>
+   <ol class="mc-activity-log" id="mc-activity-log" tabindex="0" aria-labelledby="mc-log-heading"></ol>
+  </section>
+  {/* La única región viva de la escucha (navigator/say.js) */}
+  <p class="sr-only" id="experience-dec-live" aria-live="polite" data-isolation={JSON.stringify({
+    idle: 'De vuelta en el ensamblaje.',
+    core: 'núcleo del código',
+    flow: 'una circulación',
+    prompt: 'Aislado: {}, {} piezas. Escape vuelve al ensamblaje.',
+  })}></p>
+ </section>
+ </SpineView>
+ {/* Los divisores. Se arrastran, se mueven con las flechas y vuelven a su medida con doble clic o Intro */}
+ <div class="mc-divider" data-divider="read" role="separator" aria-orientation="vertical" aria-label="Ancho de la Terminal" aria-controls="sp-reader" aria-valuenow="60" tabindex="0"></div>
+ <div class="mc-divider" data-divider="deck" role="separator" aria-orientation="horizontal" aria-label="Alto del Decodificador" aria-controls="mc-decoder" aria-valuenow="40" tabindex="0"></div>
+ <noscript><div class="mc-static-links"><p>Activa JavaScript para recorrer la consola y escuchar sus señales. <a href="/lectura/">Leer la ciudad entera en texto</a>, con el Método, las piezas y sus fuentes.</p></div><style>.mc-n4 .mc-hardware,.mc-n4 .mc-dec-now,.mc-n4 .mc-dec-tabs,.mc-n4 .mc-dec-status,.mc-n4 .mc-dec-log,.mc-n4 .sp-tools,.mc-n4 .mc-cabin,.mc-n4 .mc-master,.mc-n4 .mc-menu,.mc-n4 .mc-bus{display:none}.mc-n4>noscript{display:contents}.mc-n4 .mc-decoder{display:block}.mc-n4 .sp-scene{--rail:0px;--rail-gap:0px;--scene-keys:0px}.mc-n4 .mc-static-links{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;padding:16px}.mc-n4{height:auto;min-height:100dvh}</style></noscript>
+ <dialog class="mc-keymap mc-help" id="mc-keymap" aria-labelledby="mc-help-title">
+  <div class="mc-panel-label"><span class="mc-title" id="mc-help-title">Ayuda</span><button type="button" class="mc-key" data-keymap-close aria-label="Cerrar"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="mc-help-panel mc-guide">
+   <button type="button" class="mc-key mc-tour-launch" data-tour-open aria-haspopup="dialog" aria-controls="mc-welcome">Recorrido guiado</button>
+   <h2>Qué es esto</h2>
+   <p>Medallo City es la ciudad que se lee aquí: siete versiones de Medellín que corren a la vez, como si fuera un programa. Medallo City Navigator es la consola para recorrerla, y Visaje Decoder es lo que hace: la descifra mientras la escuchas.</p>
+   <h2>Explicar y Sigue</h2>
+   <p>«Explicar», arriba o en el menú ⋯, define las palabras de la máquina y los mandos: pasa por ellos o tócalos. Otro toque lo apaga. «Sigue», al final de cada lectura y en Inicio, propone el paso siguiente según lo que ya oíste y leíste; «Otra cosa» propone uno distinto. En la Terminal, <code>sigue</code> hace lo mismo.</p>
+   <h2>Escuchar y decodificar</h2>
+   <p>Toca una señal en el Decodificador y quédate en ella: a los {VERSION_SECONDS} segundos se abre su texto. Si cambias antes, no se abre, pero lo que ya sonó se guarda y la cuenta sigue cuando vuelvas. Una voz se abre cuando se oye casi entera.</p>
+   <p>Cada versión de la ciudad tiene tres señales, y se abren en orden: la primera abre su marco; la segunda, sus circulaciones; la tercera, sus piezas. «Oír las tres», en el Monitor, las encadena. «Leer lo abierto» lleva a lo último que se abrió.</p>
+   <p>El Monitor cuenta las señales oídas, de las 25 que hay, y de qué versión son; toca la cuenta para ver el estado completo. La Bitácora guarda en una línea cada cosa que se abre, y se puede exportar. El botón de información lleva a la fuente original de lo que suena, con su crédito. Todo queda guardado en este navegador.</p>
+   <h2>Las partes de la máquina</h2>
+   <p>Pachaboard, kernel, zero-day bugs, circulaciones: Inicio, en la Terminal, dice qué es cada parte y la muestra en el Visor. Esas palabras se leen desde que se entra, sin abrir nada. El resto está en el <a href={'/?mode=terminal&file=' + encodeURIComponent('/terminal/metodo/#glosario')}>Glosario</a>.</p>
+   <h2>Leer, Mirar y Oír</h2>
+   <p>Son tres repartos de la misma pantalla. Leer agranda la Terminal y su letra; Mirar agranda el Visor; Oír deja el Decodificador entero. En los dos primeros, lo que suena sigue en una barra, con sus mandos y lo que falta. Las juntas entre módulos se arrastran, o se mueven con las flechas, y cada reparto recuerda su medida; doble clic o Intro la devuelve. En el teléfono, los módulos son las tres pestañas.</p>
+   <h2>Terminal</h2>
+   <p>Es donde se lee lo que la escucha abre: el relato de cada versión, las piezas, sus conexiones y sus fuentes. Escribe un nombre para buscarlo, o abre Directorios para recorrer el archivo por grupos. Al abrir un hallazgo, la salida se pliega en una línea; un toque la despliega.</p>
+   <p>La ficha de una pieza trae siempre el mismo orden: el resumen, qué se oye, el relato, las afirmaciones con su cita, las conexiones, los acontecimientos, las fuentes y el alcance. Los botones de arriba llevan a cada parte.</p>
+   <p>También es una línea de comandos: <code>help</code> los lista, <code>man fork</code> explica un término y <code>ruta b04 b05</code> busca el camino entre dos piezas.</p>
+   <h2>Visor</h2>
+   <p>La misma ciudad, de tres maneras. En Circuito se ve qué se conecta con qué: el título de una familia la acerca, y cada versión del índice abre sus entradas. En Historial, cada versión abre su tramo y siguen sus registros por fecha; el eje del costado salta a una versión o a un año, y también ordena todo por fecha. En Maquinaria la ciudad es una máquina que se gira, se aísla por versiones y se desarma; sus rótulos llevan a cada una.</p>
+   <p>Toca una pieza para leerla en la Terminal; en el teléfono, su ficha se abre debajo del dibujo y se sube para leerla entera. Toca una circulación en el Decodificador para ver por dónde pasa, sin ponerla a sonar; otro toque la suelta o, en Maquinaria, la aísla. «Capa» reúne las mismas circulaciones y tres preguntas más: qué sostiene cada pieza, de dónde viene el código y quién ejecuta qué. La que elijas vale a la vez en Circuito, en Historial y en la Terminal. «Filtros» busca y elige familias en la vista abierta.</p>
+   <h2>Método</h2>
+   <p>El artículo que cuenta cómo se oyó la ciudad y cómo tomó forma la consola está en el menú ⋯ y en <code>metodo/</code>, en la Terminal. Cada versión al 100 % abre un tramo. «Leer el artículo completo» lo abre entero, sin escuchar.</p>
+   <h2>Lectura completa</h2>
+   <p>Si prefieres leer sin escuchar, el menú ⋯ abre por un momento todos los textos, conexiones y fuentes. Tu avance no cambia: «Volver a mi escucha» regresa a él.</p>
+   <p>Los mismos textos, con el Método entero, están también <a href="/lectura/">en páginas de lectura corrida</a>, sin consola ni sonido.</p>
+   <h2>Cómo se hizo</h2>
+   <p>Qué lee la consola, con qué está armada y cómo se comprueba está <a href="/lectura/como-se-hizo/">en una página</a>, con el grafo para descargar y el código para hacer la de otra ciudad.</p>
+   <h2>Atajos de teclado</h2>
+   <p>Los de cámara y movimiento son de Maquinaria.</p>
+  <dl>
+   <dt>Arrastrar</dt><dd>Girar la máquina; con Mayúsculas o la rueda pulsada, desplazarla</dd>
+   <dt>Rueda</dt><dd>Acercar hacia el puntero; al alejar, vuelve al centro</dd>
+   <dt>Dos dedos</dt><dd>Desplazar la máquina y acercarla hacia donde están</dd>
+   <dt>Doble clic</dt><dd>Aislar la versión de la pieza; aislada, un clic fija cada pieza</dd>
+   <dt>← →</dt><dd>Girar de lado</dd><dt>↑ ↓</dt><dd>Elevar o bajar la cámara</dd>
+   <dt>⇧ + flechas</dt><dd>Desplazar la máquina</dd>
+   <dt>+ −</dt><dd>Acercar o alejar</dd><dt>Inicio</dt><dd>Centrar la máquina</dd>
+   <dt>Espacio</dt><dd>Pausar la máquina</dd><dt>I</dt><dd>Aislar lo elegido</dd>
+   <dt>D</dt><dd>Despiezar lo aislado</dd><dt>Escape</dt><dd>Soltar el foco o volver a la máquina entera</dd>
+   <dt>?</dt><dd>Esta ayuda</dd>
+  </dl>
+  </div>
+ </dialog>
+ <div id="mc-retry" role="status"></div>
+ <div id="mc-volatile" hidden role="status">La escucha solo se conserva en esta pestaña. <button type="button">Reintentar</button></div>
+ <dialog class="mc-keymap mc-confirm" id="mc-reset-dialog" aria-labelledby="mc-reset-title" aria-describedby="mc-reset-copy">
+  <div class="mc-panel-label"><span class="mc-title" id="mc-reset-title">Reiniciar la decodificación</span><button type="button" class="mc-key" data-reset-cancel aria-label="Cancelar"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="mc-confirm-body">
+   <p id="mc-reset-copy">¿Reiniciar la decodificación? Se borra lo escuchado en este navegador.</p>
+   <div class="mc-confirm-keys">
+    <button type="button" class="mc-key" data-reset-cancel>Cancelar</button>
+    <button type="button" class="mc-key mc-enter" data-reset-confirm>Reiniciar</button>
+   </div>
+  </div>
+ </dialog>
+ <dialog class="mc-keymap mc-method" id="mc-method-dialog" aria-labelledby="mc-method-title">
+  <div class="mc-panel-label">
+   <span class="mc-title" id="mc-method-title">Método · Log de reversa v0.39</span>
+   <span class="mc-method-count" id="mc-method-count">0 / 7 tramos</span>
+   <button type="button" class="mc-key" data-method-close aria-label="Cerrar el método"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="mc-method-body" id="mc-method-body" tabindex="-1"></div>
+ </dialog>
+ <dialog class="mc-welcome" id="mc-welcome" data-stage="pact" aria-labelledby="mc-tour-title-0" aria-describedby="mc-tour-copy-0">
+  <div class="mc-panel-label"><span class="mc-title" id="mc-tour-progress">1 / 4</span><button type="button" class="mc-key" data-tour-skip aria-label="Cerrar el recorrido"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="mc-welcome-screen">
+   {tour.map((item, step) => <section data-tour-page={step} hidden={step !== 0}>
+    <p class="mc-tour-kicker">{item.kicker}</p>
+    <h2 id={`mc-tour-title-${step}`} tabindex="-1">{item.title}</h2>
+    {item.interactive && <div class="mc-tour-action" data-state="idle" data-copy={JSON.stringify({
+      idle: 'Elige una señal o empieza por la primera.', load: 'Cargando «{}»…', on: 'Suena «{}»', hold: '«{}» está en pausa.',
+      press: '«{}» espera un toque para sonar.', tap: 'Toca el video para oír «{}».', fail: '«{}» no suena. Elige otra señal en el Decodificador.',
+      decoded: 'Se abrió el primer texto.', left: 'faltan {} s',
+      play: 'Reproducir «{}»', resume: 'Seguir', video: 'Mostrar el video', retry: 'Reintentar', read: 'Leer lo abierto', next: 'Siguiente',
+    })}>
+     <p class="mc-tour-status" id="mc-tour-live-status" data-state="idle"></p>
+     <progress id="mc-tour-bar" max="1" value="0" aria-hidden="true"></progress>
+     <button type="button" class="mc-key mc-enter mc-tour-activate" data-tour-activate></button>
+    </div>}
+    <div id={`mc-tour-copy-${step}`}>{item.paragraphs.map(line => <p>{line}</p>)}</div>
+    {item.ways && <ul class="mc-tour-ways">{ways.map(([icon, name, line]) => <li><svg class="ic" aria-hidden="true"><use href={`#i-${icon}`}/></svg><b>{name}</b><span>{line}</span></li>)}</ul>}
+    {item.views && <div class="mc-tour-views" role="group" aria-label="Vistas del Visor">{views.map(([mode, name, line]) => <button type="button" data-tour-mode={mode} aria-pressed="false"><svg class="ic" aria-hidden="true"><use href={`#i-mode-${mode}`}/></svg><b>{name}</b><span>{line}</span></button>)}</div>}
+    {item.note && <p class="mc-tour-note">{item.note}</p>}
+   </section>)}
+  </div>
+  <div class="mc-welcome-keys">
+   <button type="button" class="mc-key" data-tour-skip data-tour-at="0">Entrar sin guía</button>
+   <button type="button" class="mc-key" data-full-reading data-tour-at="0">Leer sin escuchar</button>
+   <button type="button" class="mc-key" data-tour-skip data-tour-at="1" hidden>Saltar</button>
+   <button type="button" class="mc-key" data-tour-back hidden>Atrás</button>
+   <button type="button" class="mc-key mc-enter" data-tour-next data-first="Oír la primera señal" data-last="Entrar">Oír la primera señal</button>
+  </div>
+ </dialog>
+</div>

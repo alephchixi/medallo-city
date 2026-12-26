@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grafo de ciudad</title>
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div><h1 id="titulo">Grafo de ciudad</h1><p id="lugar" class="suave"></p></div>
+  <p id="ejemplo" class="ejemplo" hidden></p>
+  <nav aria-label="Vistas">
+    <a href="#escuchar">Escuchar</a><a href="#circuito">Circuito</a><a href="#historial">Historial</a><a href="#archivo">Archivo</a>
+    <button type="button" id="todo" aria-pressed="false">Leer todo</button>
+  </nav>
+</header>
+<noscript><p>Sin JavaScript no se puede escuchar, pero sí <a href="lectura.html">leer la ciudad entera</a>.</p></noscript>
+<div class="mesa">
+  <main id="vista" tabindex="-1" aria-live="off"></main>
+  <aside id="ficha" aria-label="Ficha" hidden></aside>
+</div>
+<p id="aviso" role="status"></p>
+<footer><p><a href="lectura.html">Lectura completa, en una página</a> · <a href="ciudad.json" download>Descargar el grafo</a> · <span id="credito"></span></p></footer>
+</body>
+</html>

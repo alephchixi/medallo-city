@@ -1,0 +1,130 @@
+{
+ "loops": [
+  {
+   "world": "origen",
+   "title": "Pensando en tí",
+   "artist": "Trío Colombiano (Alejandro Wills, Alberto Escobar, Miguel Bocanegra) y José Corona",
+   "release": "Victor, matriz B-22747/1 (National Jukebox, Biblioteca del Congreso)",
+   "year": "1919",
+   "page": "https://archive.org/details/loc-jukebox-185681-pensando-en-t",
+   "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "rights": "Dominio público: grabación publicada en 1919 (17 U.S.C. § 1401).",
+   "cut": {
+    "start": 32,
+    "target": 24,
+    "seconds": 22.503,
+    "match": 0.352,
+    "fade": 2,
+    "gainDb": 3.04
+   }
+  },
+  {
+   "world": "tacita-de-plata",
+   "title": "Compai Diodoro (paseo)",
+   "artist": "Buitrago y sus Muchachos; compositor Toño Fuentes",
+   "release": "Fuentes, disco de 78 rpm (Great 78 Project)",
+   "year": "década de 1940",
+   "page": "https://archive.org/details/78_compai-diodoro-my-pal-diodoro_buitrago-y-sus-muchachos-too-fuentes_gbia7036105b",
+   "license": null,
+   "rights": "Sin licencia declarada: digitalización del Great 78 Project para preservación. Pendiente de la decisión de la autora antes de publicar.",
+   "cut": {
+    "start": 24,
+    "target": 22,
+    "seconds": 22.3857,
+    "match": 0.509,
+    "fade": 1.2,
+    "gainDb": 13.94
+   }
+  },
+  {
+   "world": "capital-industrial",
+   "title": "Real Mundo",
+   "artist": "Tribu Omerta",
+   "release": "Camajanería",
+   "year": "1999",
+   "page": "https://archive.org/details/1999-tribu-omerta-camajaneria",
+   "license": null,
+   "rights": "Sin licencia declarada: subida comunitaria (colección hifidelity). Pendiente de la decisión de la autora antes de publicar.",
+   "cut": {
+    "start": 123,
+    "target": 24,
+    "seconds": 22.1058,
+    "match": 0.325,
+    "fade": 1,
+    "gainDb": -6.95
+   }
+  },
+  {
+   "world": "eterna-primavera",
+   "title": "Uray",
+   "artist": "Arpa",
+   "release": "Llaves [MNE 004], Monofónicos Netlabel",
+   "year": "2013",
+   "page": "https://archive.org/details/MNE004_Arpa_Llaves",
+   "license": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+   "rights": "CC BY-NC-SA 3.0: el loop se comparte con la misma licencia.",
+   "cut": {
+    "start": 340,
+    "target": 28,
+    "seconds": 26.0644,
+    "match": 0.317,
+    "fade": 2.5,
+    "gainDb": -5.82
+   }
+  },
+  {
+   "world": "medellin-de-las-nieves",
+   "title": "Miseria de Medallo",
+   "artist": "Fértil Miseria",
+   "release": "Desplazados",
+   "year": "2005",
+   "page": "https://archive.org/details/fertil-miseria-desplazados",
+   "license": null,
+   "rights": "Sin licencia declarada: subida comunitaria (colección opensource_audio). Pendiente de la decisión de la autora antes de publicar.",
+   "cut": {
+    "start": 10,
+    "target": 22,
+    "seconds": 20.3577,
+    "match": 0.359,
+    "fade": 0.8,
+    "gainDb": -10.9
+   }
+  },
+  {
+   "world": "medellinnovation",
+   "title": "Ciudad Futura",
+   "artist": "Dsum",
+   "release": "Ciudad Futura [MNF 013], Monofónicos Netlabel",
+   "year": "2013",
+   "page": "https://archive.org/details/MNF013DsumCiudadFutura",
+   "license": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+   "rights": "CC BY-NC-SA 3.0: el loop se comparte con la misma licencia.",
+   "cut": {
+    "start": 145,
+    "target": 24,
+    "seconds": 23.4142,
+    "match": 0.64,
+    "fade": 1,
+    "gainDb": -8.99
+   }
+  },
+  {
+   "world": "codigo",
+   "title": "Geofonía del río Aburrá · caminata sonora",
+   "artist": "Jorge Barco",
+   "release": "Río Medellín en su nacimiento, registrado con un Magma, y cantos de aves",
+   "year": "2024",
+   "page": "https://archive.org/details/geofonia-del-ri-o-aburra-caminata-sonora-collage-jorge-barco",
+   "license": null,
+   "rights": "Sin licencia declarada: subida comunitaria (colección opensource_audio). Pendiente de la decisión de la autora antes de publicar.",
+   "cut": {
+    "start": 40,
+    "target": 28,
+    "seconds": 28.5472,
+    "match": 0.285,
+    "fade": 3,
+    "gainDb": 10.2
+   }
+  }
+ ]
+}

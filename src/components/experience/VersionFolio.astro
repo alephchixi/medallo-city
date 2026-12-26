@@ -1,0 +1,35 @@
+---
+import { versions, type versionFolios } from '../../data/lector/versiones';
+import Crossing from './Crossing.astro';
+import { lecturas } from '../../data/lector/lecturas';
+import ReaderRecord from './ReaderRecord.astro';
+import SectionPlayback from './SectionPlayback.astro';
+import type { TerminalEntry } from '../../graph/terminal';
+interface Props { folio: typeof versionFolios[number]; record?: TerminalEntry }
+const { folio, record } = Astro.props;
+const { id, version, stage, label, section, track } = folio;
+const entry = versions[version];
+const image = 'art' in track && track.art;
+---
+<section class="vm-folio vm-version-folio" data-folio={id} id={id}>
+  <header>
+    {stage === 0 ? <Fragment><h2>{entry.title}</h2><p class="vm-framework">{entry.label} · {entry.framework}</p><div class="mc-section-heading"><h3>{section.title}</h3><SectionPlayback track={track} /></div></Fragment>
+      : <Fragment><p class="vm-section-label">{label}</p><div class="mc-section-heading"><h2>{section.title}</h2><SectionPlayback track={track} /></div></Fragment>}
+  </header>
+  {image && <figure class="vm-art"><a href={image} target="_blank" rel="noopener" aria-label={"Ampliar imagen de " + track.title}><img src={image} alt={track.id === 'arango-a-solas' ? 'Gonzalo Arango' : 'Carátula de ' + track.title} loading="lazy" decoding="async" width="240" height="240" /></a><figcaption>{track.title} · {track.artist}</figcaption></figure>}
+  <p>{section.prose[0]}</p>
+  {track.provider === 'youtube' && <div class="vm-video" data-inline-video><button type="button" class="mc-key" data-reader-video={track.id}>Ver video · {track.title}</button></div>}
+  <p>{section.prose[1]}</p>
+  <figure class="vm-flow">
+    <ol>{section.figure.map(item => <li>{item}</li>)}</ol>
+  </figure>
+  <ul class="vm-credits">
+    <li><a href={track.page} target="_blank" rel="noopener">{track.title} · {track.artist} · {track.release}</a>{track.year !== '—' && <> · {track.year}</>}{'locator' in track && track.locator && <> · desde {track.locator}</>}</li>
+    {'edition' in track && <li><a href={track.edition} target="_blank" rel="noopener">{'editionLabel' in track ? track.editionLabel : 'Edición de referencia'}</a></li>}
+    {section.links?.map(([title, href]) => <li><a href={href} target={href.startsWith('/') ? undefined : '_blank'} rel="noopener">{title}</a></li>)}
+  </ul>
+  {track.id === 'hidrofonia-aburra' && <aside class="vm-jav"><h3>La escucha de la montaña</h3>{lecturas['ana-sonico'].citas?.map(cita => <blockquote>{cita}</blockquote>)}</aside>}
+  {track.id === 'parabellum-madre-muerte' && <Crossing id="metrallo-data" />}
+  {track.id === 'uray' && <Crossing id="ana-data" />}
+  {record && <details class="vm-contextual"><summary>Registro y fuentes · {record.title}</summary><ReaderRecord entry={record} /></details>}
+</section>

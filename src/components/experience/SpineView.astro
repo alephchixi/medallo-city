@@ -1,0 +1,152 @@
+---
+import SectionPlayback from './SectionPlayback.astro';
+import { lightAxes, skinTable } from "../../client/navigator/renderer.js";
+import { versionTargets } from "../../data/lector/versiones";
+import CrossingPanel from "./CrossingPanel.astro";
+import CircuitBoard from "./CircuitBoard.astro";
+import TerminalBoard from "./TerminalBoard.astro";
+import GitBoard from "./GitBoard.astro";
+import { MACHINE_PARTS } from "../../domain/machine-parts";
+import { GUIDE_COPY } from "../../domain/guide-copy";
+import { MACHINE_VERTEX, MACHINE_FRAGMENT, MACHINE_ATLAS, MACHINE_POST, bare } from '../../client/navigator/machine-shaders';
+// Los mandos de la máquina viven en la Controladora y las circulaciones en el encabezado; los mundos por dentro
+// salieron de la consola. Ensamblaje pasa a Visor y Lectura a Lector.
+---
+{/* La Terminal va primero también en el documento: el teclado sigue el orden que se ve */}
+{/* Terminal y lectura continua en un solo módulo con barra superior única */}
+<section class="sp-reader-module" id="sp-reader" aria-label="Terminal">
+ <div class="sp-reading mc-panel" data-replaces={[...Object.keys(versionTargets), "mod-ciudad-primavera"].join(" ")} data-home>
+ {/* En el teléfono, lo que se toca en el Visor abre su ficha debajo del dibujo, sin cambiar de pestaña. Esta es su
+ * cabecera: qué es, su señal, leerla entera en la Terminal o cerrarla. Se arrastra hacia arriba o hacia abajo */}
+ <div class="sp-peek" id="sp-peek" role="group" aria-label="Lo elegido" hidden>
+  <p><b></b><span></span></p>
+  <SectionPlayback id="sp-peek-play" label /><button type="button" class="mc-key" data-peek-read aria-label="Leer en la Terminal"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button><button type="button" class="mc-key" data-peek-close aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+ </div>
+ <TerminalBoard>
+  <Fragment slot="bar-actions">
+   <button type="button" class="mc-key sp-explain" data-explain aria-pressed="false" aria-label="Explicar"><svg class="ic" aria-hidden="true"><use href="#i-explain"/></svg></button><button type="button" class="mc-key sp-read-expand" data-read-expand aria-pressed="false" aria-label="Ampliar la Terminal" data-tip="Ampliar" data-tip-down><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button><button type="button" class="mc-key sp-tree-toggle" id="sp-tree-toggle" aria-expanded="false" aria-controls="sp-explorer" aria-label="Mostrar el índice de directorios y archivos" data-tip="Índice y directorios" data-tip-down><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Directorios</span></button><button type="button" class="mc-key" id="sp-parts" aria-label="Partes del grupo aislado" data-tip="Partes" data-tip-down hidden><svg class="ic"><use href="#i-list"/></svg></button>
+  </Fragment>
+ <div class="sp-reading-scroll">
+  {/* Lo que se dice antes de leer: la dirección que no existe y la lectura completa, que es temporal */}
+  <div class="sp-notice" id="sp-missing" role="status" hidden data-messages={JSON.stringify({
+    lead: 'Esta dirección pide {} que no existe: «{}». Busca en la Terminal o elige una señal del Decodificador.',
+    node: 'una pieza', relation: 'una conexión', event: 'un acontecimiento', file: 'un archivo', directory: 'un directorio',
+    mode: 'una vista', aislar: 'un grupo', mundo: 'una versión',
+  })}><p></p><button type="button" class="mc-key" aria-label="Cerrar el aviso"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="sp-notice" id="sp-full" hidden><p>Lectura completa. Lo que has decodificado se conserva.</p><button type="button" class="mc-key" data-full-reading>Volver a mi escucha</button></div>
+  {/* Con la pieza en cifra la ficha no tiene título; este encabezado sostiene el orden para quien la oye */}
+  <h2 class="sr-only">Lectura</h2>
+  <article id="sp-article" class="sp-front" aria-label="Lectura seleccionada" tabindex="-1">
+   <section class="sp-first-listen" aria-labelledby="sp-first-title">
+    {/* El pacto, también para quien entra sin guía: qué es, por qué está en cifra y qué la abre */}
+    <h2 id="sp-first-title">Una ciudad que corre como un programa</h2>
+    <p>Medallo City es una computadora imaginaria, hecha con lo que Medellín ha sonado y escrito. Está cifrada, y se abre escuchando: quédate doce segundos en una señal y sale su primer texto, aquí mismo.</p>
+    <button type="button" class="mc-key" data-first-play><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Reproducir «Elena Canta»</button>
+    <button type="button" class="mc-key" data-guide-version="origen">Escuchar las tres señales de esta versión</button>
+   </section>
+   {/* Qué objeto técnico es lo que se lee y qué hace, encima de su nombre. No va en cifra: no dice nada de la ciudad */}
+   <p class="sp-object" id="sp-object" hidden></p>
+   <p class="vm-condition" hidden></p>
+   {/* Tocar una pieza no cambia lo que suena; su señal se pide aquí */}
+   <SectionPlayback id="sp-condition-play" label />
+   {['sonico', 'data', 'operacion'].map(mode => <div class="vm-page" data-passage={mode} tabindex="-1" hidden></div>)}
+   <div id="vm-context"></div>
+   <div id="sp-canonical-body">
+
+  {/* El saludo pasó a la bienvenida; aquí queda qué se lee */}
+  <div id="sp-home"><h2>Elige una pieza</h2><p>Toca una pieza en el Visor o elige una señal en el Decodificador.</p>
+   <h3>Abierto desde el principio</h3>
+   <ul>{[['t-log', 'El Método, artículo completo', '&metodo=completo'], ['estatuto', 'Estatuto y fuentes', ''], ['creditos', 'Créditos del sonido', ''], ['glosario', 'Glosario', '']].map(([anchor, label, extra]) => <li><a href={'/?mode=terminal&file=' + encodeURIComponent('/terminal/metodo/' + (anchor === 't-log' ? '' : '#' + anchor)) + extra}>{label}</a></li>)}</ul></div>
+  <div class="mc-section-heading"><h2 id="name"></h2><SectionPlayback id="sp-section-play" label /></div>
+  <p id="summary" data-messages={JSON.stringify({
+    partial: 'Señal parcial.', endpoint: 'Señal parcial: falta abrir uno de sus extremos.', piece: 'Pieza sin decodificar.',
+    opens: { one: 'Se abre con {}.', some: 'Se abre con {0} y {1}, en ese orden.', many: 'Se abre con {0} señales más. Sigue {1}.' },
+    unlocking: 'Decodificando…', encoded: 'Pieza sin decodificar. Activa su señal en el Decodificador para abrirla.', unknown: 'Sin decodificar.',
+    retry: 'La ficha no llegó. Reintentar',
+    machineOnly: 'Esta circulación corre solo en Maquinaria.',
+  })}></p><div id="sp-support"></div>
+   </div>
+   <div id="sp-connections"></div>
+  <section id="circuit-links" aria-label="Relaciones del Circuito">
+   <button type="button" id="circuit-incident" hidden>Ver conexiones de la pieza</button>
+   <div id="circuit-options" hidden><p>Elige una conexión</p><div></div><button type="button">Volver al circuito</button></div>
+  </section>
+  <section id="git-links" class="nav-git-connections" aria-label="Conexiones en el Historial" hidden>
+   <span></span><div></div><button type="button" hidden>Volver al filtro</button>
+  </section>
+  </article>
+  {/* La guía. La regla está en domain/next-step.mjs; aquí, lo que dice y su botón. En Inicio sube a lo alto */}
+  <section class="sp-next" id="sp-next" aria-labelledby="sp-next-title" hidden data-copy={JSON.stringify(GUIDE_COPY)}>
+   <h2 id="sp-next-title">Sigue</h2>
+   <p></p>
+   <button type="button" class="mc-key" data-next-do><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span></span></button><button type="button" class="mc-key" data-next-other>Otra cosa</button>
+  </section>
+  {/* Los objetos con que se lee la ciudad no van en cifra. Están aquí desde la entrada y en Inicio */}
+  <section class="sp-kit" id="sp-kit" aria-labelledby="sp-kit-title">
+   <h2 id="sp-kit-title">Partes de la máquina</h2>
+   <p>No hace falta oír nada para saber qué son. Toca una para verla en su sitio.</p>
+   <ul>{MACHINE_PARTS.map(part => <li><button type="button" data-part={part.id} data-family={part.family} data-layer={part.layer} data-flows={part.flows}><svg class="ic" aria-hidden="true"><use href={`#i-part-${part.id}`}/></svg><b>{part.term}</b><span>{part.text}</span></button></li>)}</ul>
+   <p>Todas las palabras están en el <a href={'/?mode=terminal&file=' + encodeURIComponent('/terminal/metodo/#glosario')}>glosario</a>.</p>
+  </section>
+  <CrossingPanel />
+  <button class="mc-key" type="button" id="vm-concordance-back" hidden>Volver al resultado</button>
+ </div>
+ </TerminalBoard>
+ </div>
+</section>
+<section data-ready="idle" class="sp-scene mc-panel" id="sp-scene" aria-label="Circuito">
+ <div class="mc-panel-label mc-visor-bar"><span id="angle" class="sr-only"></span><slot name="tabs" /><SectionPlayback id="sp-visor-play" /></div>
+ <div class="mc-filters" data-for="view" data-next="scene-focus" role="group" aria-label="Filtros del Visor" hidden></div>
+ <div class="sp-view" id="scene-focus" tabindex="-1">
+ <p class="sp-loading" role="status">Ensamblando la ciudad<span aria-hidden="true"> · · ·</span></p>
+ <noscript><style>.sp-fallback{display:none!important}.sp-static{display:block!important}.sp-loading{display:none!important}</style><img class="sp-fallback sp-static" src="/navigator/espina-referencia.webp" alt="Referencia ilustrada de la espina entrelazada" /></noscript>
+ <img class="sp-fallback" data-src="/navigator/espina-referencia.webp" alt="Referencia ilustrada de la espina entrelazada, con industria, naturaleza y tecnología" />
+ {/* Los cuatro shaders de la máquina (el dibujo, el atlas de materiales y la pasada posterior), sin sus comentarios */}
+ <script is:inline type="x-shader/x-machine-vertex" id="navigator-glsl-vertex" set:html={bare(MACHINE_VERTEX)}></script><script is:inline type="x-shader/x-machine-fragment" id="navigator-glsl-fragment" set:html={bare(MACHINE_FRAGMENT)}></script><script is:inline type="x-shader/x-machine-atlas" id="navigator-glsl-atlas" set:html={bare(MACHINE_ATLAS)}></script><script is:inline type="x-shader/x-machine-post" id="navigator-glsl-post" set:html={bare(MACHINE_POST)}></script>
+ <canvas id="scene" data-light-axes={JSON.stringify(lightAxes())} data-skins={Buffer.from(skinTable()).toString("base64")} tabindex="0" aria-label="Máquina completa. Arrastra para girar; la rueda acerca; doble clic aísla una versión; flechas para orientar." hidden></canvas>
+ <span class="sp-hover" hidden aria-hidden="true"></span>
+ {/* El nombre de lo que se mira en Maquinaria */}
+ <p class="sp-place" hidden data-messages={JSON.stringify({
+   machine: 'La máquina, despiezada', major: 'Toca un conjunto para entrar', core: 'Núcleo del código',
+   isolated: 'Vista aislada · {} piezas', exploded: 'Despiece · {} piezas', flowAlone: 'Circulación aislada', flowFocus: 'Circulación en foco',
+ })}><small></small><b></b><span></span></p>
+ {/* Las etiquetas del despiece y sus líneas guía */}
+ <a class="sp-original" href="/navigator/espina-referencia.webp" target="_blank" rel="noopener">Ver lámina completa ↗</a>
+ <button type="button" hidden id="sp-more"></button>
+ <svg class="sp-leaders" aria-hidden="true" style="display:none"></svg><div class="sp-labels" hidden></div>
+ {/* Los nombres de las versiones, de lo que toca una circulación y de una pieza con sus conexiones */}
+ <div class="sp-names" hidden><svg aria-hidden="true"></svg></div>
+ <CircuitBoard />
+ <GitBoard />
+ <div id="navigator-mode-view" data-messages={JSON.stringify({
+   labels: { circuit: 'Circuito', git: 'Historial', machine: 'Maquinaria' },
+   loadingView: 'Cargando ', viewFailed: 'No se pudo cargar esta vista.', retry: 'Reintentar',
+   locked: 'Archivo cifrado', pending: 'Cargando el texto…', listen: 'Activa las señales del Decodificador para abrirlo.',
+   loadingFile: 'Cargando el archivo…', unavailable: 'Lectura no disponible',
+   fileFailed: 'No se pudo cargar el archivo. Vuelve a elegirlo para reintentar.',
+   readFailed: 'No se pudo cargar el archivo. Vuelve a intentarlo.',
+   method: 'Se abre al completar las tres señales de {} en el Decodificador.', readMethod: 'Leer el artículo sin escuchar',
+   route: 'Ruta de {0} a {1}', group: 'Grupo aislado', filters: { remove: 'Quitar el filtro: {}' },
+ })} hidden></div>
+ <p id="error" role="status" data-messages={JSON.stringify({
+   terminal: 'Leer en la Terminal', recovering: 'El modelo se está recuperando.', no3d: 'La vista 3D no está disponible',
+   contextLost: 'Se interrumpió la vista 3D; vuelve sola en cuanto el equipo la recupere',
+   restoreFailed: 'No se pudo recuperar la vista 3D', retry: 'Recarga para intentar el modelo interactivo.',
+ })} hidden></p>
+ <button id="sp-access" class="mc-key sp-access" hidden>Leer pieza interior</button>
+ <span id="description" class="sr-only"></span>
+ </div>
+ <slot name="controls" />
+</section>
+<slot name="after-reader" />
+
+<dialog id="vm-document" aria-labelledby="vm-doc-title">
+ <form method="dialog" class="mc-panel-label">
+  <span class="mc-title">Archivo</span>
+  <button class="mc-key" autofocus>Cerrar</button>
+ </form>
+ <div class="vm-sheet"><h2 id="vm-doc-title" tabindex="-1">Documento</h2>
+  <a class="vm-address" target="_blank" rel="noopener">Abrir dirección canónica ↗</a>
+  <div class="vm-document-body"></div>
+ </div>
+</dialog>

@@ -1,0 +1,20 @@
+---
+/* Cuerpo de la lectura de una conexión. Lo comparten la lectura incrustada y el documento mínimo que /kernel/
+ * carga bajo demanda. */
+import { defaultRepository } from '../../graph/repository';
+import { GIT_OPERATION_LABEL, CRITERION_LABEL, GLITCH_LABEL } from '../../domain/editorial';
+import type { RelationRecord } from '../../domain/types';
+interface Props { relation: RelationRecord }
+const { relation: r } = Astro.props;
+const ext = defaultRepository.getRelationExtension(r.id);
+---
+<p class="rel-label">«{r.label}»</p>
+<p class="rel-exp">{r.explanation}</p>
+{ext && <div class="relation-context">
+  <p>{ext.scopeNote}</p>
+  {ext.gitOperation && <p class="relation-git-operation">Git urbano: {GIT_OPERATION_LABEL[ext.gitOperation] ?? ext.gitOperation}.</p>}
+  {ext.conditions.map(c=>c.kind==='historical' && c.note && <p>{c.note}</p>)}
+  {ext.asymmetries.map(a=><p>{a.attribution} {a.effects} {a.response}</p>)}
+  {ext.chixi.some(c=>c.state==='described' && c.note) && <ul>{ext.chixi.filter(c=>c.state==='described' && c.note).map(c=><li>{CRITERION_LABEL[c.criterion]}: {c.note}</li>)}</ul>}
+  {ext.glitchModes.length>0 && <p>Modalidades: {ext.glitchModes.map(m=>GLITCH_LABEL[m]).join(', ')}.</p>}
+</div>}

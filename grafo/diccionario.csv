@@ -1,0 +1,161 @@
+﻿archivo,campo,valor,que
+versiones,id,,La pieza que representa la versión. La v3.0 corre con dos marcos y por eso tiene dos.
+versiones,rotulo,,"Su número, como en un programa."
+versiones,titulo,,Su nombre.
+versiones,marco,,El lema con que se organiza y se presenta.
+senales,id,,Identificador de la señal.
+senales,version,,La versión a la que pertenece. Vacío en las que son de toda la ciudad.
+senales,orden,,"Su lugar entre las señales de la versión: 1, 2 o 3. Vacío en las que son de toda la ciudad."
+senales,titulo,,Título de la grabación.
+senales,autoria,,Quién la hizo.
+senales,publicacion,,"Disco, sello, canal o registro del que sale."
+senales,anio,,"Año, como lo da su publicación."
+senales,segundos,,Cuánto tiene que sonar para abrir su texto.
+senales,pagina,,Dónde se oye. El grafo no trae ningún audio.
+piezas,id,,Identificador. No cambia nunca.
+piezas,titulo,,Nombre de la pieza.
+piezas,subtitulo,,Una línea que la presenta.
+piezas,alias,,Otros nombres con que se la conoce o se la conoció aquí.
+piezas,tipo,,Qué clase de pieza es en el modelo.
+piezas,objeto,,"Qué objeto técnico es: versión, kernel, regla, zero-day bug, dependencia, mod."
+piezas,versiones,,Las versiones de la ciudad en que está.
+piezas,parte_de,,"La pieza que la contiene, si la hay."
+piezas,resumen,,Lo que se oye o lo que hace.
+piezas,alcance,,Hasta dónde llega lo que dice.
+piezas,estatuto,,Qué clase de cosa es lo que dice la pieza.
+piezas,facetas,,"Seis maneras de clasificarla: clase, función, capa del Stack, escala, papel en Git y procedencia del código. Una pieza puede llevar varias o ninguna."
+piezas,abre_con,,"Qué señales la abren: basta una regla, y cada regla dice cuántas de sus señales hacen falta."
+piezas,afirmaciones,,Las afirmaciones en que se apoya.
+piezas,fuentes,,Las fuentes que cita.
+piezas,direccion,,Dónde se lee en la consola.
+conexiones,id,,Identificador. No cambia nunca.
+conexiones,desde,,La pieza de la que sale.
+conexiones,hacia,,La pieza a la que llega.
+conexiones,tipo,,Qué une.
+conexiones,rotulo,,Su nombre.
+conexiones,explicacion,,Por qué se unen.
+conexiones,estatuto,,Qué clase de cosa es lo que dice la conexión.
+conexiones,operacion_git,,"La operación de Git con que se lee, si tiene una."
+conexiones,afirmaciones,,Las afirmaciones en que se apoya.
+conexiones,fuentes,,Las fuentes que cita.
+afirmaciones,id,,Identificador. No cambia nunca.
+afirmaciones,texto,,"Lo que se afirma, y nada más de lo que sostiene su apoyo."
+afirmaciones,clase,,"Si es un hecho, una lectura o una decisión de arquitectura."
+afirmaciones,estatuto,,"Si tiene apoyo, sigue siendo una pregunta o sus fuentes no coinciden."
+afirmaciones,apoyos,,"En JSON, los pasajes que la sostienen. En CSV van en su propio archivo."
+apoyos,afirmacion,,"La afirmación. En JSON, el apoyo ya va dentro de ella."
+apoyos,fuente,,La fuente.
+apoyos,localizador,,"La página, el minuto o el apartado exactos."
+apoyos,sentido,,"Si el pasaje la sostiene, la matiza o la contradice."
+fuentes,id,,Identificador. No cambia nunca.
+fuentes,tipo,,Qué clase de documento es.
+fuentes,titulo,,Título.
+fuentes,autoria,,Quién la firma.
+fuentes,anio,,Año de la edición que se leyó.
+fuentes,repositorio,,"Editorial, archivo o sitio que la guarda."
+fuentes,localizador,,Dónde está dentro de ese archivo.
+fuentes,url,,"Dirección, o su captura en un archivo web si la original ya no responde."
+fuentes,nota,,Lo que hay que saber para usarla bien.
+acontecimientos,id,,Identificador. No cambia nunca.
+acontecimientos,titulo,,Qué pasó.
+acontecimientos,tipo,,Qué clase de acontecimiento es.
+acontecimientos,desde,,"Fecha o inicio: AAAA, AAAA-MM o AAAA-MM-DD. Con un menos delante, años antes de nuestra era."
+acontecimientos,hasta,,"Fin, si lo tiene, en el mismo formato."
+acontecimientos,fecha,,"La fecha como se lee en la consola, con su duda y su método."
+acontecimientos,alcance,,Hasta dónde llega el dato.
+acontecimientos,piezas,,Las piezas que toca.
+acontecimientos,conexiones,,Las conexiones que toca.
+acontecimientos,afirmaciones,,Las afirmaciones en que se apoya.
+glosario,id,,Identificador.
+glosario,termino,,La palabra.
+glosario,familia,,El grupo en que se lee.
+glosario,definicion,,Qué es.
+glosario,aqui,,Qué es en esta consola.
+glosario,alias,,Otras formas.
+piezas,tipo,world,versión
+piezas,tipo,framework,framework
+piezas,tipo,user-layer,usuarios
+piezas,tipo,profiling,perfilamiento
+piezas,tipo,user-profile,perfil
+piezas,tipo,profile-tag,etiqueta
+piezas,tipo,permissions,permisos
+piezas,tipo,origin,origen
+piezas,tipo,kernel,placa madre
+piezas,tipo,kernel-pattern,patrón del kernel
+piezas,tipo,concept,entrada
+piezas,tipo,commit,commit
+piezas,tipo,state,estado
+piezas,tipo,distribution,distribución
+piezas,tipo,territory,territorio
+piezas,tipo,external-model,dependencia
+piezas,tipo,api,API
+piezas,tipo,api-gateway,API Gateway
+piezas,tipo,external-kernel,kernel externo
+piezas,tipo,element,elemento
+piezas,tipo,kernel-component,componente del Pachaboard
+piezas,tipo,glitch,glitch
+piezas,tipo,hardware,hardware
+piezas,tipo,mod,mod
+piezas,tipo,io,I/O
+piezas,tipo,gui,interfaz gráfica
+piezas,tipo,cosmogram-plane,plano del cosmograma
+piezas,tipo,method,método
+piezas,estatuto,documentada,Una fuente con su pasaje la sostiene entera.
+piezas,estatuto,lectura,Dice lo que se oye al juntar varias cosas. No es un hecho.
+piezas,estatuto,arquitectura,Ordena la máquina y no afirma nada de la ciudad.
+piezas,estatuto,pregunta,Queda abierta: las fuentes reunidas no la responden.
+piezas,facetas,clase,Clasificación
+piezas,facetas,funcion,Función
+piezas,facetas,capa_del_stack,Capa del Stack
+piezas,facetas,escala,Escala
+piezas,facetas,papel_en_git,Git urbano
+piezas,facetas,procedencia_del_codigo,Procedencia del código
+conexiones,tipo,reading-sequence,secuencia de lectura: el orden en que se leen las versiones. Todas corren a la vez.
+conexiones,tipo,lineage,genealogía: de dónde viene una pieza: la otra le dejó algo.
+conexiones,tipo,fork,fork: una copia que toma su propio camino.
+conexiones,tipo,analogy,"analogía: una pieza se entiende mejor mirando la otra. Se parecen, y ninguna viene de la otra."
+conexiones,tipo,reactivates,reactiva: una pieza vuelve a poner a correr algo de antes.
+conexiones,tipo,tension,tensión: dos piezas se contradicen y ninguna gana.
+conexiones,tipo,sustains,sostiene: una pieza le sirve de apoyo a la otra.
+conexiones,tipo,transforms,transforma: una pieza cambia a la otra sin borrarla.
+conexiones,tipo,manifests,manifiesta: una pieza se hace visible en la otra.
+conexiones,tipo,configures,configura: una pieza le da forma a la otra.
+conexiones,tipo,opens-to,abre: una pieza le da paso a la otra.
+conexiones,tipo,situates,sitúa: dice en qué mundo del cosmograma queda una pieza.
+conexiones,tipo,imbues,afinidad elemental: uno de los cinco elementos le da su carácter a la otra pieza.
+conexiones,tipo,executes,ejecuta: un verbo de la CPU corre una regla del programa.
+conexiones,tipo,leaks,"fuga: lo que una regla deja escapar y queda pegado por fuera, en un glitch."
+conexiones,tipo,interfaces,interfaz: por donde dos piezas se hablan.
+conexiones,tipo,circulates,circula: algo que pasa de una pieza a la otra.
+conexiones,tipo,represents,representa: una pieza da la cara por la otra.
+conexiones,estatuto,lectura,Dice lo que se oye al juntar varias cosas. No es un hecho.
+conexiones,estatuto,arquitectura,Ordena la máquina y no afirma nada de la ciudad.
+conexiones,operacion_git,commit,commit
+conexiones,operacion_git,import,importación
+conexiones,operacion_git,branch,rama
+conexiones,operacion_git,mod,mod
+conexiones,operacion_git,merge,merge
+conexiones,operacion_git,patch,parche
+conexiones,operacion_git,refactor,refactorización
+conexiones,operacion_git,crash,crash
+conexiones,operacion_git,reboot,reboot
+afirmaciones,clase,hecho,Algo que pasó o que existe.
+afirmaciones,clase,lectura,"Una interpretación, con su autoría."
+afirmaciones,estatuto,apoyada,Tiene al menos un pasaje que la sostiene.
+afirmaciones,estatuto,pregunta,Las fuentes reunidas no la responden.
+afirmaciones,estatuto,en-disputa,Sus fuentes no coinciden.
+apoyos,sentido,sostiene,El pasaje dice lo que la afirmación dice.
+apoyos,sentido,matiza,La limita o la precisa.
+fuentes,tipo,archive-document,documento de archivo
+fuentes,tipo,book,libro
+fuentes,tipo,academic,texto académico
+fuentes,tipo,academic-paper,artículo académico
+fuentes,tipo,document,documento
+fuentes,tipo,phonogram,fonograma
+fuentes,tipo,press,prensa
+fuentes,tipo,audiovisual,audiovisual
+acontecimientos,tipo,suceso,algo que pasó
+acontecimientos,tipo,uso-de-un-nombre,una palabra o un nombre en uso
+acontecimientos,tipo,obra,una obra
+acontecimientos,tipo,politica,una política o una norma
+acontecimientos,tipo,infraestructura,algo construido

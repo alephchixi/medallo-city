@@ -1,0 +1,47 @@
+---
+import { TERMINAL_GROUPS } from '../../domain/terminal-groups';
+import { TERMINAL_HELP } from '../../domain/terminal-glossary';
+---
+{/* Terminal unificada con barra superior única (título, prompt y directorios) */}
+<div class="nav-terminal sp-terminal-shell" data-explorer="closed">
+ <div class="mc-panel-label sp-term-bar">
+  <span class="mc-title">Terminal</span>
+  <form class="nav-mode-tools nav-terminal-prompt">
+   <label for="sp-terminal-input">mcs:~$</label><input id="sp-terminal-input" type="search" aria-label="Comando o búsqueda" placeholder="buscar o comando (help)" autocomplete="off" autocapitalize="off" spellcheck="false" />
+   <select aria-label="Grupo de la terminal"><option value="">Todo</option>{TERMINAL_GROUPS.map(g => <option value={g.key}>{g.label}</option>)}</select>
+   <button type="submit" aria-label="Ejecutar comando">↵</button>
+  </form>
+  <div class="sp-term-actions"><slot name="bar-actions" /></div>
+ </div>
+ <div class="sp-workspace">
+  <div class="sp-explorer" id="sp-explorer" hidden>
+   <nav class="nav-terminal-tree" aria-label="Directorios de la terminal">
+    <button type="button">~/ todo</button>
+    {TERMINAL_GROUPS.map(g => <button type="button" data-directory={g.key} title={g.hint}><span>{g.key}/</span><small></small></button>)}
+    <button type="button">man · glosario</button><button type="button">help · comandos</button>
+   </nav>
+   <div class="nav-terminal-main">
+    <p class="nav-mode-status" role="status"></p>
+    <div class="nav-terminal-intro"><h2></h2><p></p></div>
+    <div class="nav-terminal-files" role="group" aria-label="Archivos: flechas para recorrerlos"></div>
+   </div>
+  </div>
+  <div class="sp-reading-pane">
+   <div class="mc-filters" data-for="reading" data-next="sp-terminal-input" role="group" aria-label="Filtros de la Terminal" hidden></div>
+   <div class="sp-terminal-stream">
+    <div class="nav-terminal-out-wrap" hidden>
+     <div class="sp-stream-head"><button type="button" class="sp-stream-fold" data-fold-out aria-expanded="true" aria-controls="sp-terminal-out"><svg class="ic" aria-hidden="true"><use href="#i-fold"/></svg><b>Salida</b><span></span></button><button type="button" class="mc-key sp-stream-close" data-clear-out aria-label="Limpiar salida de la terminal">Limpiar</button></div>
+     <div class="nav-terminal-out" id="sp-terminal-out" role="log" aria-label="Salida de la terminal" hidden></div>
+    </div>
+    <div class="nav-terminal-manual-wrap" hidden>
+     <div class="sp-stream-head"><span>Referencia</span><button type="button" class="mc-key sp-stream-close" data-close-manual aria-label="Cerrar referencia de la terminal">Cerrar</button></div>
+     <div class="nav-terminal-manual" hidden></div>
+    </div>
+   </div>
+   <slot />
+  </div>
+ </div>
+</div>
+<template id="mc-chip-close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></template>
+<template id="terminal-help"><h3>help · herramientas de lectura</h3><dl>{TERMINAL_HELP.map(([cmd, text]) => <><dt>{cmd}</dt><dd>{text}</dd></>)}</dl></template>
+<template id="terminal-file"><button type="button" tabindex="-1" aria-pressed="false"><span class="nav-file-meta"><code></code><small></small></span><strong></strong></button></template>

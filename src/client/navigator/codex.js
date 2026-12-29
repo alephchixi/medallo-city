@@ -2,7 +2,7 @@ import { resetReading } from "./reader-clock.js";
 // Lo decodificado y sus textos. Un solo estado para la máquina, el circuito, el git, la terminal, la lectura y el
 // selector. Las llaves se guardan en este navegador; los textos llegan con la llave de cada pieza
 // (/data/codice/).
-import { retry } from "./net.js";
+import { arrive, retry } from "./net.js";
 import { savedState } from './saved-state.js';
 import { STORE, stored, warnStorage } from './session-revision.js';
 import { METHOD_BUNDLE } from '../../domain/method-tranches';
@@ -44,9 +44,9 @@ function sync(saved, replace = false) {
     if (!counters || counters.has(k)) seconds[k] = Math.max(v, seconds[k] ?? 0);
   for (const row of saved.log) {
     if (valid && !valid.has(row.key)) continue;
-    const known = log.find(x => x.key === row.key);
-    if (!known) log.push(row);
-    else if (!row.unheard) delete known.unheard;
+    const index = log.findIndex(x => x.key === row.key);
+    if (index < 0) log.push(row);
+    else if (!row.unheard && log[index].unheard) { const { unheard: _, ...rest } = log[index]; log[index] = rest; }
   }
   if (saved.at && (!at || saved.at > at)) at = saved.at;
   if (!replace && (changed || keys.size !== before)) {
@@ -58,8 +58,8 @@ function sync(saved, replace = false) {
   return changed;
 }
 function save(reset = false) {
-  if (all) return;
-  if (!reset && sync(stored())) return;
+  if (all) return true;
+  if (!reset && sync(stored())) return true;
   try {
     localStorage.setItem(STORE, JSON.stringify({ version: 1, resetAt, keys: [...keys], seconds, at, log }));
     dirty = false;
@@ -304,34 +304,51 @@ export const unheard = (key) => !all && log.some(x => x.key === key && x.unheard
 export const heardMark = (key) => !hasKey(key) ? "0" : unheard(key) ? "p" : "1";
 /* Abre varias llaves de una vez, con un commit por llave en la rama escucha/ y un solo aviso al final. */
 export function unlockMany(list, unheard = false) {
-  const now = unheard ? [] : log.filter(x => x.unheard && list.includes(x.key));
-  if (now.length) {
-    for (const row of now) delete row.unheard;
-    save();
+  const cleared = !unheard && log.some(x => x.unheard && list.includes(x.key));
+  let clearedSaved = true;
+  if (cleared) {
+    // Reemplazo inmutable para que activity-log.js regenere escucha.txt sin «· sin oír»
+    log = log.map(row => {
+      if (!row.unheard || !list.includes(row.key)) return row;
+      const { unheard: _, ...rest } = row;
+      return rest;
+    });
+    clearedSaved = save();
     emit("state");
   }
   const before = new Map(state.node), beforeFragments = new Map(state.fragment), beforeShare = new Map((map?.elements ?? []).map((e) => [e[0], elementProgress(e[0]).share]));
   const fresh = list.filter((k) => !keys.has(k));
-  if (!fresh.length) return [];
+  if (!fresh.length) return clearedSaved ? [] : null;
+  const previousKeys = new Set(keys), previousLog = [...log], previousAt = at;
   for (const key of fresh) {
     const n0 = new Map(state.node), f0 = new Map(state.fragment);
     keys.add(key);
     at = new Date().toISOString();
     compute();
     // la rama escucha/ del git: cada llave es un commit con su fecha y lo que abrió
-    const song = document.querySelector(`.xp-worlds [data-key="${key}"] .xp-song,.xp-worlds [data-listening-key="${key}"] .xp-song`)?.textContent;
+    const safeKey = CSS.escape(key);
+    const song = document.querySelector(`.xp-worlds [data-key="${safeKey}"] .xp-song,.xp-worlds [data-listening-key="${safeKey}"] .xp-song`)?.textContent;
     log.push({ key, at, song, opened: [...state.node].filter(([id, s]) => s === 2 && n0.get(id) !== 2).length, fragments: [...state.fragment].filter(([id, s]) => s === 2 && f0.get(id) !== 2).length, ...(unheard && { unheard }) });
   }
   const opened = [...state.node].filter(([id, s]) => s === 2 && before.get(id) !== 2).map(([id]) => id);
   const fragments = [...state.fragment].filter(([id, s]) => s === 2 && beforeFragments.get(id) !== 2).map(([id]) => id);
   const elements = (map?.elements ?? []).filter((e) => elementProgress(e[0]).share > beforeShare.get(e[0])).map((e) => ({ id: e[0], name: e[1], share: elementProgress(e[0]).share }));
-  save();
+  const saved = save();
+  if (!saved && unheard) {
+    // Al pasar sin oír, si localStorage falla no se anuncia ni se deja como guardada
+    keys = previousKeys;
+    log = previousLog;
+    at = previousAt;
+    compute();
+    return null;
+  }
   emit("unlock", { key: fresh.at(-1), keys: fresh, opened, fragments, elements });
-  return opened;
+  return saved ? opened : null;
 }
 export async function retryStorage() {
   if (!save()) return false;
-  return (await import('./reader-session.js')).retryStorage();
+  const session = await arrive(() => import('./reader-session.js')).catch(() => null);
+  return session ? session.retryStorage() : false;
 }
 export function reset() {
   if (all) {

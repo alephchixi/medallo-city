@@ -34,6 +34,7 @@ export async function installExplain(root) {
   panel.id = 'mc-explain';
   panel.setAttribute('role', 'tooltip');
   panel.setAttribute('popover', 'manual');
+  panel.hidden = true;
   more.href = copy.glossaryHref;
   close.type = 'button';
   close.setAttribute('aria-label', copy.close);
@@ -64,7 +65,8 @@ export async function installExplain(root) {
     const piece = target.closest(PIECES + ', a[href^="/?node="]');
     if (piece && !piece.dataset.cluster && (!at || at.contains(piece))) {
       const id = piece.dataset.wire ?? piece.dataset.record ?? (piece.search && new URLSearchParams(piece.search).get('node'));
-      const object = id && (codex.objectOf('node', id) ?? codex.objectOf('relation', id) ?? codex.objectOf('acontecimiento'));
+      const isEvent = !!id && (id.startsWith('event-') || id.startsWith('e-') || piece.dataset.recordKind === 'event');
+      const object = id && (codex.objectOf('node', id) ?? codex.objectOf('relation', id) ?? (isEvent ? codex.objectOf('acontecimiento') : null));
       if (object) return { at: piece, term: capital(object[0]), text: capital(object[1]) };
     }
     return at && { at, term: found[1], text: found[2], surface: !at.closest(KEYS + ', ' + PIECES + ', input, select, [role="separator"]') && at.getBoundingClientRect().height > 160 };
@@ -92,7 +94,10 @@ export async function installExplain(root) {
     // dentro de un diálogo abierto, el panel va con él: afuera no se podría tocar
     const host = found.at.closest('dialog') ?? root;
     if (panel.parentElement !== host) host.append(panel);
-    panel.showPopover();
+    panel.hidden = false;
+    if (panel.showPopover) {
+      try { if (!panel.matches(':popover-open')) panel.showPopover(); } catch { panel.showPopover(); }
+    }
     place(found, at);
     active.toggleAttribute('data-explained', true);
     if (!touch && active.matches(':focus')) {
@@ -101,11 +106,12 @@ export async function installExplain(root) {
     }
   }
   const tell = () => say([title.textContent + ':', text.textContent, situated.hidden ? '' : copy.here + ': ' + here.textContent].join(' ').trim());
-  /** Junto a lo señalado; en el teléfono, a lo ancho y abajo, o arriba cuando abajo lo taparía. */
+  /** En escritorio ancla en la zona de la Terminal para no tapar pestañas ni Play del Visor; en el teléfono va a lo ancho. */
   function place(found, at) {
     const box = found.surface && at ? { left: at.x + 14, top: at.y, bottom: at.y + 18 } : found.at.getClientRects()[0] ?? found.at.getBoundingClientRect();
     panel.style.cssText = '';
     if (phone.matches) {
+      delete panel.dataset.dock;
       panel.dataset.side = 'bottom';
       if (box.bottom > panel.getBoundingClientRect().top - 8) panel.dataset.side = 'top';
       // arriba, deja a la vista la línea que apaga (con el teléfono acostado esa línea va abajo)
@@ -114,13 +120,42 @@ export async function installExplain(root) {
       return;
     }
     delete panel.dataset.side;
-    const { width, height } = panel.getBoundingClientRect(), below = box.bottom + 8;
+    const { width, height } = panel.getBoundingClientRect();
+    const inDialog = !!found.at.closest('dialog');
+    const reader = !inDialog && !root.classList.contains('scene-expanded') ? root.querySelector('#sp-reader') : null;
+    const rr = reader?.getBoundingClientRect();
+    if (rr && rr.width > 220 && rr.height > 120) {
+      panel.dataset.dock = 'terminal';
+      const bar = reader.querySelector('.sp-term-bar')?.getBoundingClientRect();
+      const minLeft = Math.max(8, rr.left + 8);
+      const maxLeft = Math.max(minLeft, Math.min(innerWidth - width - 8, rr.right - width - 8));
+      const minTop = Math.max(8, bar ? bar.bottom + 6 : rr.top + 8);
+      const maxTop = Math.max(minTop, Math.min(innerHeight - height - 8, rr.bottom - height - 8));
+      if (found.word || reader.contains(found.at)) {
+        const below = box.bottom + 8, above = box.top - height - 8;
+        const top = below <= maxTop ? Math.max(minTop, below) : above >= minTop ? Math.min(maxTop, above) : maxTop;
+        panel.style.left = Math.max(minLeft, Math.min(maxLeft, box.left)) + 'px';
+        panel.style.top = top + 'px';
+      } else {
+        panel.style.left = maxLeft + 'px';
+        panel.style.top = maxTop + 'px';
+      }
+      return;
+    }
+    delete panel.dataset.dock;
+    const visorBar = root.querySelector('.mc-visor-bar')?.getBoundingClientRect();
+    const minTop = !inDialog && visorBar && visorBar.height ? visorBar.bottom + 8 : 8;
+    const below = Math.max(minTop, box.bottom + 8);
     panel.style.left = Math.max(8, Math.min(innerWidth - width - 8, box.left)) + 'px';
-    panel.style.top = (below + height > innerHeight - 8 && box.top - height - 8 >= 8 ? box.top - height - 8 : Math.min(below, innerHeight - height - 8)) + 'px';
+    panel.style.top = (below + height > innerHeight - 8 && box.top - height - 8 >= minTop ? box.top - height - 8 : Math.min(below, innerHeight - height - 8)) + 'px';
   }
   function hide() {
     clearTimeout(leaving);
-    if (panel.matches(':popover-open')) panel.hidePopover();
+    if (panel.hidePopover) {
+      try { if (panel.matches(':popover-open')) panel.hidePopover(); } catch { /* navegador sin :popover-open */ }
+    }
+    panel.hidden = true;
+    delete panel.dataset.dock;
     if (!active) return;
     active.removeAttribute('data-explained');
     if (active.getAttribute('aria-describedby')?.endsWith('mc-explain'))

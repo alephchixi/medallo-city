@@ -71,11 +71,24 @@ export function installShare(root: HTMLElement) {
       bar.setPointerCapture(e.pointerId);
       const start = measure(side), from = side === "read" ? e.clientX : e.clientY;
       const whole = side === "read" ? root.querySelector<HTMLElement>(".mc-head")!.getBoundingClientRect().width : innerHeight;
-      root.toggleAttribute("data-dividing", true);
-      bar.onpointermove = (m) => set(side, start + 100 * (side === "read" ? m.clientX - from : from - m.clientY) / whole);
+      root.dataset.dividing = "1";
+      let pending: number | null = null, raf = 0;
+      const flush = () => {
+        raf = 0;
+        if (pending === null) return;
+        const next = pending;
+        pending = null;
+        set(side, next);
+      };
+      bar.onpointermove = (m) => {
+        pending = start + 100 * (side === "read" ? m.clientX - from : from - m.clientY) / whole;
+        if (!raf) raf = requestAnimationFrame(flush);
+      };
       const end = () => {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        flush();
         bar.onpointermove = bar.onpointerup = bar.onpointercancel = null;
-        root.removeAttribute("data-dividing");
+        delete root.dataset.dividing;
         keep();
       };
       bar.onpointerup = bar.onpointercancel = end;

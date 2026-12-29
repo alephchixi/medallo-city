@@ -2,6 +2,7 @@
 // domain/next-step.mjs; aquí se junta lo que este navegador ya sabe, se dice el paso y se da. Lo leído se guarda
 // en local.
 import { nextSteps } from '../../domain/next-step.mjs';
+import { worldKey } from '../../domain/console-address.mjs';
 import { readSession } from './reader-clock.js';
 import { signals, keyOf, songName } from './opens-with.js';
 import { foreground } from './foreground';
@@ -39,7 +40,7 @@ function install() {
     const piece = anchor.startsWith('n-') ? anchor.slice(2) : reader.dataset.file || reader.hasAttribute('data-home') ? null : reader.dataset.nodeId ?? null;
     // lo que abre cualquier versión, como la placa y sus reglas, no es de ninguna
     const shared = piece && codex.rulesOf(piece)[0]?.[0].length > 1, home = piece && !shared && codex.homeOf(piece)?.split(':')[0];
-    const own = home === 'medallo-city' ? 'medellinnovation' : home;
+    const own = home ? worldKey(home) : home;
     return { piece, version: view.rules.targets?.[piece] ?? (view.rules.versions[own] ? own : null), shown: shown() };
   }
   /** Las piezas abiertas y sin leer: primero las unidas a la que se lee y después las de su misma versión. */
@@ -109,7 +110,7 @@ function install() {
   function settle() {
     clearTimeout(rest);
     rest = setTimeout(() => {
-      if (!view || document.hidden || !scroll.checkVisibility()) return;
+      if (!view || document.hidden || !(scroll.checkVisibility?.() ?? scroll.offsetParent !== null)) return;
       const pane = scroll.getBoundingClientRect(), before = read.size;
       for (const page of article.querySelectorAll('.vm-page[data-fragment]:not([hidden])')) {
         const r = page.getBoundingClientRect();

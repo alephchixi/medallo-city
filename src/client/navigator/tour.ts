@@ -79,7 +79,7 @@ export function installTour(root: HTMLElement, menu: HTMLElement, seen: string) 
     const master = root.querySelector<HTMLButtonElement>("#experience-sound");
     const firstRow = root.querySelector<HTMLElement>(".xp-worlds [data-world-link]");
     signalActivated = true;
-    activeSignalTitle = firstRow?.querySelector(".xp-song")?.textContent?.trim() ?? "";
+    activeSignalTitle ||= currentTrackLabel();
     if (master) master.click();
     else firstRow?.click();
     paintInteractiveStatus();

@@ -1,5 +1,4 @@
-/* Destino de los informes de auditoría. Por defecto cada corrida sobrescribe `tmp/audits/<PREFIJO>_ULTIMO.md`
- * (ignorado por Git). Los informes fechados anteriores no se tocan. */
+/* Destino de los informes de auditoría. Los informes fechados anteriores no se tocan. */
 import fs from 'node:fs';
 import path from 'node:path';
 

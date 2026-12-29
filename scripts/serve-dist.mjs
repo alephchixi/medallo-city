@@ -34,9 +34,10 @@ const MIME = {
 function resolveFile(urlPath) {
   let p = decodeURIComponent(urlPath.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
-  if (p === '/_headers' || p === '/_redirects') return null; // configuración del alojamiento: no se sirve
   const abs = path.join(DIST, p);
   if (abs !== DIST && !abs.startsWith(DIST + path.sep)) return null;
+  const rel = path.relative(DIST, abs).split(path.sep).join('/');
+  if (rel === '_headers' || rel === '_redirects') return null; // configuración del alojamiento: no se sirve
   if (fs.existsSync(abs) && fs.statSync(abs).isFile()) return abs;
   if (fs.existsSync(path.join(abs, 'index.html'))) return path.join(abs, 'index.html');
   if (!path.extname(p)) return null;
@@ -78,7 +79,7 @@ const REDIRECTS = new Map(!fs.existsSync(redirectsFile) ? [] : fs.readFileSync(r
 
 const server = http.createServer((req, res) => {
   const moved = REDIRECTS.get((req.url || '/').split('?')[0]);
-  if (moved) { res.writeHead(moved.code, { Location: moved.to }); res.end(); return; }
+  if (moved) { res.writeHead(moved.code, { ...headersFor(req.url || '/'), Location: moved.to }); res.end(); return; }
   let file;
   try { file = resolveFile(req.url || '/'); } catch {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });

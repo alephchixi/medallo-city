@@ -1,6 +1,8 @@
 // La escucha guiada. Encadena las señales de una versión y lleva la Terminal al pasaje que abre cada una. No
 // reproduce ni abre nada por su cuenta: pide la señal como lo haría su fila y espera a que la sesión la dé por
-// oída. Si una señal no suena, espera. La abre sin oír solo quien elige «Seguir sin oírla».
+// oída. Si una señal no suena, espera. La abre sin oír solo quien elige «Seguir sin oírla». Salta señales
+// abiertas en cascada si `!run.replay`, lee `stuck` del snapshot y precarga metadatos de la siguiente señal
+// `media` durante los 8 s de LINGER.
 import { foreground } from './foreground';
 import { say as tell } from './say.js';
 
@@ -11,7 +13,7 @@ export function guidedListening({ session, ready, reveal, trackOf }) {
   const box = document.getElementById('dc-version'), button = document.getElementById('dec-guide'), label = button.lastElementChild, icon = button.querySelector('use');
   const status = document.getElementById('dec-guide-state'), next = document.getElementById('dec-guide-next');
   const copy = JSON.parse(status.dataset.copy);
-  let run = null, offered = '', timer = 0;
+  let run = null, offered = '', timer = 0, preloader = null;
   const say = (key, ...values) => {
     const text = key ? copy[key].replace(/\{(\d)\}/g, (_, i) => values[i]) : '';
     if (status.textContent !== text) { status.textContent = text; tell(text); }
@@ -22,6 +24,35 @@ export function guidedListening({ session, ready, reveal, trackOf }) {
   const step = () => run.queue[run.at];
   const stagesOf = version => session()?.rules.fragments.filter(f => f.version === version) ?? [];
   const isOpen = f => session().state.granted.includes(f.id);
+
+  function nextIndex() {
+    for (let i = run.at + 1; i < run.queue.length; i++) {
+      if (run.replay || !isOpen(run.queue[i])) return i;
+    }
+    return -1;
+  }
+
+  function preloadNext(fragment) {
+    if (!fragment) return;
+    const row = document.querySelector(`#experience-embeds > [data-id="${CSS.escape(fragment.source)}"]`);
+    if (row?.dataset.provider !== 'media' || !row.dataset.player) return;
+    if (!preloader) {
+      preloader = document.createElement('audio');
+      preloader.preload = 'metadata';
+      preloader.muted = true;
+    }
+    if (preloader.getAttribute('src') !== row.dataset.player) {
+      preloader.src = row.dataset.player;
+      preloader.load();
+    }
+  }
+  function clearPreload() {
+    if (!preloader) return;
+    if (preloader.getAttribute('src')) {
+      preloader.removeAttribute('src');
+      preloader.load();
+    }
+  }
 
   function paint(version = offered) {
     offered = version;
@@ -45,21 +76,25 @@ export function guidedListening({ session, ready, reveal, trackOf }) {
   }
   // Una señal que ya estaba abierta no vuelve a abrir nada: pasa cuando ha sonado lo que pide su lectura
   function advance() {
-    const current = step(), following = run.queue[run.at + 1];
+    const current = step(), nextAt = nextIndex(), following = nextAt >= 0 ? run.queue[nextAt] : undefined;
     clearTimeout(timer);
     if (run.playing) {
       const wait = run.opened ? LINGER : isOpen(current) ? current.alternatives[0][0].seconds + LINGER : 0;
       if (!wait) return say('playing', ...count());
       if (run.opened && !following) return finish();
-      if (run.opened) say('opened', run.all.indexOf(following) + 1, run.all.length);
-      else say('playing', ...count());
+      if (run.opened) {
+        say('opened', run.all.indexOf(following) + 1, run.all.length);
+        preloadNext(following);
+      } else say('playing', ...count());
       clock(wait, follow);
     } else say(run.failed || run.stuck ? isOpen(current) ? 'skip' : 'failed' : run.tap ? 'tap' : run.loading ? 'loading' : 'held', ...count());
   }
   function follow() {
+    clearPreload();
     if (!run) return;
-    if (run.at + 1 >= run.queue.length) return finish();
-    run.at++;
+    const nextAt = nextIndex();
+    if (nextAt < 0) return finish();
+    run.at = nextAt;
     play(true);
   }
   function play(here) {
@@ -68,7 +103,17 @@ export function guidedListening({ session, ready, reveal, trackOf }) {
     paint();
     say('loading', ...count());
     if (track.hasAttribute('data-playing') && ['on', 'load'].includes(playing?.phase)) { run.loading = playing.phase === 'load'; run.playing = !run.loading; return advance(); }
-    if (playing?.phase === 'tap' && track.hasAttribute('data-playing')) { run.tap = true; run.loading = false; advance(); }
+    if (playing?.phase === 'tap' && track.hasAttribute('data-playing')) {
+      run.tap = true;
+      run.stuck = !!playing.stuck;
+      run.loading = false;
+      advance();
+      if (!run.stuck) {
+        document.dispatchEvent(new Event('mcs-tap-video'));
+        document.querySelector('#xp-external-player iframe:not([hidden])')?.focus?.({ preventScroll: true });
+      }
+      return;
+    }
     if (here) foreground.playHere(track);
     else document.dispatchEvent(new CustomEvent('mcs-play-request', { detail: track }));
   }
@@ -78,13 +123,14 @@ export function guidedListening({ session, ready, reveal, trackOf }) {
     if (!all.length) return;
     if (run) stop();
     const missing = all.filter(f => !isOpen(f));
-    run = { version, all, queue: missing.length ? missing : all, at: 0, pad: session().rules.versions[version] };
+    run = { version, all, queue: missing.length ? missing : all, replay: missing.length === 0, at: 0, pad: session().rules.versions[version] };
     next.hidden = true;
     log('start');
     play(false);
   }
   function end(phase) {
     clearTimeout(timer);
+    clearPreload();
     log(phase);
     run = null;
     paint();

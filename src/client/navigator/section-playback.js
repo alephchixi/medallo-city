@@ -1,6 +1,6 @@
 import { versionId } from '../../domain/console-address.mjs';
 
-let active, playing;
+let active, playing, loading;
 
 export function versionTrack(node, stage = 0) {
   const version = versionId(node);
@@ -15,18 +15,21 @@ export function sectionPlayback(button, id) {
   if (!source) { delete button.dataset.sectionAudio; return; }
   button.dataset.sectionAudio = id;
   const on = active === id && !!playing;
+  const wait = active === id && !on && !!loading;
   button.setAttribute('aria-pressed', String(on));
-  // con rótulo a la vista, el nombre accesible empieza por lo que se lee
-  const label = button.querySelector('span'), verb = on ? 'Pausar' : label ? 'Oír su señal' : 'Reproducir';
+  button.toggleAttribute('data-wait', wait);
+  // Con rótulo a la vista, el nombre accesible empieza por lo que se lee
+  const label = button.querySelector('span'), verb = on ? 'Pausar' : wait ? 'Cancelar carga' : label ? 'Oír su señal' : 'Reproducir';
   if (label) label.textContent = verb;
-  button.setAttribute('aria-label', verb + (label && !on ? ': «' : ' «') + source.dataset.title + '»');
+  button.setAttribute('aria-label', verb + (label && !on && !wait ? ': «' : ' «') + source.dataset.title + '»');
   button.querySelector('use').setAttribute('href', on ? '#i-pause' : '#i-play');
 }
 
-export function playbackState(id, on) {
-  if (id === active && on === playing) return;
+export function playbackState(id, on, isLoading = false) {
+  if (id === active && on === playing && isLoading === loading) return;
   active = id;
   playing = on;
+  loading = isLoading;
   for (const button of document.querySelectorAll('button[data-section-audio]'))
     sectionPlayback(button, button.dataset.sectionAudio);
 }

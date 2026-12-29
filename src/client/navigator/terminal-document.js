@@ -65,7 +65,6 @@ export function terminalBody(host, entry, expanded = false) {
   }
   if (entry.note) {
     const details = el('details', undefined, 'consola-registro');
-    details.open = document.documentElement.dataset.modo === 'consola';
     details.append(el('summary', 'Registro'), el('p', entry.note));
     box.push(details);
   }

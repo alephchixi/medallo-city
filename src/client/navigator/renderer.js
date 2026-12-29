@@ -133,7 +133,16 @@ export function createRenderer(canvas) {
 function initRenderer(canvas, gl, make, drop, dispose) {
   // El código de los shaders llega en el HTML (SpineView.astro), fuera del presupuesto de JavaScript
   const glsl = (id) => document.getElementById("navigator-glsl-" + id)?.textContent ?? "";
-  function build(vertex, fragment) {
+  // Nombres abreviados de uniformes y atributos de `program`, sincronizados con `machine-shaders.ts`
+  const UNI = {
+    Right: "u0", Up: "u1", Forward: "u2", Target: "u3", Scale: "u4", Solar: "Z", Time: "T",
+    Picking: "A", Selected: "B", Hovered: "C", Focus: "M", Follow: "ua", Mount: "ub",
+    Lite: "P", Pass: "ud", Grow: "ue", Fx: "R", Kind: "X", Tint: "Y",
+    LR: "ui", LU: "uj", LF: "uk", LT: "ul", LS: "um", Iso: "un", Rot: "uo", Piv: "up", Zones: "uq",
+    State: "V", Shift: "W", Move: "ur", Skin: "us", Atlas: "a", SM: "b",
+  };
+  const ATTRS = ["a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
+  function build(vertex, fragment, attrs) {
     const p = make("Program");
     for (const [type, src] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
       const s = make("Shader", type);
@@ -143,20 +152,21 @@ function initRenderer(canvas, gl, make, drop, dispose) {
       gl.attachShader(p, s);
       drop(s);
     }
+    if (attrs) attrs.forEach((name, loc) => gl.bindAttribLocation(p, loc, name));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
     return p;
   }
   // un triángulo que cubre el lienzo, para hornear el atlas y para la pasada posterior
   const FULL = "#version 300 es\nlayout(location=0) in vec2 position;void main(){gl_Position=vec4(position,0.,1.);}";
-  const program = build(glsl("vertex"), glsl("fragment")), post = build(FULL, glsl("post")), blank = make("VertexArray");
+  const program = build(glsl("vertex"), glsl("fragment"), ATTRS), post = build(FULL, glsl("post")), blank = make("VertexArray");
   gl.bindVertexArray(blank);
   gl.bindBuffer(gl.ARRAY_BUFFER, make("Buffer"));
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const U = (p, names) => Object.fromEntries(names.map((s) => [s, gl.getUniformLocation(p, "u" + s)]));
-  const uni = U(program, ["Right", "Up", "Forward", "Target", "Scale", "Solar", "Time", "Picking", "Selected", "Hovered", "Focus", "Follow", "Mount", "Lite", "Pass", "Grow", "Fx", "Kind", "Tint", "LR", "LU", "LF", "LT", "LS", "Iso", "Rot", "Piv", "Zones"]),
+  const U = (p, names, map) => Object.fromEntries(names.map((s) => [s, gl.getUniformLocation(p, map ? map[s] : "u" + s)]));
+  const uni = U(program, ["Right", "Up", "Forward", "Target", "Scale", "Solar", "Time", "Picking", "Selected", "Hovered", "Focus", "Follow", "Mount", "Lite", "Pass", "Grow", "Fx", "Kind", "Tint", "LR", "LU", "LF", "LT", "LS", "Iso", "Rot", "Piv", "Zones"], UNI),
     pu = U(post, ["C", "D", "Px", "On"]);
   // las mallas se guardan una vez y cada capa las comparte
   const geo = Array.from({ length: MESHES }, (_, k) => [0, 1].map((hi) => {
@@ -193,24 +203,26 @@ function initRenderer(canvas, gl, make, drop, dispose) {
     if (name) gl.uniform1i(gl.getUniformLocation(program, name), unit);
     return t;
   };
-  const stateTex = texture(0, "uState");
+  const stateTex = texture(0, UNI.State);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4096));
   /* Fila 0, por pieza (su id de selección): decodificación (R), pulso (G), foco y pertenencia al aislamiento. Fila
    * 1: por tramo (circulación × 9 + zona), decodificación y pulso. Fila 2: pertenencia de cada zona. */
   function setState(bytes) {
+    if (gl.isContextLost()) return;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, stateTex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 4, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
   }
   // El traslado de cada pieza (acople al mini-ensamblaje y despiece), en una textura de flotantes
-  const shiftTex = texture(1, "uShift");
+  const shiftTex = texture(1, UNI.Shift);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 256, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array(1024));
   // la luz: de dónde viene (la misma del shader) y qué abarca su mapa. `dirty` pide rehacerlo: cuando algo cambia de
   // sitio (un aislamiento, un despiece), no cuando gira la vista
   const [LF, LR, LU] = JSON.parse(canvas.dataset.lightAxes);
   const light = { target: [0, 0, 0], extent: 40, dirty: true };
   function setShift(values) {
+    if (gl.isContextLost()) return;
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, shiftTex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 1, gl.RGBA, gl.FLOAT, values);
@@ -219,6 +231,7 @@ function initRenderer(canvas, gl, make, drop, dispose) {
   }
   // El giro de cada zona aislada sobre su centro (diez matrices por columnas y diez centros; la décima no gira)
   function setSpin(rot, piv) {
+    if (gl.isContextLost()) return;
     gl.useProgram(program);
     gl.uniformMatrix3fv(uni.Rot, false, rot);
     gl.uniform3fv(uni.Piv, piv);
@@ -226,13 +239,15 @@ function initRenderer(canvas, gl, make, drop, dispose) {
   }
   /* Las ocho zonas como esferas (centro y radio), para saber en qué tramo corre cada volumen que fluye. */
   function setZones(zones) {
+    if (gl.isContextLost()) return;
     gl.useProgram(program);
     gl.uniform4fv(uni.Zones, new Float32Array(zones.flat()));
   }
   // La textura del movimiento (rutas vueltas a muestrear y mecanismos), en la unidad 2
-  const moveTex = texture(2, "uMove");
+  const moveTex = texture(2, UNI.Move);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 1, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array(4));
   function setMotion(t) {
+    if (gl.isContextLost()) return;
     gl.useProgram(program);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, moveTex);
@@ -241,7 +256,7 @@ function initRenderer(canvas, gl, make, drop, dispose) {
     gl.activeTexture(gl.TEXTURE0);
   }
   // El atlas de materiales, horneado aquí una vez: una capa por material, con sus niveles de reducción
-  const atlas = texture(3, "uAtlas", gl.TEXTURE_2D_ARRAY, gl.LINEAR);
+  const atlas = texture(3, UNI.Atlas, gl.TEXTURE_2D_ARRAY, gl.LINEAR);
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 9, gl.RGBA8, 256, 256, LAYERS);
   {
     const bake = build(FULL, glsl("atlas")), fb = make("Framebuffer"), uL = gl.getUniformLocation(bake, "uL");
@@ -261,10 +276,11 @@ function initRenderer(canvas, gl, make, drop, dispose) {
     if (sharp) gl.texParameterf(gl.TEXTURE_2D_ARRAY, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 4);
     gl.useProgram(program);
   }
-  // (D4) el mapa de sombras: la profundidad de la escena fija vista desde la luz
+  // (D4) el mapa de sombras: la profundidad de la escena fija vista desde la luz; LINEAR activa PCF bilineal 2×2
+  // por hardware
   const SHADOW = 2048;
   function depthMap(size) {
-    const tex = texture(4, "uSM");
+    const tex = texture(4, UNI.SM, gl.TEXTURE_2D, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, size, size, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT,
       size === 1 ? new Uint32Array([0xffffffff]) : null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
@@ -275,7 +291,7 @@ function initRenderer(canvas, gl, make, drop, dispose) {
   const neutral = depthMap(1);
   let shadowTex, shadowFbo;
   // (D3) la tabla de pieles
-  texture(5, "uSkin");
+  texture(5, UNI.Skin);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 32, 20, 0, gl.RGBA, gl.UNSIGNED_BYTE,
     Uint8Array.from(atob(canvas.dataset.skins), byte => byte.charCodeAt(0)));
   gl.activeTexture(gl.TEXTURE0);
@@ -322,6 +338,7 @@ function initRenderer(canvas, gl, make, drop, dispose) {
   // enlace guarda fila + 1. No se duplica la geometría al llegar el detalle.
   const tables = [], marked = [0, 0];
   function setTable(slot, V) {
+    if (gl.isContextLost()) return;
     const heads = new Uint32Array(256), next = new Uint32Array(V.n);
     for (let k = V.n - 1; k >= 0; k--) {
       const id = V.a[k * STRIDE + 16];
@@ -372,6 +389,7 @@ function initRenderer(canvas, gl, make, drop, dispose) {
   }
   /* Las líneas de conexión van en su propia capa; elegir una pieza ya no vuelve a subir la máquina entera. */
   function setOverlay(items) {
+    if (gl.isContextLost()) return;
     overlay.forEach((m, i) => upload(m, items, i, gl.DYNAMIC_DRAW, "overlay"));
   }
   // Selección en un framebuffer propio, sin pasar por la imagen visible. Del tamaño de lo que se lee (un píxel bajo
@@ -379,6 +397,7 @@ function initRenderer(canvas, gl, make, drop, dispose) {
   // pinta nada
   const targets = new Map();
   function target(key, w, h) {
+    if (w <= 0 || h <= 0 || gl.isContextLost()) return null;
     let t = targets.get(key);
     if (t && t.w === w && t.h === h) return t.fbo;
     if (t) { drop(t.fbo); drop(t.color); drop(t.depth); }
@@ -391,33 +410,49 @@ function initRenderer(canvas, gl, make, drop, dispose) {
     targets.set(key, t);
     return t.fbo;
   }
-  // El lienzo propio de la máquina: color y profundidad con suavizado (y plantilla, para el contorno), y debajo sus
-  // copias sin suavizar, que la pasada posterior lee como texturas
-  let frame = null;
-  function scene(w, h) {
-    if (frame?.w === w && frame.h === h) return frame;
-    if (frame) { drop(frame.fbo); drop(frame.flat); drop(frame.color); drop(frame.depth); drop(frame.image); drop(frame.far); }
-    const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), f = (frame = { w, h, fbo: make("Framebuffer"), flat: make("Framebuffer"), color: make("Renderbuffer"), depth: make("Renderbuffer") });
-    gl.bindRenderbuffer(gl.RENDERBUFFER, f.color); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, w, h);
-    gl.bindRenderbuffer(gl.RENDERBUFFER, f.depth); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH24_STENCIL8, w, h);
+  // El lienzo propio escala MSAA según el tier y omite `flat`/`far` y el pase `post` cuando `fx < 2`
+  const maxSamples = gl.getParameter(gl.MAX_SAMPLES);
+  let frame = null, cssWidth = 0;
+  let solar = ({ solarpunk: 1, rockola: 0.6 }[document.documentElement.dataset.acabado] ?? 0);
+  const pickBuf = new Uint8Array(4);
+  let probeBuf = new Uint8Array(0);
+  function scene(w, h, samples, needPost) {
+    if (w <= 0 || h <= 0 || gl.isContextLost()) return null;
+    if (frame?.w === w && frame.h === h && frame.samples === samples && frame.post === needPost) return frame;
+    if (frame) {
+      drop(frame.fbo); drop(frame.color); drop(frame.depth);
+      if (frame.flat) { drop(frame.flat); drop(frame.image); drop(frame.far); }
+    }
+    const f = (frame = { w, h, samples, post: needPost, fbo: make("Framebuffer"), color: make("Renderbuffer"), depth: make("Renderbuffer") });
+    gl.bindRenderbuffer(gl.RENDERBUFFER, f.color);
+    if (samples > 0) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, w, h);
+    else gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, w, h);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, f.depth);
+    if (samples > 0) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH24_STENCIL8, w, h);
+    else gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, w, h);
     gl.bindFramebuffer(gl.FRAMEBUFFER, f.fbo);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, f.color);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, f.depth);
-    f.image = texture(6); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
-    f.far = texture(7); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH24_STENCIL8, w, h);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, f.flat);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, f.image, 0);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, f.far, 0);
-    gl.activeTexture(gl.TEXTURE0);
+    if (needPost) {
+      f.flat = make("Framebuffer");
+      f.image = texture(6); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+      f.far = texture(7); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH24_STENCIL8, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f.flat);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, f.image, 0);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, f.far, 0);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     return f;
   }
   // Al elegir con el puntero, la estructura no se elige (p = 1); en la sonda de visibilidad tapa (p = 2), como en
   // pantalla: la placa base y el chasis ocultan lo que está detrás
   function pickDraw(key, camera, time, p, x, y, w, h, tw, th) {
     const fbo = target(key, tw, th);
+    if (!fbo) return false;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     draw(camera, time, [], p, [-x, -y, w, h]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    return true;
   }
   // el tiempo que la tarjeta gráfica tarda en un cuadro, donde el navegador lo deja medir
   const timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
@@ -439,6 +474,7 @@ function initRenderer(canvas, gl, make, drop, dispose) {
   };
   function draw(camera, time, actors = [], picking = false, port) {
     const w = canvas.width, h = canvas.height;
+    if (w <= 0 || h <= 0 || gl.isContextLost()) return;
     const disjoint = query && gl.getParameter(timer.GPU_DISJOINT_EXT);
     if (query && (disjoint || gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE))) {
       const ns = disjoint ? null : gl.getQueryParameter(query, gl.QUERY_RESULT);
@@ -459,7 +495,7 @@ function initRenderer(canvas, gl, make, drop, dispose) {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, stateTex);
     gl.uniform1f(uni.Iso, camera.iso || 0);
-    gl.uniform1f(uni.Solar, { solarpunk: 1, rockola: 0.6 }[document.documentElement.dataset.acabado] ?? 0);
+    gl.uniform1f(uni.Solar, solar);
     gl.uniform1f(uni.Time, time);
     gl.uniform1f(uni.Selected, camera.selected);
     gl.uniform1f(uni.Hovered, camera.hovered || 0);
@@ -502,7 +538,9 @@ function initRenderer(canvas, gl, make, drop, dispose) {
     gl.uniform1f(uni.Focus, camera.focus ? 1 : 0);
     gl.uniform1f(uni.Picking, +picking);
     gl.uniform1f(uni.Pass, 0);
-    const f = picking ? null : scene(w, h);
+    const samples = lod.lite ? 0 : fx < 2 ? Math.min(2, maxSamples) : Math.min(4, maxSamples), needPost = fx > 1;
+    const f = picking ? null : scene(w, h, samples, needPost);
+    if (!picking && !f) return;
     if (f) gl.bindFramebuffer(gl.FRAMEBUFFER, f.fbo);
     gl.viewport(...(port ?? [0, 0, w, h]));
     gl.clearColor(0, 0, 0, 0);
@@ -539,7 +577,7 @@ function initRenderer(canvas, gl, make, drop, dispose) {
         gl.stencilFunc(gl.NOTEQUAL, 1, 255);
         gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
         gl.uniform3fv(uni.Tint, k ? [0.6, 1, 0.9] : [1, 0.85, 0.42]);
-        gl.uniform1f(uni.Grow, (2.4 * (w / canvas.clientWidth || 1) * 2) / (s * h));
+        gl.uniform1f(uni.Grow, (2.4 * (w / (cssWidth || canvas.clientWidth || 1) || 1) * 2) / (s * h));
         run(m, lod.detail);
         gl.uniform1f(uni.Grow, 0);
         gl.disable(gl.STENCIL_TEST);
@@ -562,36 +600,44 @@ function initRenderer(canvas, gl, make, drop, dispose) {
       gl.uniform1f(uni.Pass, 0);
       gl.depthMask(true);
       gl.depthFunc(gl.LESS);
-      // del lienzo propio a sus copias sin suavizar (la profundidad, solo si la pasada posterior la va a leer) y de ahí al Visor
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f.fbo);
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f.flat);
-      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | (fx > 1 ? gl.DEPTH_BUFFER_BIT : 0), gl.NEAREST);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.disable(gl.DEPTH_TEST);
-      gl.disable(gl.CULL_FACE);
-      gl.useProgram(post);
-      gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, f.image);
-      gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, f.far);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.uniform1i(pu.C, 6); gl.uniform1i(pu.D, 7);
-      // el alcance de la oclusión: un tercio de unidad del mundo, entre 2 y 9 píxeles
-      gl.uniform3f(pu.Px, 1 / w, 1 / h, Math.max(2, Math.min(9, 0.33 * s * h * 0.5)));
-      gl.uniform1f(pu.On, fx > 1 ? 1 : 0);
-      gl.bindVertexArray(blank);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // Cuando fx < 2 se omite `f.far` y la pasada fullscreen `post`, resolviendo directo al lienzo del navegador
+      if (needPost) {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f.fbo);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f.flat);
+        gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.useProgram(post);
+        gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, f.image);
+        gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, f.far);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1i(pu.C, 6); gl.uniform1i(pu.D, 7);
+        // el alcance de la oclusión: un tercio de unidad del mundo, entre 2 y 9 píxeles
+        gl.uniform3f(pu.Px, 1 / w, 1 / h, Math.max(2, Math.min(9, 0.33 * s * h * 0.5)));
+        gl.uniform1f(pu.On, 1);
+        gl.bindVertexArray(blank);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      } else {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f.fbo);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+        gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      }
     }
     gl.bindVertexArray(null);
     if (timed) { gl.endQuery(timer.TIME_ELAPSED_EXT); query = timed; }
   }
   function pick(x, y, camera, time) {
-    pickDraw("pick", camera, time, 1, x, canvas.height - y - 1, canvas.width, canvas.height, 1, 1);
-    const p = new Uint8Array(4);
-    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+    if (!canvas.width || !canvas.height || gl.isContextLost()) return 0;
+    if (!pickDraw("pick", camera, time, 1, x, canvas.height - y - 1, canvas.width, canvas.height, 1, 1)) return 0;
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pickBuf);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    return p[0] + p[1] * 256;
+    return pickBuf[0] + pickBuf[1] * 256;
   }
   // Mirar en toda la vista (un mundo entero) se dibuja a un cuarto de resolución: lee 1/16 de los píxeles
   function visibility(camera, time, id, full = false) {
+    if (!canvas.width || !canvas.height || gl.isContextLost()) return null;
     const q = full ? 4 : 1,
       w = Math.ceil(canvas.width / q),
       h = Math.ceil(canvas.height / q),
@@ -599,8 +645,10 @@ function initRenderer(canvas, gl, make, drop, dispose) {
       ch = full ? h : Math.min(h, 256),
       x = Math.floor((w - cw) / 2),
       y = Math.floor((h - ch) / 2),
-      pixels = new Uint8Array(cw * ch * 4);
-    pickDraw("probe", camera, time, 2, x, y, w, h, cw, ch);
+      need = cw * ch * 4;
+    if (probeBuf.length < need) probeBuf = new Uint8Array(need);
+    const pixels = probeBuf.subarray(0, need);
+    if (!pickDraw("probe", camera, time, 2, x, y, w, h, cw, ch)) return null;
     gl.readPixels(0, 0, cw, ch, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     // `id` es una pieza o, para mirar una bahía entera, el conjunto de las suyas
@@ -627,6 +675,8 @@ function initRenderer(canvas, gl, make, drop, dispose) {
     setMounts,
     setMotion,
     setMarked,
+    setSize: (w) => { cssWidth = w; },
+    setSolar: (v) => { solar = v; },
     /* Qué abarca el mapa de sombras (su centro y su medio lado, en unidades del mundo). */
     setLight: (target, extent) => { if (extent !== light.extent || target.some((v, k) => v !== light.target[k])) Object.assign(light, { target: [...target], extent, dirty: true }); },
     setLod: (l) => { if (l.detail !== lod.detail || l.near !== lod.near) light.dirty = true; lod = l; },

@@ -1,7 +1,6 @@
 /* Lo que «Explicar» dice de los mandos. Las palabras de las lecturas salen del glosario (`terminal-glossary.ts`)
  * y qué es cada pieza, de `machine-object.ts`; aquí está solo lo que se toca. Cada mando es un selector, su
- * nombre y una o dos frases que dicen qué hace. Gana el más cercano a lo señalado. La prueba `cl6-explicar`
- * recorre la consola y exige que ningún mando quede sin explicación. */
+ * nombre y una o dos frases que dicen qué hace. Gana el más cercano a lo señalado. */
 import { VERSION_SECONDS } from './listening-thresholds';
 import { glossaryFamilies } from './glossary';
 import { cleanTags } from './public-meta';
@@ -109,6 +108,7 @@ export const EXPLAIN_CONTROLS: ExplainedControl[] = [
   ['#relations', 'Conexiones', 'Dibuja las líneas que unen la pieza elegida con las demás.'],
   ['#isolate', 'Aislar', 'Deja solo lo elegido, una versión, el núcleo o una circulación, sin el resto de la máquina.'],
   ['#explode', 'Despiezar', 'Separa lo que se ve en sus partes, para ver cómo está armado. Otro toque lo separa más o lo vuelve a armar.'],
+  ['#sp-reassemble', 'Volver a armar', 'Cierra el despiece y devuelve la máquina armada.'],
   // el Decodificador
   ['#mc-decoder-title', 'Decodificador sónico', 'Donde se oye. Cada señal guarda un texto de la ciudad y lo suelta cuando se escucha.'],
   ['#dec-track', 'Señal elegida', 'El nombre de lo que suena, o de lo último que sonó.'],
@@ -120,6 +120,7 @@ export const EXPLAIN_CONTROLS: ExplainedControl[] = [
   ['#mc-prev', 'Anterior', 'Pasa a la señal anterior de la lista.'],
   ['#experience-sound', 'Reproducir o pausar', `Pone a sonar la señal elegida. A los ${VERSION_SECONDS} segundos se abre su texto.`],
   ['#mc-next', 'Siguiente', 'Pasa a la señal siguiente de la lista.'],
+  ['#xp-mute', 'Silenciar', 'Silencia o devuelve el volumen de la señal. Atajo: M.'],
   ['.mc-volume', 'Volumen', 'Sube o baja lo que suena. En cero la cuenta se detiene, porque no se oye.'],
   ['[data-dec-to="signals"], #mc-signals-heading', 'Señales', 'Las 25 grabaciones, por versión. Un visto dice que ya se oyó; el número, cuántos segundos faltan.'],
   ['[data-dec-to="progress"], #mc-monitor-heading', 'Monitor', 'Cuánto se ha abierto de cada versión y qué guarda cada señal.'],
@@ -154,10 +155,17 @@ export const EXPLAIN_COPY = {
   glossaryHref: '/?mode=terminal&file=' + encodeURIComponent('/terminal/metodo/#glosario'),
 };
 
+/* Frases genéricas o deícticas excluidas del subrayado automático de «Explicar». */
+export const EXCLUDED_EXPLAIN_MATCHES = new Set(['esta versión']);
+
 /** Las palabras del glosario, sin lo que solo usa `man`. */
 export const explainedTerms = () => [
   ...glossaryFamilies.flatMap(({ entries }) => entries).map((g) => ({
-    term: g.term, text: cleanTags(g.technicalOrSituatedMeaning), ...(g.projectUse && { here: cleanTags(g.projectUse) }), match: g.match, kinds: g.kinds
+    term: g.term,
+    text: cleanTags(g.technicalOrSituatedMeaning),
+    ...(g.projectUse && { here: cleanTags(g.projectUse) }),
+    match: g.match?.filter((form) => !EXCLUDED_EXPLAIN_MATCHES.has(form.toLowerCase())),
+    kinds: g.kinds,
   })),
   ...RELATION_TERMS.map(({ term, text, kinds }) => ({ term, text, kinds })),
 ];

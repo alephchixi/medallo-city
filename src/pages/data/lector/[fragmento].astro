@@ -40,7 +40,7 @@ const versionRecord = versionFolio?.stage === 2 ? terminalEntries(repo, LOG).fin
   {reading.citas?.map(cita => <blockquote>«{cita}»</blockquote>)}
   {sonic && edition && !ampliacion[id] && <a data-compare={edition.id} href={'/?mode=git&node='+fragment.target.id}>Comparar tiempos</a>}
   {id === 'primavera-sonico' && voiced.has('v-concierto') && <p><a href={voiced.get('v-concierto')!.source} target="_blank" rel="noopener">J Balvin · anuncio del concierto, 2025</a></p>}
-  {reading.referencias?.map(([label, href]) => <p class="vm-credit"><a href={href} target="_blank" rel="noopener">{label}</a></p>)}
+  {reading.referencias?.map(([label, href]) => <p class="vm-credit"><a href={href} target={href.startsWith('/') ? undefined : '_blank'} rel={href.startsWith('/') ? undefined : 'noopener'}>{label}</a></p>)}
   {metrallo && ['v-maluma','v-plomo'].map(key => {
     const row = voiced.get(key);
     if (!row) return null;

@@ -14,6 +14,13 @@ const EMPTY = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'lo', 'y', 'e', 'o
 export const flat = (text) => String(text ?? '').normalize('NFC').toLowerCase()
   .replace(/[^\u0000-\u007f]/g, (c) => ('’‘ʼ´'.includes(c) ? "'" : c.normalize('NFD')[0]));
 
+/** Clave fonética solo para búsqueda: pliega consonantes dobles y equivalencia ge/gue (gi/gui). */
+export const phonetic = (word) => flat(word)
+  .replace(/([bcdfghjklmnpqrstvwxyz])\1+/g, '$1')
+  .replace(/gu([ei])/g, 'g$1');
+
+const SAME_PHONETIC = new Map(EQUIVALENT.flatMap((group) => group.map((word) => [phonetic(word), group])));
+
 const WORD = /[a-z\d]+(?:'[a-z\d]+)*/g;
 const letter = (c) => c !== undefined && /[a-z\d]/.test(c);
 const wordsOf = (text) => text.match(WORD) ?? [];
@@ -32,7 +39,7 @@ function quality(text, form, whole) {
 }
 /** Una palabra de la consulta con sus grafías y su singular, que vale solo como palabra entera. */
 function token(word, similar) {
-  const forms = [...new Set((similar ?? [word]).flatMap((w) => SAME.get(w) ?? [w]))].map((form) => ({ form, whole: false }));
+  const forms = [...new Set((similar ?? [word]).flatMap((w) => SAME.get(w) ?? SAME_PHONETIC.get(phonetic(w)) ?? [w]))].map((form) => ({ form, whole: false }));
   if (!similar && word.length > 4 && word.endsWith('s')) {
     forms.push({ form: word.slice(0, -1), whole: true });
     if (word.endsWith('es') && word.length > 5) forms.push({ form: word.slice(0, -2), whole: true });
@@ -59,6 +66,16 @@ function vocabulary(base) {
     const add = (text, shown) => { for (const m of text.matchAll(WORD)) { const w = base.words.get(m[0]); if (w) w.count++; else base.words.set(m[0], { count: 1, shown: shown.slice(m.index, m.index + m[0].length).toLowerCase() }); } };
     base.lines.forEach((text, i) => add(text, base.index.lines[i]));
     for (const r of base.records) { add(r.title, r.shown.normalize('NFC')); add(r.aliases, r.aliases); }
+    base.phonetic = new Map();
+    for (const [other, info] of base.words) {
+      if (other.length < 4) continue;
+      const key = phonetic(other);
+      const bucket = base.phonetic.get(key);
+      const entry = { other, count: info.count, shown: info.shown };
+      if (bucket) bucket.push(entry);
+      else base.phonetic.set(key, [entry]);
+    }
+    for (const bucket of base.phonetic.values()) bucket.sort((a, b) => b.count - a.count);
   }
   return base.words;
 }
@@ -83,8 +100,11 @@ export function distance(a, b, limit) {
 function nearest(base, word) {
   const limit = word.length < 4 || /\d/.test(word) ? 0 : word.length < 8 ? 1 : 2;
   if (!limit) return [];
+  const words = vocabulary(base);
+  const bySound = base.phonetic.get(phonetic(word));
+  if (bySound?.length) return bySound.slice(0, 3);
   let best = limit, found = [];
-  for (const [other, { count, shown }] of vocabulary(base)) {
+  for (const [other, { count, shown }] of words) {
     if (other.length < 4) continue;
     const d = distance(word, other, best);
     if (d > best) continue;
@@ -99,7 +119,7 @@ function nearest(base, word) {
  * Lo que coincide con la consulta, de lo más cercano a lo menos. `names` mira solo nombre, título y alias.
  * @returns {{hits:{kind:string,key:string,named:boolean,line:number,score:number}[],corrected:string[][],loose:boolean,tokens:any[],phrase:string}}
  */
-export function search(base, query, { names = false } = {}) {
+export function search(base, query, { names = false, fuzzy = true } = {}) {
   const phrase = flat(query).replace(/["«»“”]/g, ' ').replace(/\s+/g, ' ').trim();
   const all = wordsOf(phrase), kept = all.filter((w) => !EMPTY.has(w));
   let tokens = [...new Set(kept.length ? kept : all)].map((w) => token(w));
@@ -110,14 +130,16 @@ export function search(base, query, { names = false } = {}) {
     heads: base.records.map((r) => Math.max(3 * find(r.title, t), 2.6 * find(r.aliases, t), r.name && r.name.split('-').includes(t.word) ? 8 : 0)),
   }));
   let seen = measure();
-  tokens = tokens.map((t, i) => {
-    if (seen[i].heads.some(Boolean) || seen[i].lines?.some(Boolean)) return t;
-    const near = nearest(base, t.word);
-    if (!near.length) return t;
-    corrected.push([t.word, near[0].shown]);
-    return { ...token(t.word, near.map((n) => n.other)), word: near[0].other };
-  });
-  if (corrected.length) seen = measure();
+  if (fuzzy) {
+    tokens = tokens.map((t, i) => {
+      if (seen[i].heads.some(Boolean) || seen[i].lines?.some(Boolean)) return t;
+      const near = nearest(base, t.word);
+      if (!near.length) return t;
+      corrected.push([t.word, near[0].shown]);
+      return { ...token(t.word, near.map((n) => n.other)), word: near[0].other };
+    });
+    if (corrected.length) seen = measure();
+  }
   const said = tokens.length > 1 ? corrected.reduce((text, [from, to]) => text.replace(from, flat(to)), phrase) : '';
   const collect = (loose) => base.records.map((r, at) => {
     let score = 0, matched = 0, named = true;

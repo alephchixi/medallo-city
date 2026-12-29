@@ -1,11 +1,12 @@
 import { relationArrow } from '../../domain/relation-direction.mjs';
-import { versionFile, versionId } from '../../domain/console-address.mjs';
+import { versionFile, versionId, worldKey } from '../../domain/console-address.mjs';
 import { el, fold, roving } from "./mode-dom.js";
 import * as codex from "./codex.js";
 import { foreground } from "./foreground";
 import { compactConsole } from "./layout";
 import { readSession } from "./reader-clock.js";
 import { opening, signals as songs, keyOf, songName } from "./opens-with.js";
+import { arrive } from "./net.js";
 import * as index from "./search.js";
 // Nombre, título y búsqueda de cada archivo llegan con su llave; los directorios se ven siempre. La Terminal
 // convive con el Lector en un solo módulo sin pestañas.
@@ -43,15 +44,21 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
     return searchText.get(e);
   }
   // Lo que coincide en todo el texto, con el índice a la mano; mientras llega, en nombres y títulos
-  let asked = {}, missed = false;
-  function lookup(query) {
+  let asked = {}, missed = false, liveFuzzy = true;
+  function lookup(query, { fuzzy = true } = {}) {
     if (!index.ready()) return null;
-    if (asked.query !== query) {
-      const result = index.find(query);
-      asked = { query, result, files: new Set(result.hits.filter((h) => h.kind === "file").map((h) => h.key)) };
+    if (asked.query !== query || asked.fuzzy !== fuzzy) {
+      const result = index.find(query, { fuzzy });
+      asked = { query, fuzzy, result, files: new Set(result.hits.filter((h) => h.kind === "file").map((h) => h.key)) };
     }
     return asked;
   }
+  addEventListener("online", () => {
+    if (missed) {
+      missed = false;
+      if (query.trim()) { lastNeedle = null; render(); }
+    }
+  });
   const inScope = (e, f = flow()) => !f.nodes || (f.exact ? e.anchor.startsWith("n-") && f.nodes.has(e.anchor.slice(2)) : (e.decode.all ?? e.decode.any ?? []).some((id) => f.nodes.has(id)));
   const isOpen = (e) => codex.entryState(e) === 2;
   let countsDirty = true, historyAt = 0,
@@ -77,11 +84,22 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
   // «Volver al resultado» despliega la salida antes de devolver el foco a su renglón
   document.addEventListener("mcs-output", () => { if (!outWrap.hidden && out.hidden) foldKey.click(); });
   out.addEventListener("scroll", () => { if (!out.hidden) seen = out.scrollTop; }, { passive: true });
+  let foundTimer = 0, foundNode = null, foundReading = null;
+  function clearFound() {
+    clearTimeout(foundTimer);
+    foundTimer = 0;
+    foundNode?.classList.remove("nav-found");
+    foundNode = foundReading = null;
+    if (globalThis.Highlight) CSS.highlights?.delete("nav-found");
+  }
   // La lectura que ya estaba pedida al responder, o que se repinta sola, no pliega la respuesta
   const reader = document.querySelector(".sp-reading");
   for (const type of ["click", "keydown"]) document.addEventListener(type, () => { held = null; }, true);
-  new MutationObserver(() => { if (!outWrap.hidden && !fresh && (reader.dataset.file || reader.dataset.reading) !== held) foldOutput(true); })
-    .observe(reader, { attributes: true, attributeFilter: ["data-reading", "data-file"] });
+  new MutationObserver(() => {
+    const current = reader.dataset.file || reader.dataset.reading;
+    if (foundNode && current !== foundReading) clearFound();
+    if (!outWrap.hidden && !fresh && current !== held) foldOutput(true);
+  }).observe(reader, { attributes: true, attributeFilter: ["data-reading", "data-file"] });
   function clearOutput() {
     out.replaceChildren();
     out.hidden = true;
@@ -161,6 +179,8 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
   // El índice es una sola parada de tabulación; las flechas recorren sus archivos
   const settleStop = roving(list, () => [...list.querySelectorAll("[data-file]")]);
   function directory(key, openExplorer = true) {
+    cancelInputTimers();
+    liveFuzzy = true;
     commandEpoch++;
     pendingFile = null;
     group.value = key;
@@ -207,8 +227,8 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
     // Conservar las secciones y el foco cuando el conjunto visible no cambia.
     const keep = sameView && !needle;
     if (!keep) list.replaceChildren();
-    const seen = needle ? lookup(query) : null;
-    if (needle && !seen && !missed) index.load().then(() => { if (fold(query) === needle) { lastNeedle = null; render(); } }, () => { missed = true; });
+    const seen = needle ? lookup(query, { fuzzy: liveFuzzy }) : null;
+    if (needle.length >= 2 && !seen && !missed) index.load().then(() => { if (fold(query) === needle) { lastNeedle = null; render(); } }, () => { missed = true; });
     const g = data.groups.find(g => g.key === key);
     intro.firstElementChild.textContent = g ? "~/" + key : "~/ medallo-city";
     intro.querySelector('p').textContent = g?.hint ?? Object.entries(data.totals).map(([k, v]) => v + " " + k).join(" · ");
@@ -251,7 +271,9 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
       }
       if (section) list.append(section);
     }
-    status.textContent = summary = decoded + " de " + matches + " archivos decodificados en " + (key || data.groups.length + " directorios");
+    status.textContent = summary = !matches
+      ? "0 coincidencias con este filtro"
+      : decoded + " de " + matches + " archivos decodificados en " + (key || data.groups.length + " directorios");
     if (!matches && !keep)
       list.append(el("p", messages.empty, "nav-empty"));
     if (!keep) settleStop();
@@ -326,8 +348,39 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
     };
     return b;
   }
+  function normalizeWithMap(raw) {
+    let norm = "";
+    const starts = [], ends = [];
+    for (let i = 0; i < raw.length;) {
+      if (/\s/.test(raw[i])) {
+        let j = i + 1;
+        while (j < raw.length && /\s/.test(raw[j])) j++;
+        norm += " ";
+        starts.push(i);
+        ends.push(j);
+        i = j;
+      } else {
+        const cp = raw.codePointAt(i);
+        let j = i + (cp > 0xffff ? 2 : 1);
+        while (j < raw.length) {
+          const next = raw.codePointAt(j);
+          if (!/\p{M}/u.test(String.fromCodePoint(next))) break;
+          j += next > 0xffff ? 2 : 1;
+        }
+        const chunk = raw.slice(i, j).normalize("NFC");
+        for (let k = 0; k < chunk.length; k++) {
+          starts.push(i);
+          ends.push(j);
+        }
+        norm += chunk;
+        i = j;
+      }
+    }
+    return { norm, starts, ends };
+  }
   /** Lleva la lectura a la frase encontrada y marca en ella las palabras buscadas. */
   function seek(line, parts) {
+    clearFound();
     const start = line.slice(0, 60), snippet = parts.map(([t]) => t).join("").replace(/^… | …$/g, "");
     const rows = [...document.querySelectorAll("#summary,#sp-support :is(p,li,dd,td)")].map((x) => [x, x.textContent.normalize("NFC").replace(/\s+/g, " ")]);
     // la ficha reparte algunos párrafos entre sus conexiones: si la frase no empieza ahí, vale donde está lo buscado
@@ -338,20 +391,32 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
     at.tabIndex = -1;
     at.focus({ preventScroll: true });
     at.classList.add("nav-found");
-    const from = at.textContent.indexOf(snippet), ranges = [];
+    foundNode = at;
+    foundReading = reader.dataset.file || reader.dataset.reading;
+    const { norm, starts, ends } = normalizeWithMap(at.textContent ?? "");
+    const normSnippet = snippet.normalize("NFC").replace(/\s+/g, " ");
+    const from = normSnippet ? norm.indexOf(normSnippet) : -1, ranges = [];
+    const addRange = (a, b) => {
+      if (a >= 0 && b > a && b <= ends.length) ranges.push(rangeAt(at, starts[a], ends[b - 1]));
+    };
     let place = Math.max(0, from);
     if (from < 0) for (const w of words) {
-      const i = at.textContent.indexOf(w);
-      if (i >= 0) ranges.push(rangeAt(at, i, i + w.length));
+      const wn = w.normalize("NFC").replace(/\s+/g, " ");
+      const i = wn ? norm.indexOf(wn) : -1;
+      if (i >= 0) addRange(i, i + wn.length);
     } else for (const [text, on] of parts) {
       if (text === "… ") continue;
-      if (on) ranges.push(rangeAt(at, place, place + text.length));
-      place += text.length;
+      const tn = text.normalize("NFC").replace(/\s+/g, " ");
+      if (on) addRange(place, place + tn.length);
+      place += tn.length;
     }
-    if (globalThis.Highlight) CSS.highlights.set("nav-found", new Highlight(...ranges));
-    const pane = at.closest(".sp-reading-scroll"), spot = (ranges[0] ?? at).getBoundingClientRect(), view = pane.getBoundingClientRect();
-    pane.scrollTop += spot.top - view.top - pane.clientHeight / 3;
-    setTimeout(() => at.classList.remove("nav-found"), 6000);
+    if (globalThis.Highlight && ranges.length) CSS.highlights?.set("nav-found", new Highlight(...ranges));
+    const pane = at.closest(".sp-reading-scroll");
+    if (pane) {
+      const spot = (ranges[0] ?? at).getBoundingClientRect(), view = pane.getBoundingClientRect();
+      pane.scrollTop += spot.top - view.top - pane.clientHeight / 3;
+    }
+    foundTimer = setTimeout(clearFound, 6000);
   }
   function rangeAt(host, from, to) {
     const range = document.createRange(), walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
@@ -408,6 +473,8 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
   /** Con el índice a la mano, de una vez; si no ha llegado, al llegar, y si no llega, con lo que hay. */
   const withIndex = (current, fn) => index.ready() ? fn() : index.load().catch(() => {}).then(() => { if (current()) return fn(); });
   function run(line) {
+    cancelInputTimers();
+    liveFuzzy = true;
     if (typeof line === "string") q.value = line;
     const token = ++commandEpoch, current = () => token === commandEpoch;
     const value = q.value.trim();
@@ -428,7 +495,7 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
     }
     if (cmd === "concordancia") {
       print("Buscando en las lecturas abiertas…");
-      return import('./terminal-concordance.js')
+      return arrive(() => import('./terminal-concordance.js'))
         .then(({ concordance }) => concordance(parts.join(' '), groups.get('fuentes'), current, messages))
         .then(rows => { if (current()) print(...rows); }, () => {
           if (current()) print(messages.concordanceFailure);
@@ -469,7 +536,7 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
     if (cmd === "help") return help();
     // La misma guía de las lecturas, con tres propuestas a la vez
     if (cmd === "sigue")
-      return import("./guide.js").then(async ({ installGuide }) => {
+      return arrive(() => import("./guide.js")).then(async ({ installGuide }) => {
         const guide = installGuide();
         await guide.ready;
         if (!current()) return;
@@ -493,7 +560,7 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
         if (row) { foreground.playHere(row); return print("oir: " + text); }
       }
       const home = e?.anchor.startsWith("n-") ? codex.homeOf(e.anchor.slice(2)) : null;
-      const lookup = home === "medallo-city" ? "medellinnovation" : home;
+      const lookup = worldKey(home);
       const s = home && known(e) && songs().find((x) => keyOf(x) === lookup || x.dataset.listeningKey === home);
       if (s) foreground.playHere(s);
       return print("oir: " + (s ? "«" + songName(s) + "». " + data.say[1] : data.say[0]));
@@ -586,6 +653,7 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
 
     if (cmd === "grep") q.value = arg;
     query = q.value;
+    if (query.trim()) missed = false;
     // en el teléfono no caben las dos: al enviar, los hallazgos se leen en la salida
     if (query.trim()) { if (compact.matches && value) setExplorer?.(false); else lend(); }
     render();
@@ -616,7 +684,7 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
       const p = el("p", messages.outside.replace("{0}", () => place).replace("{1}", out), "nav-opens"), b = el("button", messages.everywhere, "mc-key");
       b.type = "button";
       const text = query;
-      b.onclick = () => { group.value = ""; releaseScope(); run("grep " + text); };
+      b.onclick = () => { group.value = ""; onDirectory?.(""); releaseScope(); run("grep " + text); };
       p.append(b);
       box.append(p);
     }
@@ -626,15 +694,44 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
     e.preventDefault();
     run();
   };
-  let offered;
+  let offered, inputTimer = 0, fuzzyTimer = 0;
+  function cancelInputTimers() {
+    clearTimeout(inputTimer);
+    clearTimeout(fuzzyTimer);
+    inputTimer = fuzzyTimer = 0;
+  }
   function handleInput() {
     offered = null;
     const word = q.value.trimStart().split(/\s+/)[0];
     commandEpoch++;
     if (!word || !(commands.includes(word) || word === q.value && commands.some(cmd => cmd.startsWith(word)))) {
-      query = q.value;
-      if (query.trim()) lend();
-      render();
+      const next = q.value;
+      cancelInputTimers();
+      if (!next.trim()) {
+        query = next;
+        liveFuzzy = true;
+        render();
+        return;
+      }
+      missed = false;
+      inputTimer = setTimeout(() => {
+        inputTimer = 0;
+        query = q.value;
+        liveFuzzy = false;
+        if (query.trim()) lend();
+        render();
+        if (fold(query).trim().length >= 4) {
+          fuzzyTimer = setTimeout(() => {
+            fuzzyTimer = 0;
+            if (query !== q.value || !query.trim()) return;
+            liveFuzzy = true;
+            lastNeedle = null;
+            render();
+          }, 250);
+        }
+      }, 120);
+    } else {
+      cancelInputTimers();
     }
   }
   q.oninput = handleInput;
@@ -649,23 +746,33 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
       q.value = history[historyAt] ?? "";
     }
     if (e.key === "Tab" && !e.shiftKey && offered !== q.value) {
-      const parts = q.value.split(/\s+/),
-        prefix = parts.at(-1),
-        pool =
-          (parts[0] === "cat" || parts[0] === "open" || Object.hasOwn(data.ops, parts[0]))
-            ? data.entries.filter(known).map((e) => known(e).n)
-            : parts[0] === "man"
-              ? data.glossary.flatMap((g) => g.keys)
-              : data.groups.map((g) => g.key),
-        found = pool.filter((s) => s.startsWith(prefix));
-      if (parts.length > 1 && prefix && found.length === 1 && found[0] !== prefix) {
-        e.preventDefault();
-        parts[parts.length - 1] = found[0];
-        q.value = parts.join(" ");
-      } else if (parts.length > 1 && prefix && found.length > 1) {
-        e.preventDefault();
-        offered = q.value;
-        print(found.slice(0, 24).join("  ") + (found.length > 24 ? "  …" : ""));
+      const parts = q.value.trimStart().split(/\s+/),
+        head = parts[0],
+        prefix = parts.at(-1);
+      let pool = null;
+      if (head === "cat" || head === "open" || Object.hasOwn(data.ops, head)) {
+        pool = data.entries.filter(known).map((e) => known(e).n);
+      } else if (head === "man") {
+        pool = data.glossary.flatMap((g) => g.keys);
+      } else if (head === "cd" || head === "ls") {
+        pool = data.groups.map((g) => g.key);
+      } else if (head === "ruta" || head === "oir") {
+        pool = data.entries.filter((e) => e.anchor.startsWith("n-") && known(e)).map((e) => known(e).n);
+      } else if (head === "listen" || head === "play") {
+        pool = songs().map((x) => songName(x));
+      }
+      if (pool && parts.length > 1 && prefix) {
+        const needle = fold(prefix);
+        const found = pool.filter((item) => (head === "listen" || head === "play" ? fold(item).startsWith(needle) : item.startsWith(prefix)));
+        if (found.length === 1 && found[0] !== prefix) {
+          e.preventDefault();
+          parts[parts.length - 1] = found[0];
+          q.value = parts.join(" ");
+        } else if (found.length > 1) {
+          e.preventDefault();
+          offered = q.value;
+          print(found.slice(0, 24).join("  ") + (found.length > 24 ? "  …" : ""));
+        }
       }
     }
   };
@@ -721,6 +828,18 @@ export function makeTerminalView(data, { host, open, route, pickStep, choose, re
     root.style.setProperty("--terminal-font", s.font + "px");
   };
   s.directory = directory;
+  s.filters = () => {
+    if (!group.value) return [];
+    const label = data.groups.find((g) => g.key === group.value)?.label ?? group.value;
+    return [{
+      name: "Grupo: " + label,
+      clear: () => {
+        group.value = "";
+        onDirectory?.("");
+        render();
+      },
+    }];
+  };
   s.apply = render;
   s.submit = run;
   s.onInput = handleInput;

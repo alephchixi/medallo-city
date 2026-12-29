@@ -1,8 +1,10 @@
-// Las reglas y la sesión del Lector se cargan al escuchar. V1 conserva su formato de retorno.
+// Las reglas y la sesión del Lector se cargan al escuchar. V1 conserva su formato de retorno. La carga dinámica
+// pasa por `arrive()` para renovarse en Safari/Chrome tras cortes de red.
+import { arrive } from './net.js';
 import { revision, warnStorage } from './session-revision.js';
 let loading, reader, resetting;
 function load() {
-  return (loading ??= import('./reader-session.js')
+  return (loading ??= arrive(() => import('./reader-session.js'))
     .then((m) => (reader = m))
     .catch(() => {
       loading = null;
@@ -18,8 +20,15 @@ export function readingSample(source, position, rate = 1) {
     void load().then((m) => { if (stamp === revision()) m?.observe(source, position, at, rate); });
   }
 }
-/** Lo que abre pasar una señal sin oírla; nada (null) si no se pudo guardar. */
-export const passReading = async source => (await load())?.passSource(source).catch(() => null) ?? null;
+export const isSatisfied = source => reader?.isSatisfied?.(source) ?? false;
+export const isPassed = source => reader?.isPassed?.(source) ?? false;
+/** Lo que abre pasar una señal sin oírla; nada (null) si no se pudo guardar o se canceló por tiempo agotado. */
+export const passReading = async (source, signal) => {
+  if (signal?.aborted) return null;
+  const mod = await load();
+  if (signal?.aborted || !mod) return null;
+  return (await mod.passSource(source, signal).catch(() => null)) ?? null;
+};
 export function resetReading() {
   const pending = (resetting ?? Promise.resolve()).then(load).then(m => m?.reset()).catch(warnStorage);
   resetting = pending;

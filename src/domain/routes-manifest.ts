@@ -8,7 +8,7 @@ import { TERMINAL_GROUPS } from './terminal-groups';
 export interface CanonicalRoute {
   path: string;
   title: string;
-  kind: 'home' | 'world' | 'origin' | 'kernel' | 'territory' | 'models' | 'cosmogram' | 'elements' | 'about' | 'error' | 'method' | 'history' | 'compatibility' | 'styles' | 'portal' | 'experience' | 'experience-world' | 'object' | 'terminal' | 'machinery';
+  kind: 'home' | 'world' | 'origin' | 'kernel' | 'territory' | 'models' | 'cosmogram' | 'elements' | 'about' | 'error' | 'method' | 'history' | 'compatibility' | 'styles' | 'portal' | 'experience' | 'experience-world' | 'object' | 'terminal' | 'machinery' | 'graph';
   targetWorldId?: string;
   description: string;
 }
@@ -118,26 +118,31 @@ export const ERROR_ROUTE: CanonicalRoute = {
   path: '/404.html',
   title: '404 // Bifurcación Desconocida',
   kind: 'error',
-  description: 'Ruta no encontrada en la topografía relacional de Medallo City Stack.'
+  description: 'Esta dirección no existe en Visaje Decoder.'
 };
 
 /* Portada y Experiencia; sus mundos son páginas en blanco por ahora. Solo las versiones. /objeto/ reenvía a
  * Experiencia. */
-// Las dos listas siguientes se marcan puras: el grafo del cliente importa este
+// Las listas siguientes se marcan puras: el grafo del cliente importa este
 // manifiesto solo por CANONICAL_ROUTES_P0 y el bundler puede descartarlas.
 export const EXPERIENCE_ROUTES:CanonicalRoute[]=/*#__PURE__*/ ([
-  {path:'/',title:'Medallo City Stack: La Computadora Ch’ixi',kind:'experience',description:'consola de la máquina-ciudad, servida directamente en el inicio; modos y selecciones en su consulta.'},
-  {path:'/experiencia/',title:'Experiencia · Mundos de Medallo City Stack',kind:'compatibility',description:'dirección anterior; reenvía al inicio y conserva la selección.'},
+  {path:'/',title:'Visaje Decoder · Medallo City Navigator',kind:'experience',description:'Consola de la máquina-ciudad, servida directamente en el inicio; modos y selecciones en su consulta.'},
+  {path:'/experiencia/',title:'Experiencia · Mundos de Medallo City Navigator',kind:'compatibility',description:'Dirección anterior; reenvía al inicio y conserva la selección.'},
   {path:'/objeto/',title:'Objeto · Reenvío a Experiencia',kind:'object',description:'Experiencia reúne el hub y el objeto; esta dirección reenvía allí.'}
-] as CanonicalRoute[]).concat(/*#__PURE__*/ EXPERIENCE_SLUGS.map(world=>({path:world.href,title:`${world.title} · Experiencia`,kind:'experience-world' as const,targetWorldId:world.nodeId,description:`Mundo ${world.pad} de Experiencia; página en blanco por ahora.`})));
+] as CanonicalRoute[]).concat(/*#__PURE__*/ EXPERIENCE_SLUGS.map(world=>({path:world.href,title:`${world.title} · Experiencia`,kind:'experience-world' as const,targetWorldId:world.nodeId,description:`Mundo ${world.pad} de Experiencia; dirección de compatibilidad hacia la consola.`})));
 
 export const PUBLIC_CONTENT_ROUTES:CanonicalRoute[]=/*#__PURE__*/ CANONICAL_ROUTES_P0.concat([
-  {path:'/circuito/',title:'Circuito',kind:'compatibility',description:'abre el modo Circuito en la consola del inicio.'},
-  {path:'/maquinaria/',title:'Maquinaria',kind:'machinery',description:'MAQ-M5: representación tridimensional del sistema con búsqueda, grupos e inspección canónica; grafo y arquitectura preservados.'},
+  {path:'/circuito/',title:'Circuito',kind:'compatibility',description:'Abre el modo Circuito en la consola del inicio.'},
+  {path:'/maquinaria/',title:'Maquinaria',kind:'machinery',description:'Representación tridimensional del sistema con búsqueda, grupos e inspección canónica; grafo y arquitectura preservados.'},
   {path:'/metodo/',title:'Log de reversa',kind:'method',description:'El artículo del Método.'},
   {path:'/historial/',title:'Historial',kind:'history',description:'Acontecimientos con fechas, fuentes e incertidumbres.'},
-  {path:'/terminal/',title:'Terminal',kind:'terminal',description:'todo el modelo en texto, sin capítulos: piezas, conexiones, afirmaciones, fuentes, acontecimientos y el log de método, con filtros y comandos.'},
+  {path:'/terminal/',title:'Terminal',kind:'terminal',description:'Todo el modelo en texto, sin capítulos: piezas, conexiones, afirmaciones, fuentes, acontecimientos y el log de método, con filtros y comandos.'},
   {path:'/recorridos/',title:'Direcciones anteriores',kind:'compatibility',description:'Notas conservadas y equivalencias de las direcciones retiradas.'},
   {path:'/estilos/',title:'Estilos',kind:'styles',description:'Muestra de los componentes y estados de presentación.'}
-], EXPERIENCE_ROUTES, /*#__PURE__*/ TERMINAL_GROUPS.map(g=>({path:`/terminal/${g.key}/`,title:`Terminal · ${g.label}`,kind:'terminal' as const,description:`los archivos de ${g.label} en la terminal, con el índice completo.`})));
+], EXPERIENCE_ROUTES, /*#__PURE__*/ TERMINAL_GROUPS.map(g=>({path:`/terminal/${g.key}/`,title:`Terminal · ${g.label}`,kind:'terminal' as const,description:`Los archivos de ${g.label} en la terminal, con el índice completo.`})));
+
+/* Rutas públicas independientes fuera de los alias de compatibilidad de `[...legacy].astro`. */
+export const STANDALONE_PUBLIC_ROUTES: CanonicalRoute[] = /*#__PURE__*/ [
+  { path: '/grafo/', title: 'El grafo abierto · Medallo City Navigator', kind: 'graph', description: 'Descarga abierta del grafo de Medallo City en JSON, GraphML y diez tablas CSV.' }
+];
 

@@ -1,4 +1,4 @@
-import { playbackTrim } from './playback-levels';
+import { playbackCutTrim, playbackTrim } from './playback-levels';
 import { EXPERIENCE_LOOPS, MACHINE_LOOP, loopFile } from './experience-sound';
 
 const youtube = (id: string, ref: string, title: string, artist: string, release: string, year: string, start?: number, end?: number) => ({
@@ -8,7 +8,7 @@ const youtube = (id: string, ref: string, title: string, artist: string, release
 });
 const recording = (id: string, title: string, artist: string, release: string, page: string, year: string, rights: string) => ({
   id, provider: 'media' as const, ref: '/experiencia/pistas/' + id + '.mp3',
-  title, artist, release, page, year, rights, art: '/experiencia/caratulas/' + id + '.webp',
+  title, artist, release, page, year, rights, trim: playbackTrim[id], art: '/experiencia/caratulas/' + id + '.webp',
 });
 const nanay = (id: string, title: string, release: string, path: string, year: string) =>
   recording(id, title, 'NANAY', release + ' · aleph::ch’ixi', 'https://alephchixi.bandcamp.com/' + path, year, 'Audio suministrado por NANAY para el Navigator.');
@@ -16,7 +16,7 @@ const fullRecording = (id: string, slug: string) => {
   const loop = [...EXPERIENCE_LOOPS, MACHINE_LOOP].find(item => item.slug === slug)!;
   return { id, provider: 'media' as const, ref: loop.source, cut: loopFile(slug), cutFrom: loop.start, title: loop.title, artist: loop.artist, release: loop.release,
     page: loop.page, year: loop.year, rights: loop.license ? 'Grabación distribuida con licencia CC BY-NC-SA 3.0.' : loop.rights,
-    trim: playbackTrim[slug], art: '/experiencia/caratulas/' + slug + '.webp' };
+    trim: playbackTrim[slug], cutTrim: playbackCutTrim[slug], art: '/experiencia/caratulas/' + slug + '.webp' };
 };
 export const VERSION_TRACKS = {
   origen: [

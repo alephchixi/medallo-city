@@ -3,5 +3,5 @@ interface Props { id?: string; track?: { id: string; title: string }; label?: bo
 const { id, track, label } = Astro.props;
 ---
 <button type="button" id={id} class:list={["mc-key mc-section-play", label && "mc-own-signal"]} data-section-audio={track?.id} aria-label={track && `Reproducir «${track.title}»`} aria-pressed="false" hidden={!track}>
-  <svg class="ic" aria-hidden="true"><use /></svg>{label && <span></span>}
+  <svg class="ic" aria-hidden="true"><use href={track ? undefined : "#i-play"} /></svg>{label && <span></span>}
 </button>

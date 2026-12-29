@@ -16,7 +16,7 @@ export function monitor(choose) {
   const chips = [...document.querySelectorAll("#mc-elements [data-element]")];
   const tracks = [...document.querySelectorAll(".xp-worlds [data-key]")];
   const note = document.querySelector(".mc-toast");
-  let noteTimer = 0;
+  let noteTimer = 0, sounding = false;
   const toast = (text) => { note.textContent = text; note.dataset.on = ""; clearTimeout(noteTimer); noteTimer = setTimeout(() => delete note.dataset.on, 5200); };
   let reading;
   const versionShare = row => reading?.rules.fragments.filter(f => f.version === row.dataset.version && reading.state.granted.includes(f.id)).reduce((sum, f) => sum + f.weight, 0) ?? 0;
@@ -40,7 +40,7 @@ export function monitor(choose) {
     const v = total ? Math.floor((done / total) * 100) : 0;
     const heard = codex.isAll() ? all.length : all.filter(x => codex.hasKey(keyOf(x))).length;
     put(count, words.count.replace("{0}", heard).replace("{1}", all.length));
-    put(status, codex.isAll() ? words.all : levels.find(([min]) => v >= min)[1]);
+    put(status, codex.isAll() ? words.all : v === 0 && sounding ? "sonando" : levels.find(([min]) => v >= min)[1]);
     // El detalle del estado: las señales, lo decodificado por clase y cada versión
     put($("st-count"), heard + " de " + all.length);
     put($("st-pct"), v + "%");
@@ -88,11 +88,23 @@ export function monitor(choose) {
     say(`«${d.title}» ${kept}`);
   });
   document.addEventListener('mcs-version-progress', ({ detail }) => { reading = detail; paint(); });
+  document.addEventListener('mcs-signal-state', ({ detail }) => {
+    if (detail.phase === 'pass') return;
+    const next = detail.phase === 'on';
+    if (next !== sounding) { sounding = next; paint(); }
+  });
+  document.addEventListener('mcs-embed', ({ detail }) => {
+    if (!detail.on && sounding) { sounding = false; paint(); }
+  });
   let trackKey;
   function openings() {
     const nodes = codex.nodesOf(trackKey), count = codex.keyProgress(trackKey);
     const flows = codex.elementList().filter(e => e[3] + ":flujos" === trackKey).length;
-    $("dec-opens").textContent = nodes.length ? opensLabel(count.total, flows) + " · " + count.done + "/" + count.total : "Sin piezas asociadas";
+    $("dec-opens").textContent = nodes.length
+      ? opensLabel(count.total, flows) + " · " + count.done + "/" + count.total
+      : trackKey === "maluma-aviso"
+        ? "Registro sonoro de contexto · cuenta en las 25 señales"
+        : "Sin piezas asociadas";
     $("dec-pieces").replaceChildren(...nodes.slice(0, 4).map(id => {
       const item = document.createElement("li");
       item.textContent = codex.title(id);
@@ -155,7 +167,6 @@ export function monitor(choose) {
   stops.forEach((s, i) => {
     const node = s.parentElement.dataset.node;
     s.addEventListener("click", () => {
-      document.dispatchEvent(new CustomEvent("mcs-signal", { detail: { from: "control", to: "scene" } }));
       !node || current === node ? isolate(node ?? "codigo") : choose?.(node);
     });
     s.addEventListener("keydown", (e) => {

@@ -42,7 +42,7 @@ npm run serve
 
 Abre http://127.0.0.1:4173/. `npm test` comprueba los datos y las páginas; corre después de `npm run build`. El sitio queda en `dist/` y se puede subir a cualquier alojamiento de archivos.
 
-Hay señales que aquí no suenan. Las que se oyen en YouTube, archive.org o Bandcamp funcionan; las que el sitio sirve por su cuenta no vienen, porque son de otras personas o tienen sus propios permisos. En [`DERECHOS.md`](DERECHOS.md) está qué falta y dónde poner lo tuyo.
+Hay señales que aquí no suenan. Las que se oyen en YouTube o archive.org funcionan (Bandcamp aparece solo como enlace a la edición, no como reproductor); las que el sitio sirve por su cuenta no vienen, porque son de otras personas o tienen sus propios permisos. En [`DERECHOS.md`](DERECHOS.md) está qué falta y dónde poner lo tuyo.
 
 ## Por dónde se entra al código
 

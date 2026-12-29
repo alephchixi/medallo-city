@@ -6,9 +6,34 @@ import { arrive, part, renew } from "./navigator/net.js";
 // La carcasa. Los mismos módulos y lienzos quedan montados en todos los anchos; aquí viven Ampliar, el diálogo
 // del Reproductor en el teléfono, la hoja de la palanca, el menú del encabezado, el mapa de teclas y los cables
 // entre módulos.
+export function bootMachineConsole() {
 const root = document.querySelector<HTMLElement>(".mc-n4");
 const calmQuery = matchMedia("(prefers-reduced-motion:reduce)");
-if (root) {
+if (!root) return;
+{
+  // /acabado.js fija el atributo en <head> antes del primer pintado; aquí se enlazan los controles
+  const finishPanel = root.querySelector<HTMLFieldSetElement>(".mc-finish");
+  if (finishPanel) {
+    const key = "mcs-acabado";
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(key); } catch { /* memoria desactivada */ }
+    const applyFinish = () => {
+      const radios = [...finishPanel.elements].filter((el): el is HTMLInputElement => el instanceof HTMLInputElement);
+      const radio = radios.find((r) => r.value === saved) ?? radios[0];
+      if (!radio) return;
+      radio.checked = true;
+      document.documentElement.dataset.acabado = radio.value;
+      document.dispatchEvent(new Event("mcs-acabado"));
+    };
+    applyFinish();
+    finishPanel.onchange = (event) => {
+      const target = event.target as HTMLInputElement | null;
+      if (!target?.value) return;
+      saved = target.value;
+      applyFinish();
+      try { localStorage.setItem(key, saved); } catch { /* memoria desactivada */ }
+    };
+  }
   const scene = root.querySelector<HTMLElement>(".sp-scene")!,
     expand = root.querySelector<HTMLButtonElement>("[data-scene-expand]")!;
   installTooltips(root);
@@ -32,7 +57,7 @@ if (root) {
       scene.setAttribute("role", "dialog");
       scene.setAttribute("aria-modal", "true");
       for (const child of root!.children)
-        if (child instanceof HTMLElement && child !== scene && !(child instanceof HTMLDialogElement) && !child.inert) {
+        if (child instanceof HTMLElement && child !== scene && !child.matches("dialog, #mc-explain, #mc-retry, #mc-volatile") && !child.inert) {
           child.inert = true;
           inerted.push(child);
         }
@@ -118,9 +143,11 @@ if (root) {
   new MutationObserver(() => pop(null)).observe(root, { attributes: true, attributeFilter: ["data-nav-mode"] });
   // Detalle numérico de la decodificación (las circulaciones viven en el Decodificador)
   const state = root.querySelector<HTMLDialogElement>("#mc-state")!;
-  root.querySelector("#mc-status")?.addEventListener("click", () => state.showModal());
+  const statusBtn = root.querySelector<HTMLButtonElement>("#mc-status");
+  statusBtn?.addEventListener("click", () => state.showModal());
   root.querySelector("[data-state-close]")?.addEventListener("click", () => state.close());
   state.addEventListener("click", (e) => { if (e.target === state) state.close(); });
+  state.addEventListener("close", () => { if (!document.querySelector("dialog:modal")) statusBtn?.focus({ preventScroll: true }); });
   // el menú de la cabina se cierra fuera de él o con Escape
   const menu = root.querySelector<HTMLDetailsElement>(".mc-menu")!;
   document.addEventListener("click", (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
@@ -217,6 +244,12 @@ if (root) {
   if (force === "1" || (!deep && force !== "0" && !visited && !navigator.webdriver)) void openTour(!deep);
   // «Explicar» llega la primera vez que se enciende, y sigue encendido mientras dure la pestaña
   const EXPLAINING = "mcs-explicar", explainKeys = [...root.querySelectorAll<HTMLButtonElement>("[data-explain]")];
+  // Sincronizar el icono compacto (? Subrayado) también en .sp-explain de la Terminal móvil
+  const explainSvg = root.querySelector<SVGSVGElement>(".mc-explain-key svg");
+  for (const key of explainKeys) {
+    const use = key.querySelector<SVGUseElement>('use[href="#i-explain"]');
+    if (use && explainSvg) use.parentElement?.replaceWith(explainSvg.cloneNode(true));
+  }
   let explainer: Promise<{ set(on: boolean, from?: Element): void }> | undefined;
   async function explain(on: boolean, from?: Element) {
     root!.toggleAttribute("data-explaining", on);
@@ -232,7 +265,8 @@ if (root) {
   for (const key of explainKeys) key.addEventListener("click", () => void explain(!root!.hasAttribute("data-explaining"), key.closest(".mc-head-r > .mc-key") ?? undefined));
   try { if (sessionStorage.getItem(EXPLAINING)) void explain(true); } catch { /* sin memoria */ }
   const resetDialog = root.querySelector<HTMLDialogElement>("#mc-reset-dialog");
-  const modals = [state, dialog, keymap, ...(methodDialog ? [methodDialog] : []), ...(resetDialog ? [resetDialog] : [])], blur = () => root!.toggleAttribute("data-modal", modals.some((d) => d.open));
+  const docDialog = root.querySelector<HTMLDialogElement>("#vm-document") ?? document.querySelector<HTMLDialogElement>("#vm-document");
+  const modals = [state, dialog, keymap, ...(methodDialog ? [methodDialog] : []), ...(resetDialog ? [resetDialog] : []), ...(docDialog ? [docDialog] : [])], blur = () => root!.toggleAttribute("data-modal", modals.some((d) => d.open));
   for (const d of modals) new MutationObserver(blur).observe(d, { attributes: true, attributeFilter: ["open"] });
   blur();
   // Tres módulos unidos por bus vectorial (Terminal·Lector, Visor, Decodificador sónico).
@@ -291,14 +325,19 @@ if (root) {
     else if (t.closest(".sp-reading-scroll button,.sp-reading-scroll a,.nav-terminal-files button")) pulse("reading", "scene");
   });
   // Los mandos maestros. Atrás deshace el último paso dentro de la consola (modo, aislamiento); si no hay ninguno,
-  // vuelve a la vista principal, sin salir nunca de la página.
-  let depth = history.state?.mcsPosition ?? 0;
+  // vuelve a la vista principal, sin salir nunca de la página. Lee siempre `history.state?.mcsPosition` sin estado
+  // paralelo.
+  const position = () => {
+    const pos = history.state?.mcsPosition;
+    return typeof pos === "number" && Number.isFinite(pos) && pos >= 0 ? pos : 0;
+  };
+  const mergeState = (data: unknown, mcsPosition: number) => ({ ...(data && typeof data === "object" ? data as object : {}), mcsPosition });
   const push = history.pushState.bind(history), replace = history.replaceState.bind(history);
-  replace({ ...history.state, mcsPosition: depth }, "");
-  history.pushState = (data: unknown, unused: string, url?: string | URL | null) => { push({ ...(data as object), mcsPosition: ++depth }, unused, url); };
-  history.replaceState = (data: unknown, unused: string, url?: string | URL | null) => replace({ ...(data as object), mcsPosition: depth }, unused, url);
-  addEventListener("popstate", () => { depth = history.state?.mcsPosition ?? 0; });
+  replace(mergeState(history.state, position()), "");
+  history.pushState = (data: unknown, unused: string, url?: string | URL | null) => { push(mergeState(data, position() + 1), unused, url); };
+  history.replaceState = (data: unknown, unused: string, url?: string | URL | null) => replace(mergeState(data, position()), unused, url);
   const main = (replace = false) => { if (expanded) expansion(false); document.dispatchEvent(new CustomEvent("mcs-main", { detail: { replace } })); };
-  root.querySelector("#mc-back")?.addEventListener("click", () => (depth > 0 ? history.back() : main(true)));
+  root.querySelector("#mc-back")?.addEventListener("click", () => (position() > 0 ? history.back() : main(true)));
   root.querySelector("#mc-main")?.addEventListener("click", () => main());
+}
 }

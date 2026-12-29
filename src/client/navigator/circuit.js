@@ -54,15 +54,26 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
   const colours = new Map(
     d.nodes.filter((n) => n.v).map((n, i) => [n.id, worldInk[i % 8]]),
   );
-  // Sin decodificar, una sola tinta; con señal, el color apagado de su familia
-  const UNDECODED = "#4f6158";
+  // Sin decodificar, token dinámico `--c-undecoded` por acabado; con señal, color apagado
+  let undecoded = "#75897f";
+  const readUndecoded = () => {
+    if (!root.isConnected) return;
+    const v = getComputedStyle(root).getPropertyValue("--c-undecoded").trim();
+    undecoded = v || "#75897f";
+  };
+  const ctm = (el) => { const m = el.getScreenCTM?.(); return m && m.a ? m : null; };
   const fullInk = (n) => colours.get(n.id) ?? d.layers[n.layer]?.ink ?? family(n)[2];
   const ink = (n) => {
     const st = n.group === "drawer" ? 2 : codex.nodeState(n.owner ?? n.id);
-    return st === 2 ? fullInk(n) : st === 1 ? fullInk(n) + "88" : UNDECODED;
+    return st === 2 ? fullInk(n) : st === 1 ? fullInk(n) + "88" : undecoded;
   };
   const nameOf = (id) => codex.title(id);
   const textOf = (id) => codex.nodeText(id);
+  const drawerIndex = new Map(d.clusters.map((c, i) => [c.ownerId, i + 1]));
+  const drawerLabel = (n) => {
+    const verb = n.isOpen ? "Plegar" : "Desplegar";
+    return textOf(n.owner) ? `${verb} entradas de ${n.title}` : `${verb} entradas sin decodificar, grupo ${drawerIndex.get(n.owner) ?? 1} de ${d.clusters.length}`;
+  };
   all.onclick = () => {
     const full = all.getAttribute("aria-pressed") === "true";
     opened.clear(); folded.clear();
@@ -76,10 +87,12 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
   };
   const mini = root.querySelector(".nav-circuit-mini");
   const map = mini.firstElementChild, background = map.firstElementChild, frame = map.lastElementChild;
-  let mapDirty = true;
+  let mapDirty = true, miniFrame = 0, resizing = false, boardRect = null, miniRect = null, statusOverlayH = 0, fontSig = "";
+  let divideObserver = null, lastDivideTick = 0;
+  const isDividing = () => Boolean(root.closest("[data-dividing]"));
   function miniView() {
     if (!mini.clientWidth) return;
-    if (mapDirty) {
+    if (mapDirty && !isDividing()) {
       mapDirty = false;
       map.setAttribute("viewBox", extent(visible).join(" "));
       background.replaceChildren(...groups.map(({n,match}) => svg("rect", {
@@ -89,9 +102,12 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
     const v = board.viewBox.baseVal;
     for (const key of ["x","y","width","height"]) frame.setAttribute(key, v[key]);
   }
+  const scheduleMini = () => { if (!miniFrame) miniFrame = requestAnimationFrame(() => { miniFrame = 0; miniView(); }); };
   // El minimapa mueve el encuadre; el ratón o el dedo ponen el centro donde tocan
   const steer = e => {
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(map.getScreenCTM().inverse()), v = board.viewBox.baseVal;
+    const m = ctm(map);
+    if (!m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), v = board.viewBox.baseVal;
     s.x += p.x - v.x - v.width / 2; s.y += p.y - v.y - v.height / 2;
     camera();
   };
@@ -99,29 +115,66 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
   mini.onpointermove = e => { if (mini.hasPointerCapture(e.pointerId)) steer(e); };
   let lent = null;
   const sheet = () => coarse.matches && Boolean(root.closest('[data-sheet][data-tab="visor"]'));
-  const resize = new ResizeObserver(() => {
+  function readFontAndRects() {
+    boardRect = board.getBoundingClientRect();
+    miniRect = mini.clientWidth ? mini.getBoundingClientRect() : null;
+    const st = getComputedStyle(root);
+    const nextUnit = Math.max(1, parseFloat(st.getPropertyValue("--u")) || 1);
+    const nextFont = "500 100px " + st.getPropertyValue("--font-sans");
+    const nextSig = nextUnit + "|" + nextFont;
+    if (nextSig !== fontSig) {
+      fontSig = nextSig;
+      unit = nextUnit;
+      pen.font = nextFont;
+      widths.clear();
+      stale = true;
+    }
+    statusOverlayH = board.clientHeight > 0 && board.clientHeight < 360 && getComputedStyle(status).position === "absolute" ? (status.offsetHeight || 22) + 18 : 0;
+  }
+  function onResize(force = false) {
     if (!board.clientWidth || !visible.length) return;
-    unit = 0; mapDirty = true;
-    // En el teléfono, la ficha de lo tocado le quita alto al dibujo: se acerca a la pieza y, al cerrarla, vuelve
-    // adonde estaba
-    const half = sheet(), at = half && positions.get(selection().id);
-    if (at && !lent) {
-      lent = seen;
-      const kin = zones.find(z => z.members.includes(at.id))?.members.map(id => positions.get(id)).filter(m => m && Math.abs(m.x - at.x) < 1.2 * at.w && Math.abs(m.y - at.y) < 3 * at.h);
-      return fit(kin?.length ? kin : [at], 40);
+    const consoleRoot = root.closest(".mc-n4");
+    if (consoleRoot && !divideObserver) {
+      divideObserver = new MutationObserver(() => { if (!isDividing()) onResize(true); });
+      divideObserver.observe(consoleRoot, { attributes: true, attributeFilter: ["data-dividing"] });
     }
-    if (!half && lent) {
-      const back = lent;
-      lent = null;
-      if (tall === isTall()) return fit(...back);
+    const dividing = !force && isDividing();
+    const now = performance.now();
+    if (dividing && now - lastDivideTick < 67) return;
+    if (dividing) lastDivideTick = now;
+    readFontAndRects();
+    mapDirty = true;
+    resizing = true;
+    try {
+      // En el teléfono, la ficha de lo tocado le quita alto al dibujo: se acerca a la pieza y, al cerrarla, vuelve
+      // adonde estaba
+      const half = sheet(), at = half && positions.get(selection().id);
+      if (at && !lent) {
+        lent = seen;
+        const kin = zones.find(z => z.members.includes(at.id))?.members.map(id => positions.get(id)).filter(m => m && Math.abs(m.x - at.x) < 1.2 * at.w && Math.abs(m.y - at.y) < 3 * at.h);
+        return fit(kin?.length ? kin : [at], 40);
+      }
+      if (!half && lent) {
+        const back = lent;
+        lent = null;
+        if (tall === isTall()) return fit(...back);
+      }
+      // con la vista sin mover, el dibujo vuelve a llenar su lugar; si ya se acercó o se arrastró, se queda donde está
+      if (!half && !dividing && tall !== isTall()) render(true);
+      else if (seen && s.zoom === 1 && !s.x && !s.y) { const slide = glide; glide = false; fit(...seen); glide = slide; }
+      else camera();
+    } finally {
+      resizing = false;
+      if (!dividing) scheduleMini();
     }
-    // con la vista sin mover, el dibujo vuelve a llenar su lugar; si ya se acercó o se arrastró, se queda donde está
-    if (!half && tall !== isTall()) render(true);
-    else if (seen && s.zoom === 1 && !s.x && !s.y) { const slide = glide; glide = false; fit(...seen); glide = slide; }
-    else camera();
-  });
+  }
+  const resize = new ResizeObserver(() => onResize(false));
   resize.observe(board);
   resize.observe(mini);
+  document.addEventListener("mcs-acabado", () => {
+    readUndecoded();
+    if (groups.length) s.refresh();
+  });
   // la escala desde la que una entrada en columnas se lee entera
   const LEAST = .5;
   let fresh = null, seen = null;
@@ -138,7 +191,8 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
     );
     root.dataset.zoom = String(s.zoom);
     if (!board.clientWidth) return;
-    miniView();
+    if (resizing || isDividing()) scheduleMini();
+    else miniView();
     refresh();
   };
 
@@ -173,15 +227,12 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
   }
   function label() {
     if (!board.clientWidth || !groups.length) return;
-    const scale = board.getScreenCTM().a;
+    const mat = ctm(board);
+    if (!mat) return;
+    const scale = mat.a;
     if (!stale && unit && scale === named) { settle(scale); return; }
     stale = false; named = scale;
-    if (!unit) {
-      const style = getComputedStyle(root);
-      unit = Math.max(1, parseFloat(style.getPropertyValue("--u")) || 1);
-      pen.font = "500 100px " + style.getPropertyValue("--font-sans");
-      widths.clear();
-    }
+    if (!unit) readFontAndRects();
     // Grosores y puntas, uno por grupo y en píxeles de pantalla. Se ajustan por escalones: entre dos, el trazo varía menos de
     // un 9 %, que no se ve, y el navegador no recalcula cientos de trazos en cada cuadro
     const close = scale >= .5 * unit, step = 2 ** (Math.round(4 * Math.log2(scale)) / 4), weight = [step, close, coarse.matches, unit].join();
@@ -219,7 +270,8 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
       // las diecinueve piezas del Pachaboard dicen su nombre juntas, cuando caben; antes, la que se toca
       if (n.group === "kernel" && !told && !few && scale < .62 * unit) continue;
       items.push({ id: n.id, shape: shape === "hull" ? null : shape, x: body.x, y: body.y, w: body.w, h: body.h, variants: variantsOf(row, scale),
-        slack: near.has(n.id) ? .2 : n.v === 1 ? .4 : 0, force: (told || few) && known, around: (near.has(n.id) && !map || n.v === 1) && known || (shape === "tri" || shape === "itri") && scale > .62 * unit && "column",
+        slack: near.has(n.id) ? .2 : n.v === 1 ? .4 : 0, force: (told || few) && known, badge: tagged && known,
+        around: (near.has(n.id) && !map || n.v === 1) && known || (shape === "tri" || shape === "itri") && scale > .62 * unit && "column",
         rank: n.id === hovered ? 0 : told ? 1 : near.has(n.id) && known ? 3 : tagged ? 4 : known ? 10 - Math.min(4, n.w * n.h / 4000) : 20 });
     }
     for (const { n } of drawers) {
@@ -230,7 +282,13 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
       items.push({ id: "@" + n.id, shape: "rect", x: n.x, y: n.y, w: n.w, h: n.panel ? n.head : n.h, rank: 5,
         variants: !text ? cut(n.title) : [{ text: version + n.title + " · " + count, one: true }, { text: n.title, foot: version + count }, { text: n.title + " · " + count, one: true }, ...(n.found < n.total ? [{ text: n.title + " · " + n.found + " de " + n.total }] : []), { text: n.title }] });
     }
-    zones.forEach((z, i) => items.push({ id: "zone" + i, x: z.x, y: z.y, w: z.w, h: z.h, rank: (map ? 2.5 : 6) + i / 100, max: (map ? 98 : 152) * unit, measure: mono, calm: true, own: map ? z.members.length ? z.members : z.ids : null, spots: z.spots ?? zoneSpots(z), variants: [{ text: z.name }] }));
+    zones.forEach((z, i) => items.push({
+      id: "zone" + i, x: z.x, y: z.y, w: z.w, h: z.h,
+      rank: (z.core && scale >= .62 * unit ? 11 : map ? 2.5 : 6) + i / 100,
+      max: (map ? 98 : 152) * unit, measure: mono, calm: true, pad: 6,
+      own: z.core ? (scale < .62 * unit ? z.members : null) : map ? (z.members.length ? z.members : z.ids) : null,
+      spots: z.spots ?? zoneSpots(z), variants: [{ text: z.name }],
+    }));
     const line = sel.kind === "relation" && edges.find(x => x.shown && x.ids.includes(sel.id));
     const said = line && codex.relationText(sel.id)?.l;
     if (said) items.push({ id: "told", x: 0, y: 0, w: 0, h: 0, rank: 2, force: true, variants: [{ text: said }],
@@ -266,15 +324,18 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
     settle(scale);
   }
   function settle(scale) {
-    const vb = board.viewBox.baseVal, across = (board.clientWidth / 2 + 240 * unit) / scale, down = (board.clientHeight / 2 + 60 * unit) / scale;
+    const all = boardRect ?? board.getBoundingClientRect();
+    const vb = board.viewBox.baseVal, across = (all.width / 2 + 240 * unit) / scale, down = (all.height / 2 + 60 * unit) / scale;
     for (const own of labels.values()) if (own.shown) {
       const off = Math.abs(own.at.x - vb.x - vb.width / 2) > across || Math.abs(own.at.y - vb.y - vb.height / 2) > down;
       if (own.off !== off) own.text.toggleAttribute("data-off", own.off = off);
     }
     // El minimapa se aparta si tapa la pieza elegida
     const pick = groups.find(({ n }) => n.id === selection().id)?.n;
-    if (pick && mini.clientWidth) {
-      const m = board.getScreenCTM(), box = mini.getBoundingClientRect(), all = board.getBoundingClientRect();
+    const box = miniRect ?? (mini.clientWidth ? mini.getBoundingClientRect() : null);
+    if (pick && box && box.width) {
+      const m = ctm(board);
+      if (!m) return;
       const x = pick.x * m.a + m.e, y = pick.y * m.d + m.f, under = side => x < side + box.width + 14 && x + pick.w * m.a > side && y + pick.h * m.d > box.top;
       root.classList.toggle("nav-mini-left", under(all.right - box.width - 14) && !under(all.left));
     } else if (!vb.width || !pick) root.classList.remove("nav-mini-left");
@@ -285,7 +346,13 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
     text.removeAttribute("id");
     text.dataset.label = id;
     text.style.setProperty("--ink", ink);
-    if (cls) text.classList.add(cls);
+    if (cls) {
+      text.classList.add(cls);
+      if (cls === "nav-zone") {
+        text.style.strokeWidth = "5.5px";
+        text.style.pointerEvents = "bounding-box";
+      }
+    }
     for (let i = 0; i < 6; i++) {
       const row = svg("tspan", { x: 0 });
       row.append("");
@@ -313,18 +380,19 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
     // en un visor angosto, como el de una tableta de pie, la disposición alta gana antes: sus entradas dicen el nombre
     return Boolean(w && h) && (w < 480 ? .98 : 1.15) * w < h;
   };
-  /** Caja de una lista de piezas; con `air`, deja además esos píxeles para los nombres que van por fuera. */
+  /* Caja de una lista de piezas; con `air`, deja además esos píxeles para los nombres que van por fuera. */
   function extent(list, air = 0) {
     const x = Math.min(...list.map(n => n.x)), y = Math.min(...list.map(n => n.y));
     const w = Math.max(...list.map(n => n.x + n.w)) - x, h = Math.max(...list.map(n => n.y + n.h)) - y;
     const scale = air && Math.min(board.clientWidth / w, board.clientHeight / h) || 1, pad = Math.max(24, air / scale);
-    const W = Math.max(200, w + 2 * pad), H = Math.max(160, h + 2 * pad);
-    return [x + w / 2 - W / 2, y + h / 2 - H / 2, W, H];
+    const padB = air && statusOverlayH && list.length >= 25 ? Math.max(pad, (air + statusOverlayH) / scale) : pad;
+    const W = Math.max(200, w + 2 * pad), H = Math.max(160, h + pad + padB);
+    return [x + w / 2 - W / 2, y + h / 2 - H / 2 + (padB - pad) / 2, W, H];
   }
   const fit = (list, air = 26, least = 0) => {
     if (!list.length) return;
     seen = [list, air, least];
-    const from = glide && board.clientWidth ? board.getScreenCTM() : null;
+    const from = glide && board.clientWidth ? ctm(board) : null;
     bounds = extent(list, air);
     // lo que no cabe legible empieza por arriba a la izquierda, a su tamaño, y se recorre arrastrando
     if (least && board.clientWidth && Math.min(board.clientWidth / bounds[2], board.clientHeight / bounds[3]) < least) {
@@ -341,8 +409,10 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
   let glide = false;
   function ease(from, time = 260) {
     if (!from || still.matches || !board.isConnected) return;
-    const m = board.getScreenCTM().inverse().multiply(from);
-    if (Math.abs(m.a - 1) < .002 && Math.hypot(m.e, m.f) * board.getScreenCTM().a < 1) return;
+    const cur = ctm(board);
+    if (!cur) return;
+    const m = cur.inverse().multiply(from);
+    if (Math.abs(m.a - 1) < .002 && Math.hypot(m.e, m.f) * cur.a < 1) return;
     // un salto grande empieza cerca del final: pintar el circuito entero a la escala de salida trabaría la llegada
     const k = Math.max(.55, Math.min(1.6, m.a)), v = board.viewBox.baseVal;
     const [e, f] = k === m.a ? [m.e, m.f] : [(v.x + v.width / 2) * (1 - k), (v.y + v.height / 2) * (1 - k)];
@@ -396,6 +466,8 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
   incident.onclick = () => showChoices(neighbours(selection().id), incident);
   const neighbours = id => edges.filter(x => x.shown && (x.e.a === id || x.e.b === id) && x.ids.length);
   function render(refit = false) {
+    readUndecoded();
+    if (board.clientWidth) readFontAndRects();
     if (options.contains(document.activeElement)) board.focus({preventScroll:true});
     dismiss();
     const focus = board.contains(document.activeElement) ? document.activeElement.closest("[data-record],[data-cluster]")?.dataset : null;
@@ -475,8 +547,8 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
     backgrounds.append(plates);
     for (const n of visible.filter((n) => n.group === "drawer")) {
       write("@" + n.id, fullInk(byId.get(n.owner)));
-      drawers.push({ n });
       if (n.panel) {
+        drawers.push({ n, g: null });
         backgrounds.append(svg("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 12, class: "nav-panel", stroke: fullInk(byId.get(n.owner)) }));
         continue;
       }
@@ -490,10 +562,10 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
       shape.setAttribute("width", n.w);
       shape.setAttribute("height", n.h);
       shape.setAttribute("stroke", fullInk(byId.get(n.owner)));
-      const label = (n.isOpen ? "Plegar" : "Desplegar") + " entradas de " + n.title;
       g.setAttribute("aria-expanded", String(n.isOpen));
-      pickable(g, label, () => unfold(n.owner, !n.isOpen));
+      pickable(g, drawerLabel(n), () => unfold(n.owner, !n.isOpen));
       backgrounds.append(g);
+      drawers.push({ n, g });
     }
     for (const e of d.edges) {
       const a = positions.get(e.a),
@@ -531,10 +603,12 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
       const shown = reads(e, a, b);
       p.style.display = shown ? "" : "none";
       wires.append(p);
+      let tips = null;
       if (shown && !currentFlow.relations) {
         const [end, start] = pathTips(p.getAttribute("d"));
+        tips = [e.ids.length && end, reciprocal(e.kind) && start].filter(Boolean);
         if (!heads.has(colour)) heads.set(colour, { p: svg("path", { class: "nav-heads", fill: colour, "aria-hidden": "true" }), tips: [] });
-        heads.get(colour).tips.push(...[e.ids.length && end, reciprocal(e.kind) && start].filter(Boolean));
+        heads.get(colour).tips.push(...tips);
       }
       let hit;
       if (shown && ids.length) {
@@ -543,7 +617,7 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
         // la circulación elegida recorre sus trazos unos segundos y queda quieta
         if (refit && currentFlow.ink && !still.matches) wires.append(svg("path", {d:p.getAttribute("d"), class:"nav-run", "aria-hidden":"true"}));
       }
-      edges.push({ e, p, hit, ids, shown });
+      edges.push({ e, p, hit, ids, shown, tips });
     }
     for (const { p } of heads.values()) wires.append(p);
     for (const n of visible
@@ -599,13 +673,26 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
     if (!scoped || large) for (const f of families) {
       const own = groups.filter(({ n, g }) => f === family(n) && shapeOf(g) !== "hull" && !clusterOf.has(n.id) && n.group !== "subnode").map(x => x.n);
       const core = f[1].includes("kernel-core") && groups.find(({ g }) => shapeOf(g) === "hull")?.n;
-      // el nombre del Pachaboard va en los hombros libres del triángulo
+      // PACHABOARD fijo al centroide de su triángulo en todos los anchos/resizes (y al hueco interior inferior al
+      // acercar mucho)
       if (core) {
-        const spots = (b, k) => [.05, .1, .15, .2].flatMap(v => [1, -1].map(side => [(core.x + core.w / 2 + side * core.w * (.14 + v * .5)) * k + side * b.w / 2, (core.y + core.h * v) * k])).concat([[(core.x + core.w / 2) * k, (core.y + core.h * .56) * k]]);
-        zones.push({ ...core, ids: [core.id], members: own.map(n => n.id), name: f[0].toUpperCase(), ink: f[2], spots });
+        const spots = (_b, k) => [[(core.x + core.w / 2) * k, (core.y + core.h * .618) * k], [(core.x + core.w / 2) * k, (core.y + core.h * .83) * k]];
+        zones.push({ ...core, core: true, ids: [core.id], members: own.map(n => n.id), name: f[0].toUpperCase(), ink: f[2], spots });
         continue;
       }
-      zonesOf(own).filter((z, i) => !i || z.size > 1).forEach(z => zones.push({ ...z, members: z.ids, name: f[0].toUpperCase(), ink: f[2], plate: z.size > 1 }));
+      zonesOf(own).filter((z, i) => !i || z.size > 1).forEach(z => {
+        // GLITCHES se coloca a la izquierda/arriba de su diagonal para no tocar el triángulo Pachaboard ni DEPENDENCIAS
+        const spots = f[1] === "glitch"
+          ? (b, k) => [
+              [z.x * k + b.w / 2, z.y * k - b.h / 2 - 8],
+              [z.x * k - b.w / 2 - 8, (z.y + z.h * .5) * k],
+              [z.x * k + b.w / 2, (z.y + z.h * .25) * k],
+              [(z.x + z.w * .35) * k, z.y * k - b.h / 2 - 8],
+              [z.x * k + b.w / 2, (z.y + z.h) * k + b.h / 2 + 8],
+            ]
+          : undefined;
+        zones.push({ ...z, members: z.ids, name: f[0].toUpperCase(), ink: f[2], plate: z.size > 1, spots });
+      });
       const index = drawers.filter(({ n }) => !n.panel).map(x => x.n);
       if (f[1] === "subnode" && index.length) zones.push({ ...zonesOf(index)[0], members: [], boxes: index, name: f[0].toUpperCase(), ink: f[2] });
     }
@@ -698,10 +785,11 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
     camera();
   };
   s.scale = (k, point) => {
-    const smooth = !point, from = smooth && board.clientWidth ? board.getScreenCTM() : null;
+    const cur = ctm(board);
+    const smooth = !point, from = smooth && board.clientWidth ? cur : null;
     const next = Math.min(18, Math.max(0.3, s.zoom * k)),
       vb = board.viewBox.baseVal;
-    const anchor = point ? new DOMPoint(...point).matrixTransform(board.getScreenCTM().inverse())
+    const anchor = point && cur ? new DOMPoint(...point).matrixTransform(cur.inverse())
       : { x: vb.x + vb.width / 2, y: vb.y + vb.height / 2 };
     s.x += (anchor.x - vb.x) * (1 - s.zoom / next);
     s.y += (anchor.y - vb.y) * (1 - s.zoom / next);
@@ -744,7 +832,9 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
       return;
     moved = true;
     board.setPointerCapture(e.pointerId);
-    const scale = board.getScreenCTM().a;
+    const m = ctm(board);
+    if (!m) return;
+    const scale = m.a;
     s.x -= (e.clientX - prev[0]) / scale;
     s.y -= (e.clientY - prev[1]) / scale;
     camera();
@@ -867,7 +957,68 @@ export function makeCircuit(data, { choose, flow, selection, filtered }) {
     else if (at?.go) at.go();
     else s.home();
   };
+  // Ruta rápida cuando no cambia el conjunto filtrado ni desplegado (decodificación o cambio de acabado)
+  function updateColorsAndText() {
+    readUndecoded();
+    const currentFlow = flow();
+    for (const { n, g } of groups) {
+      const col = ink(n), known = textOf(n.id), st = String(codex.nodeState(n.id));
+      if (g.dataset.decoded !== st) g.dataset.decoded = st;
+      g.style.setProperty("--ink", col);
+      const lbl = known ? [nameOf(n.id), known.g].filter(Boolean).join(", ") : sealedName(n);
+      if (g.getAttribute("aria-label") !== lbl) g.setAttribute("aria-label", lbl);
+      if (known) g.setAttribute("aria-description", family(n)[0]);
+      labels.get(n.id)?.text.style.setProperty("--ink", col);
+    }
+    for (const { n, g } of drawers) {
+      n.title = nameOf(n.owner);
+      if (g) {
+        const lbl = drawerLabel(n);
+        if (g.getAttribute("aria-label") !== lbl) g.setAttribute("aria-label", lbl);
+      }
+    }
+    let headsChanged = false;
+    const nextHeads = new Map();
+    for (const row of edges) {
+      const { e, p, shown, tips } = row, a = positions.get(e.a);
+      if (!a) continue;
+      const colour = (currentFlow.relations && currentFlow.ink) || ink(a);
+      if (p.getAttribute("stroke") !== colour) { p.setAttribute("stroke", colour); headsChanged = true; }
+      const st = String(e.ids.length ? codex.relationState(e.ids[0]) : 2);
+      if (p.dataset.decoded !== st) p.dataset.decoded = st;
+      const titleText = (e.ids.length && codex.relationText(e.ids[0])?.l) || (codex.relationState(e.ids[0]) === 2 ? d.relationKinds[e.kind] ?? e.kind : codex.cipher(e.ids[0] ?? e.a + e.b, 4, 10));
+      if (p.firstChild && p.firstChild.textContent !== titleText) p.firstChild.textContent = titleText;
+      if (shown && !currentFlow.relations && tips?.length) {
+        let entry = nextHeads.get(colour);
+        if (!entry) nextHeads.set(colour, (entry = []));
+        entry.push(...tips);
+      }
+    }
+    if (headsChanged && wires && !currentFlow.relations) {
+      for (const { p } of heads.values()) p.remove();
+      heads.clear();
+      for (const [colour, tips] of nextHeads) {
+        const p = svg("path", { class: "nav-heads", fill: colour, "aria-hidden": "true" });
+        wires.append(p);
+        heads.set(colour, { p, tips });
+      }
+      delete board.dataset.weight;
+    }
+    chips.querySelectorAll("button").forEach((b, i) => {
+      const members = d.nodes.filter((n) => families[i][1].split(" ").includes(n.group));
+      b.textContent = families[i][0] + " " + members.filter((n) => codex.nodeState(n.id) === 2).length + "/" + members.length;
+    });
+    const sel = selection();
+    if (sel.kind === "relation") {
+      const ends = new Set();
+      for (const row of edges) if (row.shown && row.ids.includes(sel.id)) { ends.add(row.e.a); ends.add(row.e.b); }
+      status.lastElementChild.textContent = [...ends].map(nameOf).join(" → ");
+    }
+    mapDirty = true;
+    scheduleMini();
+    relabel();
+  }
   s.apply = () => { folded.clear(); render(true); };
-  s.refresh = () => render(false);
+  s.refresh = () => (groups.length && !search.value.trim() ? updateColorsAndText() : render(false));
   return s;
 }

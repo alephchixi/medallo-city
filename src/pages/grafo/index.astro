@@ -1,0 +1,111 @@
+---
+/* Índice público del grafo abierto en /grafo/, sin JavaScript. */
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import { defaultRepository as repo } from '../../graph/repository';
+import { columnsOf, graphFiles, GRAPH_EDITION, GRAPH_LICENSE, GRAPH_PATH, openGraph, REPOSITORY_URL, TABLES } from '../../graph/open-graph';
+
+const g = openGraph(repo);
+const files = graphFiles(repo);
+
+const weight = (name: string) => {
+  const bytes = Buffer.byteLength(files.get(name)!.body);
+  const kb = bytes / 1024;
+  return kb >= 1000 ? `${(kb / 1024).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(kb))} KB`;
+};
+
+const tableRows: Record<(typeof TABLES)[number], number> = {
+  versiones: g.versiones.length,
+  senales: g.senales.length,
+  piezas: g.piezas.length,
+  conexiones: g.conexiones.length,
+  afirmaciones: g.afirmaciones.length,
+  apoyos: g.afirmaciones.reduce((total, claim) => total + claim.apoyos.length, 0),
+  fuentes: g.fuentes.length,
+  acontecimientos: g.acontecimientos.length,
+  glosario: g.glosario.length,
+};
+
+const tableAbout: Record<(typeof TABLES)[number], string> = {
+  versiones: 'las siete versiones de la ciudad; la última con sus dos marcos',
+  senales: 'lo que suena, con la página donde se oye',
+  piezas: 'cada pieza, con su estatuto y lo que la abre',
+  conexiones: 'qué une a qué, y por qué',
+  afirmaciones: 'cada cosa que se afirma',
+  apoyos: 'el pasaje exacto de cada afirmación',
+  fuentes: 'los originales citados',
+  acontecimientos: 'lo que tiene fecha',
+  glosario: 'las palabras de la consola',
+};
+
+const bundles = [
+  { name: 'LEEME.txt', format: 'Texto plano UTF-8', about: 'por dónde empezar, resumen de archivos y cómo citarlo', download: false },
+  { name: 'medallo-city.json', format: 'JSON', about: 'todo el grafo en un solo archivo, compatible con la plantilla para otra ciudad', download: true },
+  { name: 'medallo-city.graphml', format: 'XML GraphML', about: 'piezas y conexiones con sus atributos, para Gephi, Cytoscape, yEd o NetworkX', download: true },
+  { name: 'diccionario.csv', format: 'CSV UTF-8', about: 'qué trae cada campo y qué quiere decir cada valor', download: true },
+];
+---
+<ReadingLayout
+  title="El grafo abierto · Medallo City Navigator"
+  description="Descarga abierta del grafo de Medallo City en JSON, GraphML y diez tablas CSV, con su diccionario y licencia CC BY-SA 4.0."
+>
+  <header slot="top">
+    <p class="mark">Medallo City Navigator · Grafo abierto · edición {GRAPH_EDITION}</p>
+    <h1>El grafo abierto</h1>
+    <p>Son los mismos datos que lee la consola: {g.piezas.length} piezas, {g.conexiones.length} conexiones, {g.afirmaciones.length} afirmaciones, {g.fuentes.length} fuentes, {g.acontecimientos.length} acontecimientos, {g.senales.length} señales y {g.glosario.length} palabras, sin audio ni carátulas.</p>
+    <p>La computadora es ficción; las grabaciones, las fechas y las fuentes son de la ciudad. El campo «estatuto» separa en cada fila lo documentado, la lectura y la arquitectura.</p>
+    <nav aria-label="Accesos">
+      <ul>
+        <li><a href="/lectura/como-se-hizo/#grafo">Cómo se armó este grafo</a></li>
+        <li><a href="/lectura/">Lectura completa en texto</a></li>
+        <li><a href="/">Volver a la consola</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section aria-labelledby="paquete">
+    <h2 id="paquete">Archivos principales</h2>
+    <ul>
+      {bundles.map((item) => (
+        <li>
+          <a href={`${GRAPH_PATH}${item.name}`} download={item.download ? '' : undefined}>{item.name}</a>
+          {' '}({item.format}, {weight(item.name)}): {item.about}.
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="tablas">
+    <h2 id="tablas">Diez tablas CSV</h2>
+    <p>Codificadas en UTF-8 con marca de orden de bytes para abrir tildes sin ajustes en hojas de cálculo; las listas dentro de una celda van separadas por « | ».</p>
+    <ul>
+      <li>
+        <a href={`${GRAPH_PATH}diccionario.csv`} download>diccionario.csv</a>
+        {' '}({weight('diccionario.csv')}, 4 columnas): descripción de campos y listas cerradas de valores.
+      </li>
+      {TABLES.map((table) => (
+        <li>
+          <a href={`${GRAPH_PATH}${table}.csv`} download>{table}.csv</a>
+          {' '}({weight(`${table}.csv`)}, {tableRows[table]} filas, {columnsOf(table).length} columnas): {tableAbout[table]}.
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="licencia">
+    <h2 id="licencia">Licencia, cita y código</h2>
+    <dl>
+      <div>
+        <dt>Licencia</dt>
+        <dd><a href={GRAPH_LICENSE.url} rel="noopener">{GRAPH_LICENSE.nombre}</a>. Se puede usar, adaptar y compartir con crédito a {g.autoria} y bajo la misma licencia. Las citas textuales conservan sus derechos de origen.</dd>
+      </div>
+      <div>
+        <dt>Cómo citar</dt>
+        <dd>{g.autoria}. (2026). Medallo City: el grafo (edición {GRAPH_EDITION}) [Conjunto de datos]. https://medallo.city/grafo/</dd>
+      </div>
+      <div>
+        <dt>Repositorio</dt>
+        <dd><a href={REPOSITORY_URL} rel="noopener">{REPOSITORY_URL}</a> (código bajo AGPL-3.0 o posterior, plantilla y guía para otra ciudad).</dd>
+      </div>
+    </dl>
+  </section>
+</ReadingLayout>

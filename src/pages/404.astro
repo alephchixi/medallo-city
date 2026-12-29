@@ -28,11 +28,13 @@ const cards = VERSION_KEYS.map((key) => ({
       <div class="panic-badge">[ERROR 404: COORDENADA NO ENCONTRADA]</div>
       <h1 class="panic-title">Coordenada fuera de la máquina</h1>
       <p class="panic-lead">
-        La dirección solicitada no existe en Visaje Decoder o corresponde a una ruta retirada. Puedes volver a la consola o abrir una versión aislada.
+        La dirección solicitada no existe en Visaje Decoder o corresponde a una ruta retirada. Puedes volver a la consola, abrir la lectura completa en texto, descargar el grafo o ir directo a una versión aislada.
       </p>
 
       <div class="panic-action">
         <a href="/" class="panic-home-btn">← Volver a Visaje Decoder</a>
+        <a href="/lectura/" class="panic-alt-btn">Lectura completa</a>
+        <a href="/grafo/" class="panic-alt-btn">Grafo abierto</a>
       </div>
 
       <section class="panic-recovery">
@@ -57,9 +59,12 @@ const cards = VERSION_KEYS.map((key) => ({
   .panic-badge { margin-bottom: var(--space-md); color: #f2c66d; font: 600 .75rem/1.4 var(--font-mono); letter-spacing: .08em; }
   .panic-title { margin-bottom: var(--space-sm); color: #efe6c4; font: 600 clamp(1.5rem, 4vw, 2rem)/1.15 var(--font-condensed); }
   .panic-lead { margin-bottom: var(--space-lg); color: #cbd3b4; font-size: 1rem; line-height: 1.6; }
-  .panic-action { margin-bottom: var(--space-xl); }
-  .panic-home-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border: 1px solid #f2c66d; border-radius: var(--radius-md); background: #1c3a2d; color: #f7ecc6; font: 600 .85rem/1 var(--font-mono); text-decoration: none; }
+  .panic-action { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-xl); }
+  .panic-home-btn, .panic-alt-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border-radius: var(--radius-md); font: 600 .85rem/1 var(--font-mono); text-decoration: none; }
+  .panic-home-btn { border: 1px solid #f2c66d; background: #1c3a2d; color: #f7ecc6; }
   .panic-home-btn:hover { background: #f2c66d; color: #181a1d; }
+  .panic-alt-btn { border: 1px solid #51664a; background: #071510; color: #efe6c4; }
+  .panic-alt-btn:hover { border-color: #f2c66d; color: #f7ecc6; }
   .panic-recovery { padding-top: var(--space-lg); border-top: 1px solid #3b5444; }
   .recovery-heading { margin-bottom: var(--space-md); color: #d0ad63; font: 600 .85rem/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
   .recovery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-sm); }

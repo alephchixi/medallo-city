@@ -33,6 +33,14 @@ export async function arrive(load) {
   }
 }
 const named = (code, at) => [...String(code).matchAll(/["'`](\.\/[\w.-]+\.js)["'`]/g)].map(([, name]) => new URL(name, at).href);
+/** Extrae imports/exports estáticos locales sin anclar al byte 0 (incluye chunks con `__vite__mapDeps`). */
+export function staticImports(code, at) {
+  const urls = new Set();
+  for (const [, name] of String(code).matchAll(/(?:^|[;}\n])\s*(?:import|export)(?:[\s{*][^;"'`()\n]*?(?:\{[^;"'`()]*\}[^;"'`()\n]*?)?from)?\s*["'`](\.\/[\w.-]+\.js)["'`]/g)) {
+    urls.add(new URL(name, at).href);
+  }
+  return [...urls];
+}
 /** Renueva cada módulo que faltó y los que ese módulo pide al empezar. */
 export async function renew() {
   const seen = new Set();
@@ -41,11 +49,16 @@ export async function renew() {
     seen.add(url);
     const r = await fetch(url, { cache: 'reload' });
     if (!r.ok) throw Error(url);
-    await Promise.all(named((await r.text()).match(/^(?:import[^;]*;)+/)?.[0] ?? '', url).map(again));
+    await Promise.all(staticImports(await r.text(), url).map(again));
   };
   await Promise.all([...stale].map(url => again(url).then(() => stale.delete(url), () => {})));
 }
 const missed = new Set();
+/** Marca como recuperada una parte que falló y retira su botón de reintento si existía. */
+export function settled(name) {
+  missed.delete(name);
+  document.getElementById('mc-retry')?.querySelector(`[data-missing="${name}"]`)?.remove();
+}
 /** Volver a pedir lo que no llegó, en el sitio. Si lo que falta es un módulo, la segunda vez, con red, recarga la página. */
 export function retrying(name, again) {
   const reload = missed.has(name) && stale.size > 0 && navigator.onLine;
@@ -84,10 +97,11 @@ function wait(signal, delay, label) {
     function resume() { finish(); resolve(); }
     const timer = delay && setTimeout(resume, delay);
     if (button) {
+      button.type = 'button';
       button.textContent = 'Reintentar · ' + label;
       button.className = 'mc-key';
       button.onclick = resume;
-      document.getElementById('mc-retry').append(button);
+      document.getElementById('mc-retry')?.append(button);
       addEventListener('online', resume);
     }
     signal?.addEventListener('abort', cancel);

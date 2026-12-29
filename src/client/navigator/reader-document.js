@@ -9,6 +9,7 @@ export function readerDocument(reader) {
   const address = dialog.querySelector('.vm-address');
   const sheet = dialog.querySelector('.vm-sheet');
   let origin, pending = 0;
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   dialog.onclose = () => {
     if (dialog.open) return;
     pending++;
@@ -47,14 +48,9 @@ export function readerDocument(reader) {
       body.append(el('p', 'Puedes abrir su dirección canónica o volver a pedir este archivo.'), button('Reintentar', () => show(url), 'mc-key'));
     }
   }
-  const plain = e => !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
-  reader.addEventListener('click', e => {
-    const a = e.target.closest('a[data-doc]');
-    if (!plain(e) || !a) return;
-    e.preventDefault();
+  return (a) => {
     origin = a;
-    dialog.showModal();
-    show(a.dataset.doc);
-  });
-  return () => { if (dialog.open) dialog.close(); };
+    if (!dialog.open) dialog.showModal();
+    void show(a.dataset.doc);
+  };
 }

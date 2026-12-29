@@ -1,4 +1,5 @@
 import { compactConsole } from "./layout";
+import { resolveConsoleParams } from "../../domain/console-address.mjs";
 import { say } from "./say.js";
 
 // Anterior, reproducir y siguiente suben a la barra fija de arriba; las pestañas de vistas del Visor (Circuito,
@@ -9,26 +10,27 @@ import { say } from "./say.js";
 function nowLine(show) {
   const line = document.getElementById('mc-now-line'), [name, rest] = line.querySelectorAll('b,span');
   const use = line.querySelector('use'), said = JSON.parse(line.dataset.copy);
-  let signal = null, left = null, gap = 0;
+  let signal = null, left = null, later = false, gap = 0;
   function paint() {
     line.hidden = !signal;
     if (!signal) return;
     const { phase, title, reason } = signal;
     line.dataset.phase = phase;
     use.setAttribute('href', phase === 'on' ? '#i-pause' : '#i-play');
-    const text = gap ? said.gap : phase === 'tap' ? reason : phase === 'on' && left !== null ? left ? said.left.replace('{0}', left) : said.done : said[phase];
+    const text = gap ? said.gap : phase === 'tap' ? reason : phase === 'on' && left !== null ? left ? said.left.replace('{0}', left) : (later ? (said.later ?? 'oída · en espera') : said.done) : said[phase];
     if (name.textContent !== title) name.textContent = title;
     if (rest.textContent !== text) rest.textContent = text;
   }
   document.addEventListener('mcs-signal-state', ({ detail }) => {
     if (detail.phase === 'pass') return;
-    if (signal?.id !== detail.id) left = null;
+    if (signal?.id !== detail.id) { left = null; later = false; }
     signal = detail;
     paint();
   });
   document.addEventListener('mcs-listening', ({ detail: d }) => {
-    if (d.done) left = 0;
-    else if (d.need) left = Math.max(1, Math.ceil(d.need - d.seconds));
+    if (d.done) { left = 0; later = false; }
+    else if (d.later || (d.need && d.seconds >= d.need)) { left = 0; later = true; }
+    else if (d.need) { left = Math.max(1, Math.ceil(d.need - d.seconds)); later = false; }
     paint();
   });
   document.addEventListener('mcs-listening-gap', () => {
@@ -36,7 +38,7 @@ function nowLine(show) {
     gap = setTimeout(() => { gap = 0; paint(); }, 6000);
     paint();
   });
-  document.addEventListener('mcs-embed', ({ detail }) => { if (!detail.on) { signal = left = null; paint(); } });
+  document.addEventListener('mcs-embed', ({ detail }) => { if (!detail.on) { signal = left = null; later = false; paint(); } });
   line.onclick = () => {
     show('decodificador');
     document.getElementById('mc-tab-decodificador').focus({ preventScroll: true });
@@ -49,8 +51,7 @@ function sheet(root, phone, show) {
   const head = document.getElementById('sp-peek'), [name, line] = head.querySelectorAll('b,span'), reader = document.getElementById('sp-reader');
   const box = root.querySelector('.sp-reading'), title = document.getElementById('name'), summary = document.getElementById('summary');
   // la pieza con que abre la consola no la ha tocado nadie: la hoja espera a que se elija algo
-  const q = new URLSearchParams(location.search);
-  let closed = ['node', 'nodo', 'relation', 'event'].some(k => q.has(k)) ? null : 'init-ana-metellinum', told = '';
+  let closed = resolveConsoleParams(location.search).opening, told = '';
   function paint() {
     const key = box.dataset.reading ?? '';
     if (closed !== null && key && closed !== key) closed = null;
@@ -95,7 +96,7 @@ function sheet(root, phone, show) {
   head.addEventListener('pointercancel', () => { from = null; });
   const touched = () => { closed = null; paint(); };
   document.addEventListener('mcs-machine-node', touched);
-  root.querySelector('.sp-view').addEventListener('click', e => { if (e.target.closest('#navigator-mode-view [data-record]')) touched(); });
+  root.querySelector('.sp-view').addEventListener('click', e => { if (e.target.closest('#navigator-mode-view [data-record], #navigator-mode-view [data-wire]')) touched(); });
   // una parte de la máquina pide el dibujo entero
   document.addEventListener('mcs-part', close);
   paint();

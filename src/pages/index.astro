@@ -10,9 +10,13 @@ const imageAlt = 'Medallo City como máquina: siete versiones de la ciudad ensam
 <BaseLayout
   title={title}
   description={description}
-  preloadFonts={['/fonts/ibm-plex/ibm-plex-sans-condensed-latin-500-normal.woff2']}
+  preloadFonts={[
+    '/fonts/ibm-plex/ibm-plex-mono-latin-500-normal.woff2',
+    '/fonts/ibm-plex/ibm-plex-sans-latin-500-normal.woff2',
+  ]}
 >
   <Fragment slot="head">
+    <script is:inline src="/acabado.js"></script>
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -33,9 +37,8 @@ const imageAlt = 'Medallo City como máquina: siete versiones de la ciudad ensam
     <WorldExperience />
   </section>
   <script>
-    import '../client/navigator/visor-boot';
-    import '../client/machine-console';
-    import '../client/experience';
+    import { bootConsole } from '../client/boot-console';
+    bootConsole();
   </script>
 </BaseLayout>
 

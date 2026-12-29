@@ -37,7 +37,8 @@ function fill(words, width, count) {
 /** El texto de una variante dentro de su figura, o null si no cabe entero. */
 export function inside(shape, w, h, variant, px, measure, sub = SUB) {
   const words = variant.text.split(/\s+/), lh = px * LEADING, extra = (variant.head ? 1 : 0) + (variant.foot ? 1 : 0);
-  const room = Math.min(variant.one ? 1 : 4, Math.floor((h - 1) / lh) - extra);
+  // 1 renglón cabe en `px` de alto (sus bordes ±0.4*px siguen dentro de la figura); renglones extra suman `lh`
+  const room = Math.min(variant.one ? 1 : 4, Math.floor((h + px * (LEADING - 1)) / lh) - extra);
   for (let count = 1; count <= Math.min(room, words.length); count++) for (const centre of centres(shape, h)) {
     const total = count + extra, y = n => centre + (n - (total - 1) / 2) * lh;
     const fits = (text, n, size = variant.size ?? 1) => {
@@ -66,30 +67,59 @@ export function outside(variant, px, measure, max = 150) {
   }
   return null;
 }
-const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-const boxAt = (cx, cy, b, pad = 2) => ({ x: cx - b.w / 2 - pad, y: cy - b.h / 2 - pad / 2, w: b.w + 2 * pad, h: b.h + pad });
+const overlap = (a, b) => Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y, b.y));
+const boxAt = (cx, cy, b, pad = 2, padY = pad / 2) => {
+  const x = cx - b.w / 2 - pad, y = cy - b.h / 2 - padY, w = b.w + 2 * pad, h = b.h + 2 * padY;
+  return { x, y, w, h, x2: x + w, y2: y + h };
+};
 
-/**
- * items: { id, shape, x, y, w, h, rank, variants, force, around, slack, spots, measure } en unidades del circuito, con `rank`
- * menor primero. Una variante `one` va en un solo renglón. Una variante `brief` abrevia y solo se usa si el nombre entero no tiene lugar. `around` permite salir de
- * la figura si queda un sitio libre («column», solo arriba o abajo; `slack`, cuánto puede rozar otra); `force` pone el nombre donde menos tape; `spots` da
- * los centros posibles de un rótulo sin figura (zonas y conexión elegida); `calm` no esquiva los trazos encendidos, para que
- * el título de una familia no cambie de lugar con cada pieza elegida; `own` son las piezas que puede cubrir.
- * obstacles: cajas de las figuras. limit: caja que ningún rótulo exterior debe rebasar. sub: tamaño del renglón menor.
- * Devuelve un Map de id a { lines, x, y } con el centro en unidades.
- */
+/* Items: { id, shape, x, y, w, h, rank, variants, force, around, slack, spots, measure, badge, pad } en unidades
+ * del circuito, con `rank` menor primero. Una variante `one` va en un solo renglón. Una variante `brief` abrevia
+ * y solo se usa si el nombre entero no tiene lugar. `around` permite salir de la figura si queda un sitio libre
+ * («column», solo arriba o abajo; `slack`, cuánto puede rozar otra); `force` pone el nombre donde menos tape;
+ * `spots` da los centros posibles de un rótulo sin figura (zonas y conexión elegida); `calm` no esquiva los
+ * trazos encendidos, para que el título de una familia no cambie de lugar con cada pieza elegida; `own` son las
+ * piezas que puede cubrir; `badge` asegura el rótulo breve de versiones/anclas en visores estrechos sin pisar
+ * otros rótulos; `pad` añade margen de separación. Obstacles: cajas de las figuras. Limit: caja que ningún rótulo
+ * exterior debe rebasar. Sub: tamaño del renglón menor. Devuelve un Map de id a { lines, x, y } con el centro en
+ * unidades. */
 export function layoutLabels(items, obstacles, scale, px, measure, limit, sub = SUB) {
-  const out = new Map(), placed = [], solid = obstacles.map(o => ({ id: o.id, wire: o.wire, x: o.x * scale, y: o.y * scale, w: o.w * scale, h: o.h * scale }));
-  const frame = limit && { x: limit[0] * scale, y: limit[1] * scale, w: limit[2] * scale, h: limit[3] * scale };
+  const out = new Map(), placed = [], solid = obstacles.map(o => {
+    const x = o.x * scale, y = o.y * scale, w = o.w * scale, h = o.h * scale;
+    return { id: o.id, wire: o.wire, x, y, w, h, x2: x + w, y2: y + h, stamp: 0 };
+  });
+  // Grilla uniforme 2D para filtrar obstáculos por AABB en O(1) amortizado (en capas grandes hay miles de trazos)
+  const CELL = 64, useGrid = solid.length > 48, grid = useGrid ? new Map() : null;
+  if (grid) {
+    for (const o of solid) {
+      const x0 = Math.floor(o.x / CELL), x1 = Math.floor(o.x2 / CELL), y0 = Math.floor(o.y / CELL), y1 = Math.floor(o.y2 / CELL);
+      for (let gx = x0; gx <= x1; gx++) for (let gy = y0; gy <= y1; gy++) {
+        const key = gx * 65536 + gy;
+        let bucket = grid.get(key);
+        if (!bucket) grid.set(key, (bucket = []));
+        bucket.push(o);
+      }
+    }
+  }
+  let stamp = 0;
+  const hitsPlaced = (box) => {
+    for (const p of placed) if (box.x < p.x2 && box.x2 > p.x && box.y < p.y2 && box.y2 > p.y) return true;
+    return false;
+  };
+  const frame = limit && (() => { const x = limit[0] * scale, y = limit[1] * scale, w = limit[2] * scale, h = limit[3] * scale; return { x, y, w, h, x2: x + w, y2: y + h }; })();
   for (const item of [...items].sort((a, b) => a.rank - b.rank)) {
     const w = item.w * scale, h = item.h * scale, cx = item.x * scale + w / 2, cy = item.y * scale + h / 2, own = item.measure ?? measure;
-    const put = (b, x, y, box, loose) => { placed.push(box); out.set(item.id, { lines: b.lines, x: x / scale, y: y / scale, loose }); return true; };
+    const ownSet = item.own ? new Set(item.own) : null;
+    const put = (b, x, y, box, loose) => { placed.push(item.pad ? { ...box, zone: true } : box); out.set(item.id, { lines: b.lines, x: x / scale, y: y / scale, loose }); return true; };
     // El nombre va fuera y la figura conserva su sigla (v0.1), si la tiene
     const putOutside = () => {
       const [b, x, y, box] = best, tag = item.shape && item.variants.filter(v => v.brief && !/\s/.test(v.text)).map(v => inside(item.shape, w, h, v, px, own, sub)).find(Boolean);
       if (tag) {
-        const room = boxAt(cx, cy + tag.dy, tag, 0);
-        if (![...placed, box].some(p => overlap(p, room) > 0)) { placed.push(room); b.lines.push({ ...tag.lines[0], at: [cx - x, cy + tag.dy - y] }); }
+        const room = boxAt(cx, cy + tag.dy, tag, 0, 0);
+        if (!hitsPlaced(room) && !(room.x < box.x2 && room.x2 > box.x && room.y < box.y2 && room.y2 > box.y)) {
+          placed.push(room);
+          b.lines.push({ ...tag.lines[0], at: [cx - x, cy + tag.dy - y] });
+        }
       }
       return put(b, x, y, box, true);
     };
@@ -97,8 +127,8 @@ export function layoutLabels(items, obstacles, scale, px, measure, limit, sub = 
       if (Boolean(variant.brief) !== brief) return false;
       const b = inside(item.shape, w, h, variant, px, own, sub);
       if (!b) return false;
-      const box = boxAt(cx, cy + b.dy, b, 0);
-      return !placed.some(p => overlap(p, box) > 0) && put(b, cx, cy + b.dy, box, false);
+      const box = boxAt(cx, cy + b.dy, b, 0, 0);
+      return !hitsPlaced(box) && put(b, cx, cy + b.dy, box, false);
     });
     if (within(false)) continue;
     let best = null, cost = Infinity;
@@ -106,6 +136,7 @@ export function layoutLabels(items, obstacles, scale, px, measure, limit, sub = 
       // Fuera de la figura va el nombre entero, sin rótulos menores: en un renglón largo o, si estorba, en dos cortos
       const text = item.variants.find(v => !v.brief).text;
       const widths = item.max ? [item.max] : [150, 110, 80, 11 * px * .55], blocks = widths.map(max => outside({ text }, px, own, max)).filter((b, i, all) => b && !all.slice(0, i).some(o => o?.w === b.w));
+      const zPad = item.pad ?? 0;
       for (const b of blocks.length ? blocks : [outside({ text }, px, own, Infinity)]) {
         const gap = 3, side = (b.w - w) / 2, below = cy + h / 2 + b.h / 2 + gap, above = cy - h / 2 - b.h / 2 - gap;
         const over = [[cx, below], [cx, above], ...(item.force && side > 0 ? [[cx + side, below], [cx - side, below], [cx + side, above], [cx - side, above]] : [])];
@@ -114,17 +145,60 @@ export function layoutLabels(items, obstacles, scale, px, measure, limit, sub = 
         for (const [x, y] of spots) {
           const box = boxAt(x, y, b);
           let c = frame ? 3 * (box.w * box.h - overlap(frame, box)) : 0;
-          for (const p of placed) c += 4 * overlap(p, box);
-          for (const o of solid) if (o.id !== item.id && !(item.calm && o.wire) && !item.own?.includes(o.id)) c += overlap(o, box);
+          if (c < cost - .5) {
+            for (const p of placed) {
+              const g = zPad && p.zone ? zPad : 0;
+              if (box.x - g < p.x2 && box.x2 + g > p.x && box.y - g < p.y2 && box.y2 + g > p.y) {
+                c += 4 * (Math.min(box.x2 + g, p.x2) - Math.max(box.x - g, p.x)) * (Math.min(box.y2 + g, p.y2) - Math.max(box.y - g, p.y));
+                if (c >= cost - .5) break;
+              }
+            }
+          }
+          if (c < cost - .5) {
+            if (grid) {
+              const mark = ++stamp;
+              const x0 = Math.floor(box.x / CELL), x1 = Math.floor(box.x2 / CELL), y0 = Math.floor(box.y / CELL), y1 = Math.floor(box.y2 / CELL);
+              outer: for (let gx = x0; gx <= x1; gx++) for (let gy = y0; gy <= y1; gy++) {
+                const bucket = grid.get(gx * 65536 + gy);
+                if (!bucket) continue;
+                for (const o of bucket) {
+                  if (o.stamp === mark) continue;
+                  o.stamp = mark;
+                  if (o.id !== item.id && !(item.calm && o.wire) && !ownSet?.has(o.id) && box.x < o.x2 && box.x2 > o.x && box.y < o.y2 && box.y2 > o.y) {
+                    c += (Math.min(box.x2, o.x2) - Math.max(box.x, o.x)) * (Math.min(box.y2, o.y2) - Math.max(box.y, o.y));
+                    if (c >= cost - .5) break outer;
+                  }
+                }
+              }
+            } else {
+              for (const o of solid) {
+                if (o.id !== item.id && !(item.calm && o.wire) && !ownSet?.has(o.id) && box.x < o.x2 && box.x2 > o.x && box.y < o.y2 && box.y2 > o.y) {
+                  c += (Math.min(box.x2, o.x2) - Math.max(box.x, o.x)) * (Math.min(box.y2, o.y2) - Math.max(box.y, o.y));
+                  if (c >= cost - .5) break;
+                }
+              }
+            }
+          }
           if (c < cost - .5) { cost = c; best = [b, x, y, box]; }
           if (c < .5) break;
         }
         if (cost < .5) break;
       }
-      if (cost < Math.max(.5, (item.slack ?? 0) * best[3].w * best[3].h) && putOutside()) continue;
+      if (best && cost < Math.max(.5, (item.slack ?? 0) * best[3].w * best[3].h) && putOutside()) continue;
     }
     if (!item.force && within(true)) continue;
-    if (item.force) putOutside();
+    // En visores estrechos (1280×720, 1180×820 al 40 %), las versiones (v0..v3.0, CRASH) muestran su sigla sobre la
+    // figura si no pisa otro rótulo
+    if (item.badge) {
+      const brief = [...item.variants].reverse().find(v => v.brief) ?? item.variants.at(-1);
+      const b = brief && outside({ text: brief.text }, px, own, Infinity);
+      if (b) {
+        const tries = [[cx, cy], [cx, cy - h / 2 - b.h / 2 - 2], [cx, cy + h / 2 + b.h / 2 + 2]];
+        const spot = tries.find(([x, y]) => !hitsPlaced(boxAt(x, y, b, 1, 1)));
+        if (spot && put(b, spot[0], spot[1], boxAt(spot[0], spot[1], b, 1, 1), false)) continue;
+      }
+    }
+    if (item.force && best) putOutside();
   }
   return out;
 }

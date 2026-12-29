@@ -42,7 +42,7 @@ for (const n of graph.nodes) {
   <pattern id="nav-circuit-grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#789f7840"/></pattern>
   <marker id="nav-circuit-arrow" viewBox="0 0 7 7" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L7 3.5L0 7Z" fill="context-stroke"/></marker>
  </defs>
- <text id="circuit-label" class="nav-circuit-label" aria-hidden="true" text-anchor="middle"></text>
+ <text id="circuit-label" class="nav-circuit-label" aria-hidden="true" text-anchor="middle" paint-order="stroke"></text>
  <g id="circuit-drawer" role="button" tabindex="0"><rect rx="12" fill="#1b2b29"/></g>
  {Array.from(shapes.values(), ({id,w,h,path,shape,rx}) => <g id={id} role="button" tabindex="-1" data-shape={shape}>
   {path ? <path d={path} class="nav-node-shape" transform={shape === 'hull' ? `translate(${-hullBox().minX} ${-hullBox().minY})` : undefined}/> : <rect width={w} height={h} rx={rx} class="nav-node-shape"/>}

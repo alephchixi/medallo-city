@@ -1,226 +1,69 @@
-/* La ficha, los tres repartos de la pantalla, los divisores y la salida que se pliega. */
+/* Escala tipográfica en rem * --u, fichas, repartos, Partes y teclado virtual. */
 
-/* 1 · la ficha: una sola escala de tres medidas (texto, detalle y nota), que en Leer y en pantallas grandes crece entera */
-.machine-console .sp-reading { --f-text: 14px; --f-side: 13px; --f-note: 12px; }
-.machine-console[data-share="leer"] .sp-reading { --f-text: 16px; --f-side: 14px; --f-note: 13px; }
-@media (min-width: 1800px) and (min-height: 950px) { .machine-console.machine-console .sp-reading { --f-text: calc(16px * var(--u)); --f-side: calc(14px * var(--u)); --f-note: calc(12px * var(--u)); } }
-.machine-console .sp-reading-scroll :is(p, article) { font-size: var(--f-text); }
-.machine-console .sp-reading #sp-support { margin-top: 14px; }
-.machine-console .sp-reading .sp-notice p { font-size: var(--f-side); }
-.machine-console .sp-reading #sp-support p { margin: .5em 0; font: var(--f-text)/1.6 var(--font-sans); color: var(--c-text); max-width: 68ch; overflow-wrap: anywhere; }
-.machine-console .sp-reading #sp-support h3 { display: flex; align-items: center; gap: 10px; margin: 26px 0 8px; font: 600 var(--f-text)/1.3 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--pilot, var(--c-brass-hi)); scroll-margin-top: 8px; }
-.machine-console .sp-reading #sp-support h3::after { content: ""; flex: 1; border-top: 1px solid var(--rule, var(--c-line)); }
-.machine-console .sp-reading #sp-support h3:focus { outline: 0; }
-.machine-console .sp-reading #sp-support h3:focus-visible { outline: 2px solid var(--pilot, var(--c-brass-hi)); outline-offset: 3px; }
-.machine-console .sp-reading #sp-support h4 { margin: 14px 0 2px; font: 600 var(--f-note)/1.4 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--c-dim); }
-.machine-console .sp-reading #sp-support small,
-.vm-record :is(.fi-place, .fi-claim, .fi-tie) small { font: var(--f-note, 12px)/1.4 var(--font-sans); color: var(--c-dim); }
-.machine-console .sp-reading #sp-support a { display: inline; margin: 0; color: var(--ink, #b7d6b6); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: .2em; }
-.machine-console .sp-reading #sp-support a:hover { text-decoration-color: currentColor; }
-.machine-console .sp-reading #sp-support .fi-place p { margin: .2em 0; font-size: var(--f-side, 13px); line-height: 1.5; }
-.machine-console .sp-reading #sp-support .fi-place small::after { content: "\00a0"; }
-.machine-console .sp-reading #sp-support .fi-note { margin-top: 0; font-size: var(--f-note); color: var(--c-dim); }
-.machine-console .sp-reading #sp-support .fi-claim { padding: 8px 0 8px 14px; border-left: 2px solid var(--rule, var(--c-line)); }
-.machine-console .sp-reading #sp-support .fi-claim + .fi-claim { margin-top: 6px; }
-.machine-console .sp-reading #sp-support .fi-claim p { margin: 0; }
-.machine-console .sp-reading #sp-support .fi-cite, .vm-record .fi-cite { margin: 3px 0 0; font-size: var(--f-side, 13px); line-height: 1.5; color: var(--c-dim); }
-.machine-console .sp-reading #sp-support .fi-tie { margin: 10px 0; }
-.machine-console .sp-reading #sp-support .fi-tie p { margin: 0; }
-.machine-console .sp-reading #sp-support .fi-tie a { font-weight: 600; }
-.machine-console .sp-reading #sp-support .fi-tie small { font-size: var(--f-side, 13px); }
-.machine-console .sp-reading #sp-support .fi-tie span { color: var(--c-dim); font-size: var(--f-side, 13px); }
-.machine-console .sp-reading #sp-support .fi-tie p + p { font-size: var(--f-side, 13px); line-height: 1.55; }
-.vm-record .fi-place p, .vm-record .fi-claim p, .vm-record .fi-tie p { margin: .25em 0; }
+.sp-reading { --f-text: calc(.9334rem * var(--u)); --f-side: var(--t-l); --f-note: var(--t-m); }
+[data-share="leer"] .sp-reading { --f-text: calc(1.0667rem * var(--u)); --f-side: calc(.9334rem * var(--u)); --f-note: var(--t-l); }
+.sp-reading-scroll :is(p, article) { font-size: var(--f-text); }
+.sp-reading .sp-notice p { font-size: var(--f-side); }
+
+#sp-support { margin-top: 14px;
+  & p { margin: .5em 0; font: var(--f-text)/1.6 var(--font-sans); max-width: 68ch; overflow-wrap: anywhere; }
+  & h3 { display: flex; align-items: center; gap: 10px; margin: 26px 0 8px; font: 600 var(--f-text)/1.3 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--pilot); scroll-margin-top: 8px;
+    &::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+    &:focus { outline: 0; } &:focus-visible { outline: 2px solid var(--pilot); outline-offset: 3px; }
+  }
+  & h4 { margin: 14px 0 2px; font: 600 var(--f-note)/1.4 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--c-dim); }
+  & small { font: var(--f-note)/1.4 var(--font-sans); color: var(--c-dim); }
+  & a { display: inline; color: var(--pilot); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: .2em; &:hover { text-decoration-color: currentColor; } }
+  & .fi-place { & p { margin: .2em 0; font-size: var(--f-side); line-height: 1.5; } & small::after { content: "\00a0"; } }
+  & .fi-note { margin-top: 0; font-size: var(--f-note); color: var(--c-dim); }
+  & .fi-claim { padding: 8px 0 8px 14px; border-left: 2px solid var(--rule); & + .fi-claim { margin-top: 6px; } & p { margin: 0; } }
+  & .fi-tie { margin: 10px 0; & p { margin: 0; } & a { font-weight: 600; } & :is(small, span, p + p) { font-size: var(--f-side); } & span { color: var(--c-dim); } & p + p { line-height: 1.55; } }
+}
+.vm-record :is(.fi-place, .fi-claim, .fi-tie) small { font: var(--f-note, var(--t-m))/1.4 var(--font-sans); color: var(--c-dim); }
+#sp-support .fi-cite, .vm-record .fi-cite { margin-top: 3px; font-size: var(--f-side, var(--t-l)); line-height: 1.5; color: var(--c-dim); }
+.vm-record :is(.fi-place, .fi-claim, .fi-tie) p { margin: .25em 0; }
 .vm-record :is(.fi-claim, .fi-tie) { margin-block: .7em; }
-.vm-record h5 { margin: .9em 0 .2em; font: 600 12px/1.4 var(--font-sans); color: var(--c-dim); }
-.fi-index { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
-.machine-console .fi-index button { min-height: 28px; padding: 3px 10px; border: 1px solid var(--rule, var(--c-line)); border-radius: 999px; background: transparent; color: var(--c-text); font: var(--f-note, 12px)/1.3 var(--font-sans); cursor: pointer; }
-.machine-console .fi-index button:hover { border-color: var(--pilot, var(--c-brass-hi)); color: var(--pilot, var(--c-brass-hi)); }
-.fi-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 26px 0 8px; padding-top: 12px; border-top: 1px solid var(--rule, var(--c-line)); font: var(--f-side, 13px)/1.6 var(--font-sans); }
-@media (pointer: coarse) { .machine-console .fi-index button { min-height: 40px; padding-inline: 14px; } .machine-console .sp-reading .fi-links a { min-height: 40px; align-content: center; } }
+.vm-record h5 { margin: .9em 0 .2em; font: 600 var(--t-m)/1.4 var(--font-sans); color: var(--c-dim); }
+.fi-index { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; & button { min-height: 28px; padding: 3px 10px; border: 1px solid var(--rule); border-radius: 999px; font: var(--f-note)/1.3 var(--font-sans); &:hover { border-color: var(--pilot); color: var(--pilot); } } }
+.fi-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 26px 0 8px; padding-top: 12px; border-top: 1px solid var(--rule); font: var(--f-side)/1.6 var(--font-sans); }
 
-/* 2 · la salida se pliega en una línea */
-.sp-stream-head .sp-stream-fold { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; min-height: 26px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
-.sp-stream-fold .ic { width: 14px; height: 14px; }
-.sp-stream-fold b { font-weight: 600; }
-.sp-stream-fold span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--c-text); }
-[data-folded] .sp-stream-fold .ic { transform: rotate(-90deg); }
+.sp-stream-head .sp-stream-fold { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; min-height: 26px; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left;
+  & .ic { width: 14px; height: 14px; } & b { font-weight: 600; } & span { flex: 1; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--c-text); }
+}
+[data-folded] { & .sp-stream-fold .ic { transform: rotate(-90deg); } & .sp-stream-head { border-bottom: 0; } }
 .sp-terminal-stream .nav-terminal-out-wrap[data-folded] { min-height: 0; flex: none; }
-[data-folded] .sp-stream-head { border-bottom: 0; }
-@media (pointer: coarse) { .sp-stream-head .sp-stream-fold { min-height: 40px; } }
 
-/* 3 · Leer, Mirar y Oír */
-.mc-share { display: inline-flex; gap: 0; margin-left: 6px; }
-.machine-console .mc-share .mc-key { width: auto; min-width: 0; padding: 0 10px; gap: 6px; text-transform: none; letter-spacing: 0; border-radius: 0; }
-.machine-console .mc-share .mc-key:first-child { border-radius: 6px 0 0 6px; }
-.machine-console .mc-share .mc-key:last-child { border-radius: 0 6px 6px 0; }
-.machine-console .mc-share .mc-key + .mc-key { margin-left: -1px; }
+.mc-share { display: inline-flex; margin-left: 6px;
+  & .mc-key { width: auto; min-width: 0; padding: 0 10px; gap: 6px; text-transform: none; letter-spacing: 0; border-radius: 0; &:first-child { border-radius: 6px 0 0 6px; } &:last-child { border-radius: 0 6px 6px 0; } & + .mc-key { margin-left: -1px; } }
+}
 .mc-divider { display: none; }
 
-@media (min-width: 1101px), (min-width: 651px) and (min-height: 501px), (min-width: 651px) and (orientation: portrait) {
-  .machine-console { --share-gap: clamp(8px, .7vw, 12px); --deck-own: clamp(212px, 32dvh, 520px); gap: var(--share-gap); grid-template-columns: minmax(0, var(--read, var(--read-own, 60%))) minmax(0, 1fr); }
-  .machine-console[data-share="oir"] { grid-template-rows: auto minmax(0, 1fr) minmax(0, var(--deck, var(--deck-own))); }
-  /* En una tableta de pie, la mitad para cada uno; con el 40 % el Circuito no podía decir sus nombres */
-  @media (max-width: 900px) and (orientation: portrait) {
-    .machine-console { --read-own: 50%; }
-    /* a media pantalla, el campo donde se busca vale más que el rótulo del prompt */
-    .machine-console[data-share="oir"] .sp-term-bar .nav-terminal-prompt label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-    .machine-console[data-share="oir"] .sp-term-bar .nav-terminal-prompt select { flex-basis: 96px; }
+.sp-kit { display: none; margin: 1.4rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--rule);
+  & p { margin-bottom: .8em; font: .9334rem/1.5 var(--font-sans); color: var(--c-dim); }
+  & ul { list-style: none; margin-bottom: 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0 18px; }
+  & li { display: flex; }
+  & button { flex: 1; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-content: start; gap: 1px 12px; padding: 10px 6px 12px; border-top: 1px solid var(--rule); font: .9334rem/1.4 var(--font-sans); text-align: left;
+    & .ic { grid-row: 1 / 3; width: 28px; height: 28px; margin-top: 1px; color: var(--pilot); }
+    &:hover { background: var(--wash); & b { color: var(--pilot); } }
+    &:focus-visible { outline: 2px solid var(--edge-light); outline-offset: -2px; }
   }
-  .machine-console:not([data-share="oir"]) { grid-template-rows: auto minmax(0, 1fr) auto; }
-  .machine-console[data-share="leer"] { grid-template-columns: minmax(0, var(--read, 68%)) minmax(0, 1fr); }
-  .machine-console[data-share="mirar"] { grid-template-columns: minmax(0, var(--read, 31%)) minmax(0, 1fr); }
-
-  @container (min-width: 561px) {
-    .machine-console[data-share="leer"] .sp-terminal-shell[data-explorer="open"] .sp-workspace { grid-template-columns: minmax(200px, 32%) minmax(0, 1fr); }
-    .machine-console[data-share="leer"] .sp-explorer .nav-terminal-tree { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
-  }
-  @container (min-width: 561px) and (max-width: 900px) { .machine-console[data-share="leer"] .sp-explorer .nav-terminal-tree { grid-template-columns: minmax(0, 1fr); } }
-
-  /* los divisores viven en la junta; el tirador se ve y el área que se toma es más ancha que él */
-  .mc-divider { display: grid; place-items: center; position: relative; z-index: 7; touch-action: none; }
-  .mc-divider::after { content: ""; border-radius: 99px; background: var(--lip, var(--c-line-2)); box-shadow: 0 0 0 1px #0008; transition: background .15s; }
-  .mc-divider:is(:hover, :focus-visible)::after, [data-dividing] .mc-divider:focus::after { background: var(--pilot, var(--c-brass-hi)); }
-  .mc-divider:focus { outline: 0; }
-  .mc-divider:focus-visible { outline: 2px solid var(--pilot, var(--c-brass-hi)); outline-offset: -5px; border-radius: 9px; }
-  .mc-divider[data-divider="read"] { grid-column: 2; grid-row: 2; justify-self: start; align-self: center; width: 20px; height: 90px; margin-left: calc(var(--share-gap) / -2 - 10px); cursor: col-resize; }
-  .mc-divider[data-divider="read"]::after { width: 5px; height: 46px; }
-  .mc-divider[data-divider="deck"] { grid-column: 1 / -1; grid-row: 3; align-self: start; height: 20px; margin-top: calc(var(--share-gap) / -2 - 10px); cursor: row-resize; justify-self: center; width: 180px; }
-  .mc-divider[data-divider="deck"]::after { width: 46px; height: 5px; }
-  .machine-console:not([data-share="oir"]) .mc-divider[data-divider="deck"] { display: none; }
-  .scene-expanded .mc-divider { display: none; }
-  [data-dividing] :is(iframe, canvas) { pointer-events: none; }
-
-  /* Plegado, el Decodificador es una barra: qué suena, el transporte, cuánto falta y cómo volver a abrirlo. */
+  & b { font: 600 .9334rem/1.3 var(--font-mono); color: var(--ink); }
+  & a { color: var(--pilot); }
 }
-@media (min-width: 651px) and (max-width: 900px) { .machine-console { --deck-own: clamp(250px, 40dvh, 520px); } }
-@media (min-width: 651px) and (max-height: 700px) { .machine-console { --share-gap: 7px; --deck-own: clamp(172px, 29dvh, 212px); } }
-@media (min-width: 651px) and (max-width: 900px) and (min-height: 501px) and (max-height: 700px) { .machine-console { --deck-own: clamp(196px, 32dvh, 224px); } }
-/* en una tableta de pie, leer y mirar se reparten el alto, no el ancho */
-@media (min-width: 651px) and (max-width: 900px) and (min-height: 701px) {
-  .machine-console:is([data-share="leer"], [data-share="mirar"]) { grid-template-columns: minmax(0, 1fr); }
-  .machine-console[data-share="leer"] { grid-template-rows: auto minmax(0, 1fr) minmax(0, 30dvh) auto; }
-  .machine-console[data-share="mirar"] { grid-template-rows: auto minmax(0, 32dvh) minmax(0, 1fr) auto; }
-  .machine-console:is([data-share="leer"], [data-share="mirar"]) .sp-scene { grid-column: 1; grid-row: 3; }
-  .machine-console:is([data-share="leer"], [data-share="mirar"]) .mc-divider { display: none; }
-}
-@media (max-width: 1020px) { .mc-share .mc-key span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 650px), (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) {
-  .mc-share, .machine-console .sp-read-expand { display: none; }
-}
-/* Visor muy angosto (tableta de pie, reparto Oír): los tres nombres caben enteros con la letra mínima */
-@container (max-width: 215px) {
-  .machine-console .mc-modes { gap: 1px; padding: 1px; }
-  .machine-console .mc-modes a { padding: 0 1px; letter-spacing: -.5px; }
-}
-
-/* En la primera lectura y en Inicio */
-.sp-kit { display: none; margin: 1.6rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
 .sp-reading:is([data-home]:not([data-file]), [data-entry][data-reading="init-ana-metellinum"]:not([data-decoded="2"], [data-file])) .sp-kit { display: block; }
-.machine-console .sp-reading .sp-kit h2 { margin: 0 0 4px; font: 600 1.15rem/1.25 var(--font-condensed); letter-spacing: 0; color: var(--ink); }
-.sp-kit p { margin: 0 0 .8em; font: 14px/1.5 var(--font-sans); color: var(--c-dim); }
-.sp-kit ul { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0 18px; }
-.sp-kit li { display: flex; }
-.machine-console .sp-kit button { flex: 1; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-content: start; gap: 1px 12px; padding: 10px 6px 12px; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: var(--c-text); font: 14px/1.4 var(--font-sans); text-align: left; cursor: pointer; }
-.sp-kit button .ic { grid-row: 1 / 3; width: 28px; height: 28px; margin-top: 1px; color: var(--pilot); }
-.sp-kit b { font: 600 14px/1.3 var(--font-mono); color: var(--ink); }
-.machine-console .sp-kit button:hover { background: var(--wash); }
-.machine-console .sp-kit button:hover b { color: var(--pilot); }
-.sp-kit button:focus-visible { outline: 2px solid var(--edge-light); outline-offset: -2px; }
-.sp-kit a { color: var(--pilot); }
+.sp-reading .sp-kit h2 { margin-bottom: 4px; font: 600 1.15rem/1.25 var(--font-condensed); letter-spacing: 0; color: var(--ink); }
 
-@media (max-width: 650px), (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) {
-  .machine-console[data-tab="visor"][data-sheet]:not(.scene-expanded) .sp-reader-module { display: flex; }
-  [data-tab="visor"][data-sheet] .sp-reading { display: flex; flex-direction: column; overflow: hidden; }
-  [data-tab="visor"][data-sheet] .sp-reading > .sp-terminal-shell { flex: 1 1 0; min-height: 0; height: auto; }
-  [data-tab="visor"][data-sheet] .sp-peek { flex: none; position: relative; display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 7px 6px 3px 12px; border-bottom: 1px solid var(--rule); background: var(--recess); touch-action: none; cursor: grab; }
-  .sp-peek::before { content: ''; position: absolute; left: 50%; top: 4px; width: 40px; height: 4px; margin-left: -20px; border-radius: 9px; background: var(--lip); }
-  .sp-peek p { flex: 1; min-width: 0; margin: 0; font: 600 15px/1.25 var(--font-sans); color: var(--ink); }
-  .sp-peek p b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; overflow-wrap: anywhere; }
-  .sp-peek p span { display: none; }
-  .sp-peek[data-open="false"] b { font: 400 12px/1.3 var(--font-mono); letter-spacing: .06em; color: var(--c-dim); }
-  .machine-console .sp-peek .mc-key { --key: 44px; flex: none; min-width: 44px; padding-inline: 11px; font: 600 12px/1 var(--font-mono); letter-spacing: 0; text-transform: none; }
-  [data-tab="visor"][data-sheet] :is(.sp-term-bar, .sp-terminal-shell > :is(.nav-terminal-out, .mc-filters)) { display: none !important; }
-  [data-tab="visor"][data-sheet] :is(.sp-reading .mc-section-heading, #sp-condition-play, #sp-full, .sp-view .nav-mode-status) { display: none; }
+[data-tab][data-keyboard] { position: fixed; inset: var(--vvt, 0px) 0 auto; z-index: 60; display: flex; flex-direction: column; height: var(--vvh); min-height: 0; padding-block: 8px; }
+[data-keyboard] {
+  & :is(.mc-head, .mc-tabs, .mc-now-line, .mc-visor-bar, .sp-peek, .mc-explain-on, .sp-term-bar .mc-title, .sp-term-actions, .sp-explorer :is(.nav-terminal-tree, .nav-terminal-groups), .nav-terminal-intro, .mc-tb-keys, [data-explorer="open"] .sp-reading-pane) { display: none !important; }
+  &[data-tab="lector"] .sp-reader-module, &[data-tab="visor"] .sp-scene { flex: 1 1 0; min-height: 0; }
+  &[data-tab="visor"] .sp-reader-module { display: none; }
+  & [data-explorer="open"] .sp-workspace { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  & [data-explorer="open"] .sp-explorer { max-height: none; height: auto; }
+  & .mc-toolbar { position: static; & .mc-pop { position: absolute; inset: 0; width: auto; max-height: none; } }
+  & .sp-scene { position: relative; }
 }
-@media (max-width: 650px) {
-  .machine-console[data-tab="visor"][data-sheet]:not(.scene-expanded) .sp-scene { flex: 1 1 0; min-height: 190px; }
-  .machine-console[data-tab="visor"][data-sheet] .sp-reader-module { order: 9; flex: 0 0 38dvh; min-height: 0; }
-}
-@media (max-width: 370px), (max-width: 700px) and (max-height: 500px) and (orientation: landscape) { .machine-console[data-tab] .mc-tabs button { flex: 1 1 auto; padding: 0 3px; letter-spacing: 0; } }
-@media (max-width: 370px) { .sp-peek .mc-own-signal span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 650px) and (max-height: 700px) {
-  /* una pantalla baja: con la hoja abierta, los mandos del Visor esperan a que se cierre */
-  .machine-console[data-tab="visor"][data-sheet]:not(.scene-expanded) .sp-scene { min-height: 150px; }
-  .machine-console[data-tab="visor"][data-sheet] .sp-reader-module { flex-basis: 35dvh; }
-  .machine-console[data-tab="visor"][data-sheet] .mc-toolbar { display: none; }
-}
-@media (min-width: 501px) and (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) {
-  .machine-console[data-tab="visor"][data-sheet]:not(.scene-expanded) .sp-scene { grid-column: 1; }
-  .machine-console[data-tab="visor"][data-sheet]:not(.scene-expanded) .sp-reader-module { grid-column: 2; }
-  .machine-console[data-tab="visor"][data-sheet] :is(.mc-visor-bar .mc-section-play, .mc-toolbar) { display: none; }
-  .machine-console[data-tab="visor"][data-sheet] .mc-visor-bar { grid-column: 1 / -1; }
-}
-
-/* Cada mando del Visor dice su nombre, en filas parejas */
-@media (pointer: coarse) and (min-height: 501px) {
-  .machine-console .mc-tb-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 3px; padding: 5px 6px 6px; }
-  .machine-console[data-nav-mode="machine"] .mc-tb-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .machine-console :is(.mc-tb-pops, .mc-toolbar .sp-tools, .mc-toolbar .mc-group) { display: contents; }
-  .machine-console .mc-tb-keys .mc-key { flex-direction: column; gap: 4px; width: auto; min-width: 0; height: 44px; margin: 0; padding: 0; border-radius: var(--r-2); }
-  .machine-console .mc-tb-keys .mc-key .ic { display: block !important; }
-  .machine-console .mc-tb-keys .mc-key > span { display: none; }
-  @container (min-width: 325px) {
-    .machine-console .mc-tb-keys .mc-key { height: 50px; }
-    .machine-console .mc-tb-keys .mc-key > span { display: block !important; color: inherit; font: 500 11px/1 var(--font-condensed); letter-spacing: -.01em; text-transform: none; }
-  }
-  @container (min-width: 700px) {
-    .machine-console[data-nav-mode="machine"] .mc-tb-keys { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  }
-}
-@media (pointer: coarse) and (min-height: 501px) and (max-height: 800px) {
-  /* una tableta acostada: las dos filas de Maquinaria ceden alto a la máquina */
-  .machine-console[data-nav-mode="machine"] .mc-tb-keys { gap: 3px; padding-block: 3px; }
-  .machine-console[data-nav-mode="machine"] .mc-tb-keys .mc-key { height: 44px !important; gap: 2px; }
-}
-/* una tableta de pie, con el Visor angosto y alto: cuatro por fila, con su nombre */
-@media (pointer: coarse) and (min-height: 900px) and (min-width: 651px) {
-  @container (max-width: 324px) {
-    .machine-console .mc-tb-keys, .machine-console[data-nav-mode="machine"] .mc-tb-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .machine-console .mc-tb-keys .mc-key { height: 50px; }
-    .machine-console .mc-tb-keys .mc-key > span { display: block !important; color: inherit; font: 500 11px/1 var(--font-condensed); letter-spacing: -.01em; text-transform: none; }
-  }
-}
-/* con el dedo: 44 px, y letra de 16 px donde se escribe, para que el teléfono no acerque la página al tocar el campo */
-@media (pointer: coarse) {
-  .machine-console .mc-modes a { min-height: 44px; }
-  .machine-console .mc-visor-bar #sp-visor-play { min-width: 44px; min-height: 44px; }
-  .machine-console .sp-term-bar :is(.sp-tree-toggle, .sp-read-expand) { min-width: 44px; }
-  .machine-console .sp-term-bar .nav-terminal-prompt { flex-wrap: nowrap; }
-  @container (max-width: 640px) { .machine-console .sp-term-bar .sp-tree-toggle span { display: none; } }
-  .machine-console .sp-term-bar .nav-terminal-prompt :is(input, select, button) { height: 44px; min-height: 44px; }
-  .machine-console :is(.nav-terminal-prompt, .mc-pop) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select) { font-size: 16px; }
-  .machine-console :is(.sp-notice, .sp-reading-scroll) .mc-key { --key: 44px; min-height: 44px; }
-  .machine-console .sp-reading-scroll .mc-section-play { min-width: 44px; }
-  .machine-console .nav-git-order button { min-height: 44px; }
-}
-/* con la letra agrandada desde el equipo, los rótulos se recortan dentro de su tecla y no se montan unos sobre otros */
-.machine-console :is(.mc-tabs button, .mc-modes a, .mc-modes a > span, .mc-dec-tabs button, .mc-tb-keys .mc-key > span) { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* con el teclado abierto: el campo y lo que encuentra ocupan todo lo que queda a la vista */
-.machine-console[data-tab][data-keyboard] { position: fixed; inset: var(--vvt, 0px) 0 auto; z-index: 60; display: flex; flex-direction: column; height: var(--vvh); min-height: 0; margin: 0; padding-block: 8px; }
-.machine-console[data-keyboard] :is(.mc-head, .mc-tabs, .mc-now-line, .mc-visor-bar, .sp-peek) { display: none !important; }
-.machine-console[data-tab="lector"][data-keyboard] .sp-reader-module, .machine-console[data-tab="visor"][data-keyboard] .sp-scene { flex: 1 1 0; min-height: 0; }
-.machine-console[data-tab="visor"][data-keyboard] .sp-reader-module { display: none; }
-.machine-console[data-keyboard] :is(.sp-term-bar .mc-title, .sp-term-actions, .sp-explorer .nav-terminal-tree, .nav-terminal-intro, .mc-tb-keys, [data-explorer="open"] .sp-reading-pane) { display: none !important; }
-.machine-console[data-keyboard] [data-explorer="open"] .sp-workspace { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-.machine-console[data-keyboard] [data-explorer="open"] .sp-explorer { max-height: none; height: auto; }
-.machine-console[data-keyboard] .mc-toolbar { position: static; }
-.machine-console[data-keyboard] .sp-scene { position: relative; }
-.machine-console[data-keyboard] .mc-toolbar .mc-pop { position: absolute; inset: 0; width: auto; max-height: none; }
-/* sin JavaScript nada se toca: las partes se leen en /lectura/ y el Decodificador queda a la vista */
 @media (scripting: none) {
-  #sp-kit, .machine-console .mc-decoder :is(.mc-dec-now > :not(.mc-col-head), .mc-speakers) { display: none !important; }
-  .machine-console .mc-static-links { padding: 10px 14px; border-radius: 4px; background: var(--glass); color: var(--ink); }
-  .machine-console .mc-static-links a { color: var(--pilot); }
+  #sp-kit, .mc-decoder :is(.mc-dec-now > :not(.mc-col-head), .mc-speakers) { display: none !important; }
+  .mc-static-links { padding: 10px 14px; border-radius: 4px; background: var(--glass); color: var(--ink); & a { color: var(--pilot); } }
 }

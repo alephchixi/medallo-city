@@ -4,6 +4,7 @@ import { defaultRepository } from '../../graph/repository';
 import { terminalEntries } from '../../graph/terminal';
 import LOG from '../../texts/metodo/log-de-reversa.md?raw';
 import { LISTENING_SOURCES, EMBED_SOURCES, LEGACY_EMBED_REFS } from '../../domain/listening';
+import { VERSION_SECONDS } from '../../domain/version-tracks';
 
 import { versionFolios, versionTargets, versions } from '../../data/lector/versiones';
 
@@ -18,7 +19,7 @@ export const GET = () => {
   }
   return Response.json({
     ...rules,
-    sources: { ...Object.fromEntries(Object.entries(rules.sources as Record<string, { recording: string; verified: boolean }>).filter(([, medium]) => !['r-uray', 'r-pensando', 'r-real-mundo', 'r-ciudad-futura'].includes(medium.recording))), ...Object.fromEntries(versionFolios.map(({ id, track }) =>
+    sources: { ...Object.fromEntries(Object.entries(rules.sources as Record<string, { recording: string; verified: boolean }>).filter(([, medium]) => !['r-uray', 'r-pensando', 'r-real-mundo', 'r-ciudad-futura', 'r-miseria'].includes(medium.recording))), ...Object.fromEntries(versionFolios.map(({ id, track }) =>
       [track.id, { recording: id, verified: true }])) },
     targets: versionTargets,
     versionNames: Object.fromEntries(Object.entries(versions).map(([id, v]) => [id, v.title])),
@@ -26,7 +27,7 @@ export const GET = () => {
     fragments: [
       ...activePilot
         .map(f => ({ ...f, alternatives: f.alternatives.map((route: { recording: string; seconds: number }[]) =>
-          route.map(r => r.recording === 'r-uray' ? { recording: 'version-balvin-primavera', seconds: r.seconds } : r)),
+          route.map(r => r.recording === 'r-uray' ? { recording: 'version-balvin-primavera', seconds: VERSION_SECONDS } : r)),
           references: f.mode === 'data' ? sourceFiles(f.document) : undefined })),
       ...versionFolios.map(({ track, section, ...f }) => ({ ...f, source: track.id })),
     ],

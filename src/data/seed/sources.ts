@@ -32,7 +32,7 @@ export const SEED_SOURCES: SourceRecord[] = [
   "repository": "La Valija de Fuego Editorial",
   "locator": "p. 10 y «El rizoma punk», pp. 19–21 impresas; cubierta y créditos de la copia; ISBN 978-958-48-6250-1",
   "url": "https://www.profitecnicas.com/libro/mala-hierba_179087",
-  "notes": "La Valija de Fuego, no Tercer Mundo. Autoría, editorial y pp. 19–21 en la copia digital; título completo e ISBN en cubierta y créditos. La obra es una fuente de la máquina, no un alias del crash Mierdallo. La ficha comercial de Profitécnicas da 2019 para el ISBN 978-958-48-6250-1; el escaneo dice «año 35 era Orwell», sin conversión calendárica propia. El año procede de esa ficha comercial, no de un colofón fechado. El apoyo se limita a la interpretación de Bravo; no incorpora como interlocutores independientes a los autores que él cita. p. 10."
+  "notes": "La Valija de Fuego, no Tercer Mundo. Autoría, editorial y pp. 19–21 en la copia digital; título completo e ISBN en cubierta y créditos. La obra es una fuente de la máquina, no un alias del crash Mierdallo. La ficha de Profitécnicas atribuye 2019 al ISBN 978-958-48-6250-1; el escaneo dice «año 35 era Orwell», sin conversión calendárica propia. El año procede de esa ficha comercial, no de un colofón fechado. El apoyo se limita a la interpretación de Bravo; no incorpora como interlocutores independientes a los autores que él cita. p. 10."
  },
  {
   "id": "castaneda-henao-lectura-critica-2014",
@@ -1130,9 +1130,10 @@ export const SEED_SOURCES: SourceRecord[] = [
  {
   "id": "isc2-wiki-006",
   "kind": "academic",
-  "title": "De caminos y autopistas: Historia de la infraestructura vial en Antioquia",
+  "title": "Análisis histórico del desarrollo vial en Antioquia",
   "author": "Jorge Andrés Suárez Quirós, capítulo en Álvarez Morales et al.",
   "year": 2014,
+  "repository": "En Álvarez Morales et al., De caminos y autopistas: Historia de la infraestructura vial en Antioquia",
   "locator": "Capítulo Análisis histórico del desarrollo vial en Antioquia; p. 103 (PDF 129)",
   "notes": "El alcance se limita a los pasajes y datos consignados. La fecha de edición no fecha por sí sola la configuración urbana."
  },
@@ -1148,7 +1149,7 @@ export const SEED_SOURCES: SourceRecord[] = [
  {
   "id": "isc2-rivera2015",
   "kind": "book",
-  "title": "Rivera Cusicanqui, S. (2015). Sociología de la imagen: Miradas ch’ixi desde la historia andina. Tinta Limón.",
+  "title": "Sociología de la imagen: Miradas ch’ixi desde la historia andina",
   "author": "Silvia Rivera Cusicanqui",
   "year": 2015,
   "repository": "Tinta Limón",
@@ -1158,17 +1159,17 @@ export const SEED_SOURCES: SourceRecord[] = [
  {
   "id": "isc2-potosi",
   "kind": "book",
-  "title": "Nina Huarcacho, F. (2010). Glosario. En S. Rivera Cusicanqui y El Colectivo, Principio Potosí Reverso (pp. 153–156). Museo Nacional Centro de Arte Reina Sofía.",
+  "title": "Glosario",
   "author": "Filomena Nina Huarcacho",
   "year": 2010,
-  "repository": "Museo Nacional Centro de Arte Reina Sofía",
+  "repository": "En S. Rivera Cusicanqui y El Colectivo, Principio Potosí Reverso (pp. 153–156). Museo Nacional Centro de Arte Reina Sofía",
   "locator": "pp. 153, 154, 155",
   "notes": "Pasajes localizados; las páginas citadas delimitan el alcance. El alcance se limita a los pasajes y datos consignados. La fecha de edición no fecha por sí sola la configuración urbana."
  },
  {
   "id": "isc2-stack",
   "kind": "book",
-  "title": "Bratton, B. H. (2016). The Stack: On software and sovereignty. MIT Press.",
+  "title": "The Stack: On software and sovereignty",
   "author": "Benjamin H. Bratton",
   "year": 2016,
   "repository": "MIT Press",
@@ -1179,20 +1180,20 @@ export const SEED_SOURCES: SourceRecord[] = [
  {
   "id": "r3-rivera-formula-trinitaria",
   "kind": "book",
-  "title": "Rivera Cusicanqui, S. (2010). La fórmula trinitaria. La muerte andina. En S. Rivera Cusicanqui y El Colectivo, Principio Potosí reverso (pp. 139–150). Museo Nacional Centro de Arte Reina Sofía.",
+  "title": "La fórmula trinitaria. La muerte andina",
   "author": "Silvia Rivera Cusicanqui",
   "year": 2010,
-  "repository": "Museo Nacional Centro de Arte Reina Sofía",
+  "repository": "En S. Rivera Cusicanqui y El Colectivo, Principio Potosí reverso (pp. 139–150). Museo Nacional Centro de Arte Reina Sofía",
   "locator": "p. 140",
   "notes": "p. 140 (PDF 20); autoría y extensión según el índice impreso (PDF 80). El alcance se limita al pasaje indicado."
  },
  {
   "id": "r4-elcolombiano-2017-escudo",
   "kind": "press",
-  "title": "Restrepo, V. (2017, 6 de abril). Maluma cantó «Cuatro babys» en entrega del escudo de oro de Antioquia. El Colombiano.",
+  "title": "Maluma cantó «Cuatro babys» en entrega del escudo de oro de Antioquia",
   "author": "Vanesa Restrepo",
   "year": 2017,
-  "repository": "El Colombiano",
+  "repository": "El Colombiano (6 de abril de 2017)",
   "locator": "fecha y párrafo de entrada",
   "url": "https://www.elcolombiano.com/cultura/musica/maluma-recibio-el-escudo-de-oro-de-antioquia-KN6285936",
   "notes": "El pasaje de entrada se relee en la captura."
@@ -1200,20 +1201,20 @@ export const SEED_SOURCES: SourceRecord[] = [
  {
   "id": "r4-eltiempo-2020-medallo-video",
   "kind": "press",
-  "title": "El Tiempo. (2020, 24 de diciembre). Maluma estrena su video de «Medallo City» el 24 de diciembre durante Navidad. El Tiempo.",
+  "title": "Maluma estrena su video de «Medallo City» el 24 de diciembre durante Navidad",
   "author": "El Tiempo",
   "year": 2020,
-  "repository": "El Tiempo",
+  "repository": "El Tiempo (24 de diciembre de 2020)",
   "locator": "párrafo de entrada",
   "url": "https://www.eltiempo.com/cultura/maluma-estrena-su-video-de-medallo-city-el-24-de-diciembre-durante-navidad-556917"
  },
  {
   "id": "r4-elespectador-2010-hp",
   "kind": "press",
-  "title": "El Espectador. (2010, 13 de julio). Hewlett Packard llega a Medellín. El Espectador.",
+  "title": "Hewlett Packard llega a Medellín",
   "author": "El Espectador",
   "year": 2010,
-  "repository": "El Espectador",
+  "repository": "El Espectador (13 de julio de 2010)",
   "locator": "párrafos de entrada y sobre Ruta N",
   "url": "https://www.elespectador.com/economia/hewlett-packard-llega-a-medellin-article-213257/",
   "notes": "La cifra de empleos de la nota no se usa."
@@ -1221,10 +1222,10 @@ export const SEED_SOURCES: SourceRecord[] = [
  {
   "id": "r4-acto-legislativo-01-2021",
   "kind": "document",
-  "title": "Acto Legislativo 01 de 2021. (2021, 14 de julio). Por el cual se otorga la calidad de Distrito Especial de Ciencia, Tecnología e Innovación a la ciudad de Medellín y se dictan otras disposiciones. Congreso de la República de Colombia.",
+  "title": "Acto Legislativo 01 de 2021, por el cual se otorga la calidad de Distrito Especial de Ciencia, Tecnología e Innovación a la ciudad de Medellín y se dictan otras disposiciones",
   "author": "Congreso de la República de Colombia",
   "year": 2021,
-  "repository": "Función Pública, Gestor Normativo",
+  "repository": "Función Pública, Gestor Normativo (14 de julio de 2021)",
   "locator": "art. 1; fecha de expedición",
   "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=167388",
   "notes": "Gestor Normativo de Función Pública."
@@ -1232,20 +1233,20 @@ export const SEED_SOURCES: SourceRecord[] = [
  {
   "id": "r4-alcaldia-2024-tacita",
   "kind": "document",
-  "title": "Alcaldía de Medellín. (2024, 18 de enero). Distrito avanza en apuesta para que Medellín sea de nuevo la Tacita de Plata [Noticia].",
+  "title": "Distrito avanza en apuesta para que Medellín sea de nuevo la Tacita de Plata",
   "author": "Alcaldía de Medellín",
   "year": 2024,
-  "repository": "Alcaldía de Medellín",
+  "repository": "Alcaldía de Medellín (noticia, 18 de enero de 2024)",
   "locator": "título y párrafo de invitación",
   "url": "https://www.medellin.gov.co/es/sala-de-prensa/noticias/el-distrito-avanza-en-su-apuesta-para-que-medellin-sea-de-nuevo-la-tacita-de-plata/"
  },
  {
   "id": "r4-aci-2025-licenciamiento",
   "kind": "document",
-  "title": "ACI Medellín. (2025, 2 de diciembre). «Medellín, aquí todo florece»: la marca de ciudad se posiciona ante el mundo.",
+  "title": "«Medellín, aquí todo florece»: la marca de ciudad se posiciona ante el mundo",
   "author": "Agencia de Cooperación e Inversión de Medellín y el Área Metropolitana",
   "year": 2025,
-  "repository": "ACI Medellín",
+  "repository": "ACI Medellín (2 de diciembre de 2025)",
   "locator": "entradilla y párrafo sobre el licenciamiento",
   "url": "https://acimedellin.org/medellin-aqui-todo-florece-la-marca-de-ciudad-se-posiciona-ante-el-mundo/",
   "notes": "No hay respaldo de un registro marcario ante la SIC."
@@ -1253,10 +1254,10 @@ export const SEED_SOURCES: SourceRecord[] = [
  {
   "id": "r5-arango-medellin-a-solas",
   "kind": "document",
-  "title": "Arango, G. (2016). Medellín a solas contigo [Transcripción web de Obra negra, Fondo Editorial Universidad EAFIT]. GonzaloArango.com.",
+  "title": "Medellín a solas contigo",
   "author": "Gonzalo Arango",
   "year": 2016,
-  "repository": "GonzaloArango.com",
+  "repository": "GonzaloArango.com (transcripción web de Obra negra, Fondo Editorial Universidad EAFIT)",
   "locator": "párrafos que comienzan «Esto no estaría mal», «A veces apestas» y «Ni siquiera hay»",
   "url": "https://www.gonzaloarango.com/ideas/medellin.html",
   "notes": "Sin acreditación del folio impreso."
@@ -1264,20 +1265,20 @@ export const SEED_SOURCES: SourceRecord[] = [
  {
   "id": "r8-aleman-cristo-heterodoxo",
   "kind": "book",
-  "title": "Alemán Vargas, L. (2010). Un Cristo heterodoxo: evangelización y resistencia en una parroquia minera. En S. Rivera Cusicanqui y El Colectivo, Principio Potosí reverso (pp. 95–98). Museo Nacional Centro de Arte Reina Sofía.",
+  "title": "Un Cristo heterodoxo: evangelización y resistencia en una parroquia minera",
   "author": "Luís Alemán Vargas",
   "year": 2010,
-  "repository": "Museo Nacional Centro de Arte Reina Sofía",
+  "repository": "En S. Rivera Cusicanqui y El Colectivo, Principio Potosí reverso (pp. 95–98). Museo Nacional Centro de Arte Reina Sofía",
   "locator": "p. 97",
   "notes": "Autor de Principio Potosí reverso. Pasaje de la p. 97 (PDF 63); autoría y páginas según el índice impreso (PDF 80). El pasaje resume a Absi (2005, p. 83) y lo cita por mediación."
  },
  {
   "id": "r8-auza-rostros-festivos",
   "kind": "book",
-  "title": "Auza Aramayo, V. (2010). Los rostros festivos del infierno: el mundo andino que resistió a la colonización. En S. Rivera Cusicanqui y El Colectivo, Principio Potosí reverso (pp. 120–136). Museo Nacional Centro de Arte Reina Sofía.",
+  "title": "Los rostros festivos del infierno: el mundo andino que resistió a la colonización",
   "author": "Verónica Auza Aramayo",
   "year": 2010,
-  "repository": "Museo Nacional Centro de Arte Reina Sofía",
+  "repository": "En S. Rivera Cusicanqui y El Colectivo, Principio Potosí reverso (pp. 120–136). Museo Nacional Centro de Arte Reina Sofía",
   "locator": "p. 133",
   "notes": "Autora de Principio Potosí reverso. Pasaje de la p. 133 (PDF 27); autoría y páginas según el índice impreso (PDF 80). Se usan solo sus frases propias, no las de Bouysse-Cassagne y Harris, citados en la misma página."
  },
@@ -2488,20 +2489,20 @@ export const SEED_SOURCES: SourceRecord[] = [
  {
   "id": "u101-eltiempo-2017-biblioteca-espana",
   "kind": "press",
-  "title": "Ortiz Jiménez, J. D. (2017, 21 de enero). Al Parque Biblioteca España lo cubre un manto de incertidumbre. El Tiempo.",
+  "title": "Al Parque Biblioteca España lo cubre un manto de incertidumbre",
   "author": "Juan Diego Ortiz Jiménez",
   "year": 2017,
-  "repository": "El Tiempo",
+  "repository": "El Tiempo (21 de enero de 2017)",
   "locator": "párrafo sobre la inauguración: marzo de 2007, tres cajas",
   "url": "https://www.eltiempo.com/archivo/documento/CMS-16797755"
  },
  {
   "id": "u101-alcaldia-2021-biblioteca-espana",
   "kind": "press",
-  "title": "Alcaldía de Medellín. (2021, 29 de marzo). Con la rehabilitación de su biblioteca, renace la esperanza en la zona nororiental de Medellín. Alcaldía de Medellín.",
+  "title": "Con la rehabilitación de su biblioteca, renace la esperanza en la zona nororiental de Medellín",
   "author": "Alcaldía de Medellín",
   "year": 2021,
-  "repository": "Alcaldía de Medellín, sala de prensa",
+  "repository": "Alcaldía de Medellín, sala de prensa (29 de marzo de 2021)",
   "locator": "segundo párrafo: el 22 de marzo de 2007, con la presencia de los reyes de España",
   "url": "https://www.medellin.gov.co/es/sala-de-prensa/noticias/con-la-rehabilitacion-de-su-biblioteca-renace-la-esperanza-en-la-zona-nororiental-de-medellin/",
   "notes": "El Tiempo da solo el mes."

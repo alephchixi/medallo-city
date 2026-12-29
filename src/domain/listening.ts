@@ -5,7 +5,7 @@ import { EXPERIENCE_LOOPS, MACHINE_LOOP, loopFile, type WorldLoop } from './expe
 
 import { VERSION_TRACKS, VERSION_KEYS } from './version-tracks';
 import { CLIP_SHARE, LOOP_TURNS } from './listening-thresholds';
-import { playbackTrim } from './playback-levels';
+import { playbackCutTrim, playbackTrim } from './playback-levels';
 
 export type Provider = 'local' | 'media' | 'youtube';
 
@@ -24,6 +24,7 @@ export interface ListeningSource {
   year: string;
   cover?: string;
   trim?: number;
+  cutTrim?: number;
   version?: string;
   /** Página de origen, para los créditos. */
   page: string;
@@ -55,9 +56,9 @@ export const VOICE_SOURCES: ListeningSource[] = [
     page: '/metodo/#estatuto', rights: 'Sin licencia declarada.', seconds: 21.7
   },
   {
-    id: 'gonzalo', key: 'gonzalo', kind: 'clip', provider: 'local', ref: '/experiencia/intro/gonzalo-arango.mp3', title: 'Voz de Gonzalo Arango: «Mi vida»',
+    id: 'gonzalo', key: 'gonzalo', kind: 'clip', provider: 'youtube', ref: 'HMj7VAzPhcU', title: 'Voz de Gonzalo Arango: «Mi vida»',
     artist: 'Gonzalo Arango', release: 'Grabación de la HJCK publicada por Blu Radio', year: '—', cover: '/experiencia/intro/gonzalo-arango.webp',
-    page: '/metodo/#estatuto', rights: 'Sin licencia declarada.', seconds: 19.8
+    page: 'https://www.youtube.com/watch?v=HMj7VAzPhcU', rights: 'Reproductor oficial de la plataforma; la reproducción la sirve ella, con sus condiciones.', seconds: 19.8
   },
   {
     id: 'maluma-aviso', key: 'maluma-aviso', kind: 'clip', provider: 'local', ref: '/experiencia/intro/maluma-billboard.mp3', title: 'Info Music, FM Okey',
@@ -77,8 +78,8 @@ export const LEGACY_EMBED_REFS: Record<string, string[]> = {
 export const EMBED_SOURCES: ListeningSource[] = [
   ...VERSION_KEYS.flatMap(version => VERSION_TRACKS[version]
     .map(track => ({ cover: 'art' in track ? track.art : undefined, key: 'pista:' + track.id, kind: 'embed' as const, version, rights: OFFICIAL, ...track }))),
-  { ...fromLoop(MACHINE_LOOP), provider: 'media', ref: MACHINE_LOOP.source, cut: loopFile(MACHINE_LOOP.slug), cutFrom: MACHINE_LOOP.start, threshold: MACHINE_LOOP.seconds * LOOP_TURNS },
-  { ...VOICE_SOURCES[2], provider: 'media', ref: 'https://archive.org/download/MALUMABILLBOARD/MALUMABILLBOARD.mp3', cut: VOICE_SOURCES[2].ref, cutFrom: 11.8, threshold: VOICE_SOURCES[2].seconds! * CLIP_SHARE },
+  { ...fromLoop(MACHINE_LOOP), provider: 'media', ref: MACHINE_LOOP.source, cut: loopFile(MACHINE_LOOP.slug), cutFrom: MACHINE_LOOP.start, trim: playbackTrim.codigo, cutTrim: playbackCutTrim.codigo, threshold: MACHINE_LOOP.seconds * LOOP_TURNS },
+  { ...VOICE_SOURCES[2], provider: 'media', ref: 'https://archive.org/download/MALUMABILLBOARD/MALUMABILLBOARD.mp3', cut: VOICE_SOURCES[2].ref, cutFrom: 11.8, trim: playbackTrim['maluma-aviso'], cutTrim: playbackCutTrim['maluma-aviso'], threshold: VOICE_SOURCES[2].seconds! * CLIP_SHARE },
   // YouTube no deja reproducir la entrevista fuera de su sitio; suena el mismo pasaje, que ya se servía aquí
   {
     ...VOICE_SOURCES[0], id: 'debora-cara-a-cara', kind: 'embed', provider: 'media', title: 'Débora Arango en «Cara a Cara»', artist: 'Darío Arizmendi; Débora Arango',

@@ -72,7 +72,7 @@ export async function mountMachine3D(ctx) {
   let renderer,
     scene = DATA.scenes.espina,
     elapsed = 0,
-    paused = matchMedia("(prefers-reduced-motion:reduce)").matches,
+    paused = reduceMotion.matches,
     spinning = false,
     showRelations = true,
     visible = true,
@@ -80,16 +80,29 @@ export async function mountMachine3D(ctx) {
     last = 0,
     draws = 0,
     picked = getPicked();
+  // Medidas del lienzo cacheadas en ResizeObserver (sin leer layout dentro del rAF)
+  let cssWidth = 0, cssHeight = 0, canvasTop = 0;
+  const viewW = () => cssWidth || canvas.clientWidth || 1;
+  const viewH = () => cssHeight || canvas.clientHeight || 1;
+  const viewTop = () => (cssWidth ? canvasTop : canvas.offsetTop);
+  // Transición suave de iluminación solar (~250 ms) al cambiar de acabado
+  const solarTarget = () => ({ solarpunk: 1, rockola: 0.6 }[document.documentElement.dataset.acabado] ?? 0);
+  let solarNow = solarTarget(), solarFrom = solarNow, solarGoal = solarNow, solarAt = 0;
   function fallback(message) {
     sceneUnavailable(message + ".");
     canvas.hidden = true;
     renderer = {
-      setItems() {}, setOverlay() {}, setState() {}, setZones() {}, setShift() {}, setSpin() {}, draw() {}, pick() { return 0; }, visibility() { return null; }, dispose() {},
+      setItems() {}, setOverlay() {}, setState() {}, setZones() {}, setShift() {}, setSpin() {},
+      setDetail() {}, setFollowers() {}, setMounts() {}, setMotion() {}, setMarked() {},
+      setLight() {}, setLod() {}, setSize() {}, setSolar() {}, gpu() { return null; },
+      get probeLevel() { return 0; },
+      draw() {}, pick() { return 0; }, visibility() { return null; }, dispose() {},
       stats: () => ({ instances: V.n, drawCalls: 0 }),
     };
   }
   try {
     renderer = createRenderer(canvas);
+    renderer.setSolar?.(solarNow);
     canvas.closest(".sp-scene").dataset.ready = "true";
   } catch {
     fallback(errors.no3d);
@@ -103,6 +116,7 @@ export async function mountMachine3D(ctx) {
   canvas.addEventListener("webglcontextrestored", () => {
     try {
       renderer = createRenderer(canvas);
+      renderer.setSolar?.(solarNow);
       canvas.closest(".sp-scene").dataset.ready = "true";
       canvas.hidden = modes?.mode !== "machine";
       $("#error").hidden = true;
@@ -164,7 +178,11 @@ export async function mountMachine3D(ctx) {
     const dx = (box[0] + box[1]) / 2 + (free[2] - free[0]) / 2 / unit - dot(mid, r), dy = (box[2] + box[3]) / 2 + (free[1] - free[3]) / 2 / unit - dot(mid, u);
     return { yaw, elevation, zoom: (unit * 42) / h, target: mid.map((v, k) => v + r[k] * dx + u[k] * dy) };
   }
-  const lens = () => { const panel = canvas.closest(".sp-scene"); return [canvas.clientWidth || panel.clientWidth || 1, canvas.clientHeight || Math.max(1, panel.clientHeight - 28)]; };
+  const lens = () => {
+    if (cssWidth && cssHeight) return [cssWidth, cssHeight];
+    const panel = canvas.closest(".sp-scene");
+    return [canvas.clientWidth || panel.clientWidth || 1, canvas.clientHeight || Math.max(1, panel.clientHeight - 28)];
+  };
   // en un Visor angosto y alto, los nombres de las versiones van arriba y la máquina les deja su franja
   const tall = () => { const [w, h] = lens(); return w < 440 && h > w * 1.15; };
   function fit() {
@@ -459,19 +477,24 @@ export async function mountMachine3D(ctx) {
     camera.focus = i >= 0;
     renderer.setState(stateBytes);
     dirty = true;
-    if (lock && a) travel = { from: { yaw: camera.yaw, elevation: camera.elevation, zoom: camera.zoom, target: [...camera.target] }, to: { yaw: camera.yaw, elevation: camera.elevation, zoom: Math.max(camera.zoom, Math.min(4, 9 / Math.max(...a.max.map((v, k) => v - a.min[k])))), target: place(a.center.map((v, k) => v + shift[a.pickId * 4 + k])) }, start: performance.now() };
+    if (lock && a) {
+      const to = { yaw: camera.yaw, elevation: camera.elevation, zoom: Math.max(camera.zoom, Math.min(4, 9 / Math.max(...a.max.map((v, k) => v - a.min[k])))), target: place(a.center.map((v, k) => v + shift[a.pickId * 4 + k])) };
+      if (reduceMotion.matches) { Object.assign(camera, to); travel = null; }
+      else travel = { from: { yaw: camera.yaw, elevation: camera.elevation, zoom: camera.zoom, target: [...camera.target] }, to, start: performance.now() };
+    }
   }
   const pointers = new Map();
   // desplazar sigue al puntero (o a los dedos, o a las flechas con Mayúsculas), en el plano de la pantalla
   let pinchAt = [0, 0];
-  const pan = (dx, dy) => { const [r, u] = axes(), w = 42 / (camera.zoom * canvas.clientHeight); camera.target = camera.target.map((v, k) => v - (r[k] * dx - u[k] * dy) * w); keep(); };
+  const pan = (dx, dy) => { const [r, u] = axes(), w = 42 / (camera.zoom * viewH()); camera.target = camera.target.map((v, k) => v - (r[k] * dx - u[k] * dy) * w); keep(); };
   // `restPoint` es donde quedó el puntero; si la vista cambia sin que se mueva (un viaje de la cámara, un
   // aislamiento, un despiece), se vuelve a leer qué hay debajo, y la etiqueta no se queda con el nombre anterior
   let hoverPoint=null,lastHover=0,restPoint=null,hoverSig="";
   const clearHover=()=>{hoverPoint=restPoint=null;camera.hovered=0;$('.sp-hover').hidden=true;canvas.style.cursor='grab';dirty=true;};
   // El rótulo del Visor dice qué se mira: lo aislado, la circulación en foco o, de cerca, la versión que ocupa el
   // centro. En la vista de conjunto no hay rótulo. Una versión cerrada lleva su número y su cifra, como en el resto
-  const place$ = $(".sp-place"), said = JSON.parse(place$.dataset.messages);
+  const place$ = $(".sp-place"), said = JSON.parse(place$.dataset.messages), reassemble = $("#sp-reassemble");
+  if (reassemble) reassemble.onclick = () => (iso?.major ? release() : explode(false));
   let placeSig = "";
   const padOf = (id) => document.querySelector(`.xp-dec-el[data-node="${id}"]`)?.dataset.pad ?? "";
   function centered() {
@@ -506,7 +529,8 @@ export async function mountMachine3D(ctx) {
       if (z === 8) name = said.core; else if (z >= 0) world(versionId(scene.sectors[z].id));
     }
     name = name.charAt(0).toUpperCase() + name.slice(1);
-    const sig = [name, pad, state, open].join("|");
+    const canReassemble = Boolean(on && (iso.major || iso.eg));
+    const sig = [name, pad, state, open, canReassemble].join("|");
     if (sig === placeSig) return;
     placeSig = sig;
     place$.hidden = !name;
@@ -514,6 +538,7 @@ export async function mountMachine3D(ctx) {
     place$.toggleAttribute("data-columns", !!(on && iso.eg && !iso.major));
     place$.style.setProperty("--zone", "#" + color.toString(16).padStart(6, "0"));
     [pad, name, state].forEach((text, k) => { place$.children[k].textContent = text; place$.children[k].hidden = !text; });
+    if (reassemble) reassemble.hidden = !canReassemble;
   }
   let lastPoint = null,
     downPoint = null,
@@ -572,13 +597,14 @@ export async function mountMachine3D(ctx) {
         x = Math.floor(((e.clientX - r.left) * canvas.width) / r.width),
         y = Math.floor(((e.clientY - r.top) * canvas.height) / r.height);
       const id = renderer.pick(x, y, camera, elapsed), n = DATA.nodes[id - 1];
-      hit = n;
+      if (n) { hit = n; hitAt = performance.now(); }
+      else if (performance.now() - hitAt > 500) hit = null;
       const w = iso && door(e);
       if (w) isolate(w);
       // En el despiece mayor, un clic en una pieza entra al mini-ensamblaje de su zona
       else if (n && iso?.major) { const g = scene.anchors.find((a) => a.id === n.id)?.g ?? -1; isolate(g >= 0 ? scene.sectors[g].id : "codigo"); }
       else if (n) iso ? spot(n.id, 1) : select(n.id, true);
-      else if (!id) focusOff(); // un clic en el vacío quita el foco
+      else if (!id && !hit) focusOff(); // un clic en el vacío quita el foco
       dirty = true;
     }
     lastPoint = null;
@@ -587,9 +613,12 @@ export async function mountMachine3D(ctx) {
   };
   // El puerto bajo el puntero, en lo aislado (a menos de 24 px de su placa)
   const door = (e) => { const b = canvas.getBoundingClientRect(); return iso?.goal && iso.doors?.find(([, q]) => { const [x, y] = project([q[0], q[1], q[2] + shift[1022]]); return Math.hypot(x - e.clientX + b.left, y - canvas.offsetTop - e.clientY + b.top) < 24; })?.[0]; };
-  // Doble clic sobre una pieza aísla su versión (o el núcleo)
-  let hit = null;
-  canvas.ondblclick = () => hit && !iso && modes.mode === "machine" && $("#isolate").click();
+  // Doble clic sobre una pieza aísla su versión (o el núcleo); si un rótulo .sp-name aparece bajo el puntero tras
+  // el primer clic, también responde
+  let hit = null, hitAt = 0;
+  const isolateOnDblClick = () => hit && performance.now() - hitAt < 600 && !iso && modes.mode === "machine" && $("#isolate").click();
+  canvas.ondblclick = isolateOnDblClick;
+  $(".sp-names")?.addEventListener("dblclick", isolateOnDblClick);
   canvas.onpointercancel = (e) => {
     pointers.delete(e.pointerId);
     lastPoint = null;
@@ -647,10 +676,19 @@ export async function mountMachine3D(ctx) {
   else if (!asked && navigator.webdriver) quality.pin(quality.start);
   // el nivel en que quedó este equipo se recuerda entre visitas (solo en este navegador)
   else try { const [q, f] = (localStorage.getItem("mcs-calidad") ?? "").split(","); quality.restore(q.trim() ? +q : NaN, f === "1"); } catch { /* sin almacenamiento, arranca en su nivel */ }
-  let lastDraw = 0;
+  let lastDraw = 0, lastDivideSize = 0;
+  const consoleRoot = canvas.closest(".mc-n4");
   const size = () => {
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
+    cssWidth = canvas.clientWidth || r.width;
+    cssHeight = canvas.clientHeight || r.height;
+    canvasTop = canvas.offsetTop;
+    renderer.setSize?.(cssWidth);
+    const dividing = consoleRoot?.dataset.dividing === "1";
+    const now = performance.now();
+    if (dividing && now - lastDivideSize < 67) { dirty = true; return; }
+    if (dividing) lastDivideSize = now;
     // Más definición en pantallas densas, hasta unos cinco millones de píxeles; el gobernador la baja si el equipo no
     // la sostiene
     const scale = Math.min(devicePixelRatio, 2, Math.sqrt(5e6 / (r.width * r.height))) * quality.tier[0];
@@ -658,10 +696,9 @@ export async function mountMachine3D(ctx) {
     const height = Math.max(1, Math.round(r.height * scale));
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
-    const expanded = document
-      .querySelector(".mc-n4")
-      .classList.contains("scene-expanded");
+    const expanded = consoleRoot.classList.contains("scene-expanded");
     if (
+      !dividing &&
       measuredWidth &&
       Math.abs(r.width - measuredWidth) > 20 &&
       expanded === wasExpanded &&
@@ -678,19 +715,40 @@ export async function mountMachine3D(ctx) {
         Object.assign(camera, frame(iso, !!iso.eg), { yaw, elevation });
       }
     }
-    measuredWidth = r.width;
+    if (!dividing) measuredWidth = r.width;
     wasExpanded = expanded;
+    labelSig = "";
     dirty = true;
   };
   const resize = new ResizeObserver(size);
   resize.observe(canvas);
+  const divideObserver = consoleRoot ? new MutationObserver(() => {
+    if (consoleRoot.dataset.dividing !== "1") size();
+  }) : null;
+  divideObserver?.observe(consoleRoot, { attributes: true, attributeFilter: ["data-dividing"] });
   const intersection = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     wake();
     dirty = true;
   });
   intersection.observe(canvas);
-  for (const event of ["visibilitychange", "mcs-acabado"]) document.addEventListener(event, () => { dirty = true; wake(); });
+  const onVisibility = () => { dirty = true; wake(); };
+  const onAcabado = () => {
+    const next = solarTarget();
+    if (reduceMotion.matches) {
+      solarNow = solarFrom = solarGoal = next;
+      solarAt = 0;
+      renderer.setSolar?.(solarNow);
+    } else if (next !== solarGoal) {
+      solarFrom = solarNow;
+      solarGoal = next;
+      solarAt = performance.now();
+    }
+    dirty = true;
+    wake();
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+  document.addEventListener("mcs-acabado", onAcabado);
   function actors() {
     const items = fleet.cpu(elapsed, tables);
     if (showRelations && !iso) {
@@ -755,6 +813,12 @@ export async function mountMachine3D(ctx) {
     whereami();
     stepStates(now, dt);
     stepIsolation(dt);
+    if (solarNow !== solarGoal) {
+      const t = Math.min(1, (now - solarAt) / 250);
+      solarNow = t >= 1 ? solarGoal : solarFrom + (solarGoal - solarFrom) * (t * t * (3 - 2 * t));
+      renderer.setSolar?.(solarNow);
+      dirty = true;
+    }
     if (spinV && !lastPoint) { camera.yaw += spinV; spinV = Math.abs(spinV *= 0.9) < 2e-4 ? 0 : spinV; dirty = true; }
     if (!paused) {
       elapsed += dt;
@@ -781,11 +845,11 @@ export async function mountMachine3D(ctx) {
     if (renderer.gl) draws++;
     dirty = false;
     lastDraw = now;
-    // si el gobernador cambia de nivel, el cuadro se pinta de nuevo con él (cambiar el tamaño del lienzo lo borra)
+    // Si el gobernador cambia de nivel, solo se repinta en el mismo cuadro si cambió la resolución
     const res = quality.tier[0];
-    if (quality.sample(now, true, true, renderer.gpu?.())) {
-      if (quality.tier[0] !== res) size();
-      paint();
+    if (quality.sample(now, true, !paused, renderer.gpu?.())) {
+      if (quality.tier[0] !== res) { size(); paint(); }
+      else dirty = true;
       try { localStorage.setItem("mcs-calidad", quality.q + "," + (quality.fast ? 1 : 0)); } catch { /* sin almacenamiento */ }
     }
     // los grados de la vista, para lectores de pantalla
@@ -862,7 +926,7 @@ export async function mountMachine3D(ctx) {
     to.yaw =
       from.yaw +
       Math.atan2(Math.sin(to.yaw - from.yaw), Math.cos(to.yaw - from.yaw));
-    if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    if (!reduceMotion.matches) {
       Object.assign(camera, from);
       travel = { from, to, start: performance.now() };
     }
@@ -1087,7 +1151,7 @@ export async function mountMachine3D(ctx) {
       }
     }
     // el rótulo ocupa la franja de arriba; con el despiece, las etiquetas se llevan los costados
-    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, sides = exploded ? 0.6 : 0.94, bar = Math.min(0.2, 52 / h);
+    const w = viewW(), h = viewH(), sides = exploded ? 0.6 : 0.94, bar = Math.min(0.2, 52 / h);
     const zoom = Math.min(4, Math.max(0.6, 21 / Math.max((wide * h) / (w * sides), (high - low) / 2 / (0.97 - bar))));
     return { ...view, zoom, target: [c[0], c[1], ((low + high) / 2 + (21 / zoom) * bar) / cos] };
   }
@@ -1203,7 +1267,7 @@ export async function mountMachine3D(ctx) {
       const z = zoneIndex(id), [px, py] = project(p);
       return { id, pad: z < 0 ? "" : padOf(id === "b06" ? "b07" : id), text: z < 0 ? said.core : codex.title(id), open: z < 0 ? 2 : codex.nodeState(id), color: hex(scene.sectors[z]?.color), x: px, y: py + y, current: !iso && id === picked };
     };
-    const [w] = lens(), scale = (camera.zoom * canvas.clientHeight) / 42;
+    const [w] = lens(), h = viewH(), top = viewTop(), scale = (camera.zoom * h) / 42;
     if (iso) {
       if (!iso.major || !iso.goal || iso.t < 0.6) return null;
       return { kind: "under", items: iso.doors.map(([id, q]) => { const z = zoneIndex(id), low = z < 0 ? scene.core.floor + majorShift[8][2] : q[2] + lowOf(z), r = z < 0 ? scene.core.radius : scene.zones[z][3] * 0.62; return version(id, [q[0], q[1], low + shift[1022]], r * Math.sin(camera.elevation) * scale + 6); }) };
@@ -1212,7 +1276,6 @@ export async function mountMachine3D(ctx) {
       if (w < 440) return null;
       const ids = focusFlow ? (DATA.flows.find((f) => f.id === CIRCULATION_LAYER[focusFlow])?.nodes ?? []).map((n) => n.id)
         : WORLDS.includes(picked) ? scene.anchors.filter((a) => a.g === zoneOf(picked) && a.id !== picked).map((a) => a.id) : [picked, ...new Set(scene.relations.filter((r) => r.sourceId === picked || r.targetId === picked).map((r) => (r.sourceId === picked ? r.targetId : r.sourceId)))];
-      const h = canvas.clientHeight, top = canvas.offsetTop;
       const items = ids.filter((id) => assetOf(id)).map((id) => { const [x, y] = project(assetOf(id).center); return { id, text: codex.title(id), open: codex.nodeState(id), color: hex(scene.sectors[zoneOf(id)]?.color), x, y, current: !focusFlow && id === picked }; })
         .filter(({ x, y }) => x > 0 && x < w && y > top && y < top + h);
       return { kind: focusFlow ? "flow" : "piece", items: items.slice(0, 2 * Math.floor((h - 60) / 26)), from: 10 };
@@ -1223,13 +1286,15 @@ export async function mountMachine3D(ctx) {
       items: [...scene.sectors.map((s, z) => version(s.id, scene.zones[z].slice(0, 3))), version("codigo", scene.core.center)] };
   }
   function tagMachine() {
-    const sig = [modes?.mode, camera.yaw, camera.elevation, camera.zoom, camera.target, camera.focus, focusFlow, picked, iso?.group, iso?.goal, iso && [iso.t, iso.et, iso.doors?.length], canvas.clientWidth, canvas.clientHeight, canvas.offsetTop].join();
+    const w = viewW(), h = viewH(), top = viewTop();
+    const sig = [modes?.mode, camera.yaw, camera.elevation, camera.zoom, camera.target, camera.focus, focusFlow, picked, iso?.group, iso?.goal, iso && [iso.t, iso.et, iso.doors?.length], w, h, top].join();
     if (sig === nameSig) return;
     nameSig = sig;
-    names(named(), canvas.clientWidth, canvas.clientHeight, canvas.offsetTop);
+    names(named(), w, h, top);
   }
   // las etiquetas del despiece: cifra o nombre, porcentaje no; con su pista (♪ NN) mientras no esté decodificada
   const labelBox = $(".sp-labels"), leaders = $(".sp-leaders"), more = $("#sp-more");
+  let labelSig = "";
   more.onclick = () => {
     if ($("#mc-tab-lector").offsetWidth) $("#mc-tab-lector").click();
     parts();
@@ -1237,20 +1302,31 @@ export async function mountMachine3D(ctx) {
   };
   function project(p) {
     const [r, u] = axes();
-    const q = p.map((v, k) => v - camera.target[k]), s = camera.zoom / 21, w = canvas.clientWidth, h = canvas.clientHeight;
+    const q = p.map((v, k) => v - camera.target[k]), s = camera.zoom / 21, w = viewW(), h = viewH();
     const x = (q[0] * r[0] + q[1] * r[1] + q[2] * r[2]) * s * (h / w), y = (q[0] * u[0] + q[1] * u[1] + q[2] * u[2]) * s;
-    return [(x * 0.5 + 0.5) * w, (1 - (y * 0.5 + 0.5)) * h + canvas.offsetTop];
+    return [(x * 0.5 + 0.5) * w, (1 - (y * 0.5 + 0.5)) * h + viewTop()];
   }
   function labels() {
     const show = iso && !iso.major && iso.et > 0.5 && modes?.mode === "machine";
-    labelBox.hidden = !show;
-    if (!show) more.hidden = true;
-    leaders.style.display = show ? "" : "none";
-    if (!show) return;
+    if (!show) {
+      if (labelSig !== "off") {
+        labelSig = "off";
+        labelBox.hidden = true;
+        more.hidden = true;
+        leaders.style.display = "none";
+      }
+      return;
+    }
+    const w = viewW(), vh = viewH(), cTop = viewTop();
+    const sig = [modes?.mode, camera.yaw, camera.elevation, camera.zoom, camera.target, picked, iso.group, iso.t, iso.et, iso.ids.size, w, vh, cTop].join();
+    if (sig === labelSig) return;
+    labelSig = sig;
+    labelBox.hidden = false;
+    leaders.style.display = "";
     // Dos líneas de texto y un margen entre botones. La lista conserva todas las piezas. En escritorio el Visor ocupa
     // 40 % de ancho con controles abajo, sin barra lateral derecha que reste altura.
-    const w = canvas.clientWidth, m = w < 440, cw = m ? 124 : Math.round(Math.min(260, Math.max(145, w * .27))),
-      padTop = m ? 24 : 14, h = canvas.clientHeight - (m ? 44 : 28), top = canvas.offsetTop + padTop,
+    const m = w < 440, cw = m ? 124 : Math.round(Math.min(260, Math.max(145, w * .27))),
+      padTop = m ? 24 : 14, h = vh - (m ? 44 : 28), top = cTop + padTop,
       nl = Math.max(0, Math.floor(h / 29)), nr = m ? 0 : Math.max(0, Math.floor(h / 29));
     const ids = [...iso.ids].slice(0, Math.min(60, nl + nr)), n = ids.length,
       left = n ? Math.max(n - nr, Math.min(nl, Math.round((n * nl) / (nl + nr)))) : 0;
@@ -1270,7 +1346,7 @@ export async function mountMachine3D(ctx) {
     for (const side of [0, 1]) {
       const col = pts.slice(side ? left : 0, side ? n : left).sort((p, q) => p[2] - q[2]), ch = h, step = Math.min(34, ch / Math.max(1, col.length));
       // Si sobran renglones, la columna se centra a la altura de sus piezas: las guías salen cortas
-      const y0 = top + Math.max(0, Math.min(ch - col.length * step, col.reduce((s, p) => s + p[2], 0) / Math.max(1, col.length) - canvas.offsetTop - padTop - (col.length * step) / 2));
+      const y0 = top + Math.max(0, Math.min(ch - col.length * step, col.reduce((s, p) => s + p[2], 0) / Math.max(1, col.length) - cTop - padTop - (col.length * step) / 2));
       col.forEach(([k, x, y], j) => {
         const el = labelBox.children[k], id = ids[k], ly = Math.round(y0 + j * step), line = leaders.children[k];
         // El rótulo se escribe solo si cambia. Reescribirlo en cada cuadro cambiaba el nodo de texto bajo el puntero, y
@@ -1385,6 +1461,9 @@ export async function mountMachine3D(ctx) {
   const currentGroup = () => (camera.focus && focusFlow ? "elemento:" + (codex.elementList().find((e) => e[2] === focusFlow)?.[0] ?? "") : worldOf(DATA.nodes.find((n) => n.id === picked)) ?? "codigo");
   // Están en su sitio desde el principio, para que la barra no se mueva bajo el dedo al llegar la máquina
   $("#isolate").disabled = $("#explode").disabled = false;
+  // Etiqueta visible en ancho amplio
+  $("#isolate")?.querySelector(".mc-cap")?.classList.add("sp-ctl-label");
+  $("#explode")?.querySelector(".mc-cap")?.classList.add("sp-ctl-label");
   $("#isolate").onclick = () => (iso && iso.goal === 1 ? release() : isolate(currentGroup()));
   $("#explode").onclick = () => explode();
   document.addEventListener("keydown", (e) => {
@@ -1403,27 +1482,32 @@ export async function mountMachine3D(ctx) {
   codex.on(() => {
     stateTargets(false);
     nameSig = "";
+    labelSig = "";
     dirty = true;
   });
+  const onReduceMotion = (e) => {
+    if (e.matches) {
+      paused = true;
+      travel = null;
+      solarNow = solarFrom = solarGoal = solarTarget();
+      renderer.setSolar?.(solarNow);
+      $("#pause").setAttribute("aria-pressed", "true");
+    }
+    dirty = true;
+  };
+  reduceMotion.addEventListener("change", onReduceMotion);
   window.addEventListener("pagehide", (e) => {
     if (e.persisted) return;
     disposed = true;
     wake();
     resize.disconnect();
+    divideObserver?.disconnect();
     intersection.disconnect();
+    reduceMotion.removeEventListener("change", onReduceMotion);
+    document.removeEventListener("visibilitychange", onVisibility);
+    document.removeEventListener("mcs-acabado", onAcabado);
     renderer.dispose();
   });
-  matchMedia("(prefers-reduced-motion:reduce)").addEventListener(
-    "change",
-    (e) => {
-      if (e.matches) {
-        paused = true;
-        travel = null;
-        $("#pause").setAttribute("aria-pressed", "true");
-      }
-      dirty = true;
-    },
-  );
   canvas.hidden = modes.mode !== "machine" || !renderer.gl;
   $("#description").textContent = scene.description;
   upload();
@@ -1442,7 +1526,7 @@ export async function mountMachine3D(ctx) {
   return {
     onSelect,
     onHome,
-    onMode() { dirty = true; lastAngle = ""; if (modes?.mode !== "machine") { nameBox.hidden = true; nameSig = ""; } wake(); },
+    onMode() { dirty = true; lastAngle = ""; labelSig = ""; if (modes?.mode !== "machine") { nameBox.hidden = true; nameSig = ""; } else size(); wake(); },
     restoreGroup,
     focusElement,
     focusOff,

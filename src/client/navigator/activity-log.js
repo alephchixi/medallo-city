@@ -1,6 +1,7 @@
 // La bitácora del Decodificador sónico, en voz neutra de consola. Una línea por escucha. Dice qué señal es y se
 // actualiza en su lugar: cuánto falta, dónde quedó o qué abrió, con el paso a leerlo. Aparte van las piezas
-// elegidas, las circulaciones y los cambios de vista.
+// elegidas, las circulaciones y los cambios de vista. Indexación por `id`, `Blob` URL revocado, detención fiable,
+// agrupación de `mcs-lector` y rótulo visible `↓ .txt`.
 import * as codex from './codex.js';
 
 const MODE_LABELS = { circuit: 'Circuito', git: 'Historial', machine: 'Maquinaria' };
@@ -16,6 +17,17 @@ export function installActivityLog(root) {
   if (!list) return;
   const clearButton = root.querySelector('#mc-log-clear');
   const exportLink = root.querySelector('#mc-log-export');
+  if (exportLink) {
+    exportLink.setAttribute('aria-label', 'Descargar escucha.txt');
+    exportLink.setAttribute('data-tip', 'Descargar escucha.txt');
+    if (!exportLink.querySelector('.mc-log-export-ext')) {
+      const ext = document.createElement('span');
+      ext.className = 'mc-log-export-ext';
+      ext.setAttribute('aria-hidden', 'true');
+      ext.textContent = '.txt';
+      exportLink.append(ext);
+    }
+  }
   const consoleEl = root.querySelector('.mc-n4');
   const tracks = new Map(
     [...root.querySelectorAll('.xp-worlds [data-track-id], .xp-worlds [data-code-link], .xp-worlds [data-voice]')].map(
@@ -62,6 +74,13 @@ export function installActivityLog(root) {
   let lastMode = consoleEl?.dataset.navMode ?? 'circuit';
 
   let exportedHistory = [];
+  let exportUrl = '';
+  function revokeExport() {
+    if (exportUrl) {
+      URL.revokeObjectURL(exportUrl);
+      exportUrl = '';
+    }
+  }
   function syncExport() {
     if (!exportLink) return;
     const log = codex.history();
@@ -69,38 +88,51 @@ export function installActivityLog(root) {
     exportedHistory = log;
     exportLink.hidden = !log.length;
     if (!log.length) {
+      revokeExport();
       exportLink.removeAttribute('href');
       return;
     }
     const name = (entry) => {
-      const song = root.querySelector(`.xp-worlds [data-key="${entry.key}"]`);
-      return entry.song ?? song?.dataset.priorSong ?? song?.dataset.song ?? entry.key;
+      const safe = CSS.escape(entry.key);
+      const song = root.querySelector(`.xp-worlds [data-key="${safe}"], .xp-worlds [data-listening-key="${safe}"]`);
+      return entry.song ?? song?.dataset.priorSong ?? song?.dataset.song ?? song?.querySelector('.xp-song')?.textContent?.trim() ?? entry.key;
     };
-    const lines = log.slice().reverse().map((x) => {
+    const rows = log.slice().reverse().map((x) => {
       const hash = codex.hashIdentity(x.key + x.at).toString(16).padStart(8, '0').slice(0, 7);
       const message = `decode «${name(x)}» · ${x.opened} ${x.opened === 1 ? 'pieza' : 'piezas'}${x.unheard ? ' · sin oír' : ''}${x.fragments ? ` · ${x.fragments} ${x.fragments === 1 ? 'tramo' : 'tramos'}` : ''}`;
       const stampText = new Date(x.at).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
       return `${hash}  ${message}  ${stampText}`;
     });
-    exportLink.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(lines.join('\n'));
+    const content = rows.join('\n');
+    if (typeof URL.createObjectURL === 'function') {
+      const nextUrl = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+      revokeExport();
+      exportUrl = nextUrl;
+      exportLink.href = nextUrl;
+    } else {
+      exportLink.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+    }
   }
 
   rest();
   if (codex.isAll()) push('Lectura completa temporal activa.', 'unlock');
   syncExport();
 
-  // La línea de la señal en curso: su nombre, lo que hace y lo que abrió
+  // La línea de la señal en curso: su nombre, lo que hace y lo que abrió (indexada por `id`, sin colisión de títulos)
   let line = null;
   const lines = new Map();
   function signalLine(id, title) {
-    if (line?.id === id && line.item.isConnected) return line;
+    if (line?.id === id && line.item.isConnected) {
+      line.leftEarly = false;
+      return line;
+    }
     const name = document.createElement('b'), state = document.createElement('span'), opened = document.createElement('small');
     put(name, `«${title}»`);
     const item = push(name, 'signal');
     item.dataset.signal = id;
     item.querySelector('p').append(' ', state, opened);
-    line = { id, item, state, opened, title, need: 0, seconds: 0, done: false, known: undefined, phase: '' };
-    lines.set(title, line);
+    line = { id, item, state, opened, title, need: 0, seconds: 0, done: false, known: undefined, phase: '', leftEarly: false };
+    lines.set(id, line);
     return line;
   }
   const missing = () => line.need && !line.done ? Math.max(0, Math.ceil(line.need - line.seconds)) : 0;
@@ -125,16 +157,29 @@ export function installActivityLog(root) {
     paintLine();
   });
   document.addEventListener('mcs-left-early', ({ detail: d }) => {
-    const row = lines.get(d.title), said = `quedó en ${Math.floor(d.seconds)} de ${Math.ceil(d.need)} s. Lo oído se guarda.`;
-    if (row?.item.isConnected) put(row.state, said);
-    else push(`«${d.title}» ${said}`, 'signal');
+    const row = lines.get(d.id ?? d.source)
+      ?? [...lines.values()].find(entry => {
+        const el = tracks.get(entry.id);
+        return (el?.dataset.listeningKey ?? el?.dataset.key) === d.source;
+      });
+    const said = `quedó en ${Math.floor(d.seconds)} de ${Math.ceil(d.need)} s. Lo oído se guarda.`;
+    if (row?.item.isConnected) {
+      row.leftEarly = true;
+      put(row.state, said);
+    } else push(`«${d.title}» ${said}`, 'signal');
   });
   document.addEventListener('mcs-embed', ({ detail }) => {
     if (detail?.on || !line) return;
-    if (!missing() && !line.done && line.phase === 'on') put(line.state, 'detenida');
     const closed = line;
-    // la vuelta a la misma señal continúa su línea
-    setTimeout(() => { if (line === closed && !window.NavigatorEmbeds?.snapshot?.()) line.phase = ''; });
+    // la vuelta a la misma señal continúa su línea; si se detuvo (×) en load/tap/on sin aviso de salida temprana, marcar detenida
+    setTimeout(() => {
+      const openNow = window.NavigatorEmbeds?.snapshot?.()?.open;
+      if (line === closed && openNow) return;
+      if (!closed.done && !closed.leftEarly && ['load', 'tap', 'on'].includes(closed.phase) && closed.item.isConnected) {
+        put(closed.state, 'detenida');
+      }
+      closed.phase = '';
+    }, 20);
   });
 
   document.addEventListener('mcs-listening-gap', ({ detail }) => push(`La señal «${detail.title}» siguió con la pestaña oculta y la cuenta se detuvo.`, 'signal'));
@@ -148,7 +193,9 @@ export function installActivityLog(root) {
       const go = page ? () => document.dispatchEvent(new CustomEvent('mcs-read-opened', { detail: page }))
         : node ? () => document.dispatchEvent(new CustomEvent('mcs-reader-select', { detail: { target: { id: node } } })) : null;
       nodes = []; pages = [];
-      if (line?.done && line.item.isConnected) {
+      const activeId = window.NavigatorEmbeds?.snapshot?.()?.id;
+      const intoLine = line?.item.isConnected && (line.done || (activeId && line.id === activeId && line.phase === 'on'));
+      if (intoLine) {
         if (text) put(line.opened, 'Abrió ' + text + '.');
         if (go) link(line.item, go);
       } else if (text || go) push(text ? `Se abrió: ${text}.` : 'Se abrió un texto en la Terminal.', 'unlock', go);
@@ -158,6 +205,7 @@ export function installActivityLog(root) {
     syncExport();
     if (reason === 'reset') {
       line = null;
+      lines.clear();
       push('Decodificación reiniciada. Las señales vuelven a estar por oír.', 'state');
       return;
     }
@@ -208,17 +256,21 @@ export function installActivityLog(root) {
   });
 
   if (consoleEl) {
-    new MutationObserver(() => {
-      const mode = consoleEl.dataset.navMode ?? 'circuit';
-      if (mode === lastMode) return;
-      lastMode = mode;
-      push(`Vista del Visor: ${MODE_LABELS[mode] ?? mode}.`, 'view');
-    }).observe(consoleEl, { attributes: true, attributeFilter: ['data-nav-mode'] });
+    queueMicrotask(() => {
+      lastMode = consoleEl.dataset.navMode ?? 'circuit';
+      new MutationObserver(() => {
+        const mode = consoleEl.dataset.navMode ?? 'circuit';
+        if (mode === lastMode) return;
+        lastMode = mode;
+        push(`Vista del Visor: ${MODE_LABELS[mode] ?? mode}.`, 'view');
+      }).observe(consoleEl, { attributes: true, attributeFilter: ['data-nav-mode'] });
+    });
   }
 
   clearButton?.addEventListener('click', () => {
     list.replaceChildren();
     line = null;
+    lines.clear();
     rest();
   });
 }

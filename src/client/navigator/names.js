@@ -8,6 +8,12 @@ export function spread(wanted, step, from, to) {
   const at = [];
   for (const v of wanted) at.push(Math.max(v, at.length ? at.at(-1) + step : from));
   for (let k = at.length - 1, top = to - step; k >= 0 && at[k] > top; k--, top = at[k + 1] - step) at[k] = top;
+  if (at.length > 1 && at[0] < from) {
+    const span = Math.max(0, to - step - from);
+    for (let k = 0; k < at.length; k++) at[k] = from + (span * k) / (at.length - 1);
+  } else if (at.length === 1 && at[0] < from) {
+    at[0] = from;
+  }
   return at;
 }
 
@@ -73,11 +79,19 @@ export function makeNames(host, { go, hover }) {
       if (ex !== undefined) { line.setAttribute("x1", Math.round(ex)); line.setAttribute("y1", Math.round(ey)); line.setAttribute("x2", Math.round(px)); line.setAttribute("y2", Math.round(py)); }
     };
     if (set.kind === "under") {
-      const done = [];
+      const done = [], minY = top + 4, maxY = top + h - step;
       [...set.items.keys()].sort((a, b) => set.items[a].y - set.items[b].y).forEach(k => {
         const { width } = fresh[k], x = Math.max(4, Math.min(w - width - 4, set.items[k].x - width / 2));
-        let y = Math.min(set.items[k].y, top + h - step);
-        for (const d of done) if (x < d.x + d.width + GAP && x + width + GAP > d.x && Math.abs(y - d.y) < step) y = d.y + step;
+        const hitAt = (cand) => done.find(d => x < d.x + d.width + GAP && x + width + GAP > d.x && Math.abs(cand - d.y) < step);
+        let y = Math.max(minY, Math.min(set.items[k].y, maxY));
+        let tries = 0, hit;
+        while (tries++ <= done.length && (hit = hitAt(y))) y = hit.y + step;
+        if (y > maxY) {
+          y = Math.max(minY, Math.min(set.items[k].y, maxY));
+          tries = 0;
+          while (tries++ <= done.length && (hit = hitAt(y))) y = hit.y - step;
+          y = Math.max(minY, Math.min(maxY, y));
+        }
         done.push({ x, y, width });
         put(k, x, y, "");
       });

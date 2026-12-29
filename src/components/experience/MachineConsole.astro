@@ -95,34 +95,14 @@ const meterText = {
   <div class="mc-brand-plate"><span class="mc-brand">Medallo City <b>Navigator</b></span><span class="mc-brand-sub">Visaje Decoder</span></div>
   <div class="mc-head-r">
    {/* «Explicar». En el teléfono está en la barra de la Terminal y en el menú ⋯ */}
-   <button type="button" class="mc-key mc-explain-key" data-explain aria-pressed="false" data-tip="Qué es cada palabra y cada mando" data-tip-down><svg class="ic" aria-hidden="true"><use href="#i-explain"/></svg><span>Explicar</span></button>
+   <button type="button" class="mc-key mc-explain-key" data-explain aria-pressed="false" data-tip="Qué es cada palabra y cada mando" data-tip-down><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 8a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 16h0"/><path d="M5 20h14" stroke-dasharray="2.5 2.5"/></svg><span>Explicar</span></button>
    <fieldset class="mc-finish"><legend class="sr-only">Acabado de la máquina</legend>
-     {/* Claro, oscuro y rockola */}
+     {/* Claro, oscuro y rockola; /acabado.js aplica el guardado en <head> y machine-console.ts enlaza el cambio */}
      {[['solarpunk', 'Claro', 'sun'], ['cyberpunk', 'Oscuro', 'moon'], ['rockola', 'Rockola', 'rockola']].map(([value, title, icon]) => <label title={title}><input type="radio" name="mc-acabado" value={value} aria-label={title} checked={value === 'solarpunk'} /><span><svg class="ic" aria-hidden="true"><use href={'#i-' + icon} /></svg></span></label>)}
-     <script is:inline>
-       {
-         const panel = document.currentScript.parentElement;
-         const key = 'mcs-acabado';
-         let saved;
-         try { saved = localStorage.getItem(key); } catch {}
-         function apply() {
-           const radio = [...panel.elements].find(r => r.value === saved) ?? panel.elements[0];
-           radio.checked = true;
-           document.documentElement.dataset.acabado = radio.value;
-           document.dispatchEvent(new Event('mcs-acabado'));
-         }
-         apply();
-         panel.onchange = event => {
-           saved = event.target.value;
-           apply();
-           try { localStorage.setItem(key, saved); } catch {}
-         };
-       }
-     </script>
    </fieldset>
    <details class="mc-menu"><summary class="mc-key" aria-label="Más opciones" data-tip="Más" data-tip-down><svg class="ic"><use href="#i-more"/></svg></summary>
     <div class="mc-menu-body">
-     <button type="button" class="mc-key" data-explain aria-pressed="false"><svg class="ic"><use href="#i-explain"/></svg>Explicar</button>
+     <button type="button" class="mc-key mc-explain-menu" data-explain aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 8a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 16h0"/><path d="M5 20h14" stroke-dasharray="2.5 2.5"/></svg>Explicar</button>
      <button type="button" class="mc-key" data-method-open aria-haspopup="dialog" aria-controls="mc-method-dialog"><svg class="ic"><use href="#i-book"/></svg>Método</button>
      <button type="button" class="mc-key" data-full-reading data-back="Volver a mi escucha"><svg class="ic"><use href="#i-cipher"/></svg><span>Lectura completa</span></button>
      <button type="button" class="mc-key" data-keymap-open><svg class="ic"><use href="#i-help"/></svg>Ayuda</button>
@@ -155,7 +135,7 @@ const meterText = {
   </dialog>
  {/* En el teléfono, qué señal suena y cuánto falta, desde cualquier pestaña; lleva al Decodificador */}
  <button type="button" class="mc-now-line" id="mc-now-line" hidden data-copy={JSON.stringify({
-  load: 'cargando', on: 'suena', hold: 'en pausa', fail: 'no suena', left: 'faltan {0} s', done: 'decodificada', gap: 'La cuenta se detuvo con la pestaña oculta' })}><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><b></b><span></span></button>
+  load: 'cargando', on: 'suena', hold: 'en pausa', fail: 'no suena', left: 'faltan {0} s', done: 'decodificada', later: 'oída · en espera', gap: 'La cuenta se detuvo con la pestaña oculta' })}><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><b></b><span></span></button>
  {/* En el teléfono, que «Explicar» está encendido se ve en cualquier pestaña, y ahí mismo se apaga */}
  <div class="mc-explain-on" hidden><p>Explicar: toca una palabra subrayada o un mando</p><button type="button" class="mc-key" data-explain aria-pressed="true">Apagar</button></div>
  {/* En el teléfono, tres pestañas espejo de escritorio: Terminal, Visor y Decodificador */}
@@ -180,7 +160,7 @@ const meterText = {
     <div class="mc-group" role="group" aria-label="Distancia"><button id="plus" class="mc-key" aria-label="Acercar el circuito" data-tip="Acercar · +"><svg class="ic"><use href="#i-plus"/></svg><span class="mc-cap">Acercar</span></button><button id="minus" class="mc-key" aria-label="Alejar el circuito" data-tip="Alejar · −"><svg class="ic"><use href="#i-minus"/></svg><span class="mc-cap">Alejar</span></button></div>
     <div class="mc-group" data-only="machine" role="group" aria-label="Movimiento"><button id="spin" class="mc-key" aria-label="Giro automático" data-tip="Girar sola" aria-pressed="false" disabled><svg class="ic"><use href="#i-spin"/></svg><span class="mc-cap">Giro</span></button><button id="pause" class="mc-key" aria-label="Pausar la máquina" data-tip="Pausar · Espacio" aria-pressed="false" disabled><svg class="ic"><use href="#i-hold"/></svg><span class="mc-cap">Pausar</span></button></div>
     <div class="mc-group" role="group" aria-label="Vista"><button id="home" class="mc-key" aria-label="Centrar el circuito" data-tip="Centrar · Inicio"><svg class="ic"><use href="#i-home"/></svg><span class="mc-cap">Centrar</span></button><button class="mc-key sp-expand" data-scene-expand aria-expanded="false" aria-label="Ampliar el circuito" data-tip="Ampliar"><svg class="ic"><use href="#i-expand"/></svg><span class="mc-cap">Ampliar</span></button></div>
-    <div class="mc-group" role="group" aria-label="Pieza"><button id="locate" class="mc-key" aria-label="Localizar la selección" data-tip="Localizar la selección"><svg class="ic"><use href="#i-locate"/></svg><span class="mc-cap">Localizar</span></button><button id="relations" class="mc-key" data-only="machine" aria-label="Conexiones de la pieza" data-tip="Conexiones" aria-pressed="true" disabled><svg class="ic"><use href="#i-link"/></svg><span class="mc-cap">Conexiones</span></button><button id="isolate" class="mc-key" data-only="machine" aria-label="Aislar" data-tip="Aislar · I" aria-pressed="false" disabled><svg class="ic"><use href="#i-isolate"/></svg><span class="mc-cap">Aislar</span></button><button id="explode" class="mc-key" data-only="machine" aria-label="Despiezar" data-tip="Despiezar · D" aria-pressed="false" disabled><svg class="ic"><use href="#i-explode"/></svg><span class="mc-cap">Despiezar</span></button></div>
+    <div class="mc-group" role="group" aria-label="Pieza"><button id="locate" class="mc-key" aria-label="Localizar la selección" data-tip="Localizar la selección"><svg class="ic"><use href="#i-locate"/></svg><span class="mc-cap">Localizar</span></button><button id="relations" class="mc-key" data-only="machine" aria-label="Conexiones de la pieza" data-tip="Conexiones" aria-pressed="true" disabled><svg class="ic"><use href="#i-link"/></svg><span class="mc-cap">Conexiones</span></button><button id="isolate" class="mc-key" data-only="machine" aria-label="Aislar" data-tip="Aislar · I" aria-pressed="false" disabled><svg class="ic"><use href="#i-isolate"/></svg><span class="mc-cap sp-ctl-label">Aislar</span></button><button id="explode" class="mc-key" data-only="machine" aria-label="Despiezar" data-tip="Despiezar · D" aria-pressed="false" disabled><svg class="ic"><use href="#i-explode"/></svg><span class="mc-cap sp-ctl-label">Despiezar</span></button></div>
    </div>
   </div>
   {/* los paneles: se abren hacia arriba, sobre el Visor */}

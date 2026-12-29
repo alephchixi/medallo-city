@@ -53,16 +53,16 @@ const ICON: Record<string, string> = Object.fromEntries(CODE_ELEMENTS.map((e) =>
           return <section class="xp-version-tracks" aria-label={versions[key].label}>
             <ol>
               <li><a href={'/?node=' + node} data-world-link={key} data-prior-song={priorCredits.loops.find(cut => cut.world === key)?.title} data-node-id={node} data-label={versions[key].label} data-weights={world?.weights.join(',')} data-key={key} data-track-id={main.id} data-reader-video={main.id} data-song={main.title}>
-                <span class="xp-n">{PADS[node]}</span><span class="xp-song">{main.title}</span><span class="xp-left">{need(main.id)} s</span>
+                <span class="xp-n">{PADS[node]}</span><span class="xp-song">{main.title}</span><span class="sr-only xp-row-state"></span><span class="xp-left">{need(main.id)} s</span>
               </a></li>
               {rest.map((track, stage) => <li><a href={track.page} data-track-id={track.id} data-reader-video={track.id} data-node-id={node} data-stage={stage + 1} data-listening-key={versionStageKey(key, stage + 1)}>
-                <span class="xp-n"></span><span class="xp-song">{track.title}</span><span class="xp-left">{need(track.id)} s</span>
+                <span class="xp-n"></span><span class="xp-song">{track.title}</span><span class="sr-only xp-row-state"></span><span class="xp-left">{need(track.id)} s</span>
               </a></li>)}
             </ol>
           </section>;
         })}
         <p class="xp-list-h"><span>Código fuente</span></p>
-        <ol><li><a href={CIRCUIT_PATH} data-code-link data-reader-video="codigo" data-key="codigo" data-label="código fuente" data-title="Código fuente" data-meta={codeMeta} data-enter="el circuito"><span class="xp-n"></span><span class="xp-song">{MACHINE_LOOP.title}</span><span class="sr-only">: código fuente, {codeMeta}. </span><span class="xp-left">{need('codigo')} s</span></a></li></ol>
+        <ol><li><a href={CIRCUIT_PATH} data-code-link data-reader-video="codigo" data-key="codigo" data-label="código fuente" data-title="Código fuente" data-meta={codeMeta} data-enter="el circuito"><span class="xp-n"></span><span class="xp-song">{MACHINE_LOOP.title}</span><span class="sr-only">: código fuente, {codeMeta}. </span><span class="sr-only xp-row-state"></span><span class="xp-left">{need('codigo')} s</span></a></li></ol>
         {/* Las voces, primeros audios de la decodificación */}
         <p class="xp-list-h"><span>Voces</span></p>
         <ol>
@@ -135,7 +135,7 @@ const ICON: Record<string, string> = Object.fromEntries(CODE_ELEMENTS.map((e) =>
         </div>
         <span class="xp-cover-box"><img class="xp-cover" id="experience-cover" alt="" width="320" height="320" decoding="async" hidden /></span>
         <ul id="experience-embeds" hidden>
-          {EMBED_SOURCES.map((e) => <li data-id={e.id} data-key={e.key} data-provider={e.provider} data-ref={e.ref} data-prior-refs={LEGACY_EMBED_REFS[e.id]?.join(' ')} data-title={e.title} data-artist={e.artist} data-release={e.release} data-year={e.year} data-cover={e.cover} data-trim={e.trim} data-cut={e.cut} data-cut-from={e.cutFrom} data-page={e.page} data-edition={e.edition} data-edition-label={e.editionLabel} data-version={e.version} data-threshold={e.threshold} {...embedPresentation(e)}></li>)}
+          {EMBED_SOURCES.map((e) => <li data-id={e.id} data-key={e.key} data-provider={e.provider} data-ref={e.ref} data-prior-refs={LEGACY_EMBED_REFS[e.id]?.join(' ')} data-title={e.title} data-artist={e.artist} data-release={e.release} data-year={e.year} data-cover={e.cover} data-trim={e.trim} data-cut-trim={e.cutTrim} data-cut={e.cut} data-cut-from={e.cutFrom} data-page={e.page} data-rights={e.rights} data-edition={e.edition} data-edition-label={e.editionLabel} data-version={e.version} data-threshold={e.threshold} {...embedPresentation(e)}></li>)}
         </ul>
       </div>
     </div>
@@ -146,7 +146,7 @@ const ICON: Record<string, string> = Object.fromEntries(CODE_ELEMENTS.map((e) =>
         wait: ['{0} s', 'de escucha abren {1} de {2}'], count: ['{0} s', 'más y se {3} {1} de {2}'],
         waitAlone: ['{0} s', 'de escucha y se abre'], countAlone: ['{0} s', 'más y se abre'],
         decoded: 'Señal decodificada', paused: 'En pausa', loading: 'Cargando la señal', prompt: 'Elige una señal para decodificar.',
-        later: 'Oída. Se abre cuando oigas {0}.', passed: 'Abierta sin oír la señal', newFolio: 'Se abrió {0}.', heard: 'oída', seconds: '{0} s', left: 'faltan {0} s',
+        later: 'Oída. Se abre cuando oigas {0}.', passedLater: 'Anotada sin oír. Se abre cuando oigas {0}.', passed: 'Abierta sin oír la señal', newFolio: 'Se abrió {0}.', heard: 'oída', seconds: '{0} s', left: 'faltan {0} s',
       })
     }>
       <section class="dc-version" id="dc-version" hidden aria-label="Señales de la versión">
@@ -199,6 +199,7 @@ const ICON: Record<string, string> = Object.fromEntries(CODE_ELEMENTS.map((e) =>
       <button type="button" class="mc-key" id="mc-prev" aria-label="Señal anterior" data-tip="Anterior"><svg class="ic"><use href="#i-prev"/></svg></button>
       <button type="button" class="xp-sound mc-key mc-play" id="experience-sound" aria-pressed="true" aria-label="Pausar la señal" data-tip="Reproducir o pausar" hidden><svg class="ic mc-ico-on"><use href="#i-pause"/></svg><svg class="ic mc-ico-off"><use href="#i-play"/></svg></button>
       <button type="button" class="mc-key" id="mc-next" aria-label="Señal siguiente" data-tip="Siguiente"><svg class="ic"><use href="#i-next"/></svg></button>
+      <button type="button" id="xp-mute" class="mc-key xp-mute" aria-pressed="false" aria-label="Silenciar señal" title="Silenciar señal (M)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4Z"/><path class="xp-mute-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="xp-mute-x" d="m16 9 5 6m0-6-5 6"/></svg></button>
       <label class="mc-volume" for="experience-volume"><span>Volumen</span><output data-volume-value>80%</output><input id="experience-volume" type="range" min="0" max="100" step="5" value="80" aria-label="Volumen" /></label>
     </Fragment>
   </Console>
@@ -237,8 +238,8 @@ const ICON: Record<string, string> = Object.fromEntries(CODE_ELEMENTS.map((e) =>
   .xp-card-title { margin: 0; padding-inline-end: 2px; font: 600 16px/1.2 var(--font-condensed); color: #efe6c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .xp-card-meta { color: #9fae95; font: 500 11px/1.15 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; }
   .xp-card-meta:empty { display: none; }
-  .xp-card[data-decoded='0'] .xp-card-title, .xp-card[data-decoded='1'] .xp-card-title { color: #7d9182; font: 500 13px/1.25 var(--font-mono); letter-spacing: .08em; opacity: .78; }
-  .xp-card[data-decoded='0'] .xp-card-meta, .xp-card[data-decoded='1'] .xp-card-meta { opacity: .45; }
+  .xp-card[data-decoded='0'] .xp-card-title, .xp-card[data-decoded='1'] .xp-card-title { color: var(--c-dim); font: 500 13px/1.25 var(--font-mono); letter-spacing: .08em; opacity: 1; }
+  .xp-card[data-decoded='0'] .xp-card-meta, .xp-card[data-decoded='1'] .xp-card-meta { color: var(--c-dim); opacity: 1; }
   /* Cada título toma la apariencia de su mundo */
   .xp-card[data-look][data-decoded='2'] .xp-card-title { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .xp-card[data-look='origen'] { --look: #c9d98a; }
@@ -278,4 +279,9 @@ const ICON: Record<string, string> = Object.fromEntries(CODE_ELEMENTS.map((e) =>
   .xp-embed-actions:empty { display: none; }
   .xp-embed-actions :global(button) { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 9px; font: 11px/1.2 var(--font-mono); color: var(--legend); background: var(--nv6-cap); border: 1px solid var(--lip); border-radius: 4px; cursor: pointer; }
   .xp-embed-actions :global(button[aria-pressed='true']) { background: var(--nv6-brass); color: #151b20; border-color: var(--pilot); }
+  .xp-mute .xp-mute-x { display: none; }
+  .xp-mute[aria-pressed='true'] .xp-mute-wave { display: none; }
+  .xp-mute[aria-pressed='true'] .xp-mute-x { display: inline; }
+  .xp-meta :global([data-audio-rights]), .xp-meta :global([data-audio-cut]) { margin: 0; font: 12px/1.4 var(--font-sans); color: var(--c-dim); }
+  .xp-meta :global([data-audio-cut]) { color: var(--pilot, var(--c-brass)); }
 </style>

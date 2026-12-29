@@ -3,22 +3,17 @@
  * máquina ensamblada (evento `mcs-world-selection`). El sonido es de `navigator/embeds.js`, un solo propietario;
  * `navigator/audio.ts` dice qué señal queda a la mano, y los instrumentos de la decodificación son de
  * `navigator/monitor.js`. */
-import { openingNode } from '../domain/console-entry.mjs';
+import { resolveConsoleParams } from '../domain/console-address.mjs';
 import { navigatorAudio } from './navigator/audio';
 import { foreground } from './navigator/foreground';
-// @ts-ignore módulo JS compartido con la máquina
 import * as codex from './navigator/codex.js';
-// @ts-ignore
 import { monitor } from './navigator/monitor.js';
-// @ts-ignore
 import { embeds } from './navigator/embeds.js';
-// @ts-ignore
 import { decoder } from './navigator/decoder.js';
-// @ts-ignore
 import { mobile } from './navigator/mobile.js';
-// @ts-ignore
 import { installActivityLog } from './navigator/activity-log.js';
 
+export function bootExperience() {
 const $ = (id: string) => document.getElementById(id)!;
 const root = $('experience'), card = $('experience-card');
 const title = $('experience-title-text'), meta = $('experience-meta'), live = $('experience-status'), version = $('experience-version');
@@ -149,10 +144,11 @@ playlist.addEventListener('keydown', (e) => {
 new ResizeObserver(() => {
   revealTrack(playlist.contains(document.activeElement) ? document.activeElement as HTMLElement : activeRow);
 }).observe(playlist);
-const params = new URLSearchParams(location.search), first = openingNode(params) ?? params.get('node') ?? links.find((l) => l.dataset.worldLink === params.get('mundo'))?.dataset.nodeId;
+const initial = resolveConsoleParams(location.search);
+const first = initial.opening ?? (initial.kind === 'node' ? initial.id : null);
 if (rows.some((r) => r.dataset.node === first)) caption(first!); else idle();
 document.addEventListener('mcs-home', idle);
 // La máquina queda ensamblada (atributo de compatibilidad para direcciones antiguas como ?maquina=abierta)
 root.dataset.machine = 'closed';
 root.dataset.experienceReady = '1';
-export {};
+}

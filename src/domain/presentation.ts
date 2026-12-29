@@ -259,7 +259,6 @@ export interface CosmogramReading {
   anchor: string;
   name: string;
   realm: string;
-  colorVar: string;
   description: string;
 }
 
@@ -269,7 +268,6 @@ export const COSMOGRAM_READING: CosmogramReading[] = [
     anchor: "hanan",
     name: "Hanan Pacha",
     realm: "Mundo de Arriba / Lo etéreo, lo onírico, la altura",
-    colorVar: "--color-hanan",
     description:
       "Hanan Pacha abre la pregunta por la altura y la imaginación: el arriba-afuera, lo luminoso. La flor de La Eterna y la escucha de volumen bajo en Medallo City ofrecen entradas hacia lo sutil. Arriba no es mejor que abajo: la misma escucha cruza los otros planos, y cada obra sonora necesita su propio recorrido."
   },
@@ -278,7 +276,6 @@ export const COSMOGRAM_READING: CosmogramReading[] = [
     anchor: "kay",
     name: "Kay Pacha",
     realm: "Mundo del Medio / La máquina y la superficie",
-    colorVar: "--color-kay",
     description:
       "Kay Pacha sitúa la máquina en lo que se manifiesta aquí y ahora. La placa, las versiones y el Sitio de Aná se encuentran con el trabajo, la infraestructura y las imágenes de ciudad. Desde aquí se viven los otros planos: el Visaje permite seguir lo que se muestra, y la escucha pregunta por las relaciones que sostienen esa superficie."
   },
@@ -287,7 +284,6 @@ export const COSMOGRAM_READING: CosmogramReading[] = [
     anchor: "uku",
     name: "Uku Pacha",
     realm: "Mundo de Abajo / El adentro, el subsuelo y lo que se oculta",
-    colorVar: "--color-uku",
     description:
       "Uku Pacha baja hacia adentro: lo oculto, lo recordado, lo sembrado y el agua que corre bajo la calle. Es también el plano del oído, donde Rivera sitúa lo auditivo y kinestésico. El despecho, el rizoma punk y los recorridos de Metrallo y Mierdallo abren preguntas distintas sobre lo que una imagen pública deja fuera. Abajo conserva esas diferencias: escucha el duelo sin convertirlo en espectáculo y no hace equivalentes el dolor y el daño."
   }
@@ -323,18 +319,17 @@ export interface ElementPresentation {
   id: string;
   key: 'agua' | 'fuego' | 'tierra' | 'aire' | 'eter';
   name: string;
-  colorVar: string;
   glyph: string;
 }
 
 const UP = 'M 0 -6.5 L 6.2 5 L -6.2 5 Z';
 const DOWN = 'M 0 6.5 L 6.2 -5 L -6.2 -5 Z';
 export const ELEMENT_PRESENTATION: ElementPresentation[] = [
-  { id: 'elemento-agua', key: 'agua', name: 'Agua', colorVar: '--element-agua', glyph: DOWN },
-  { id: 'elemento-fuego', key: 'fuego', name: 'Fuego', colorVar: '--element-fuego', glyph: UP },
-  { id: 'elemento-tierra', key: 'tierra', name: 'Tierra', colorVar: '--element-tierra', glyph: `${DOWN} M -6 0.6 H 6` },
-  { id: 'elemento-aire', key: 'aire', name: 'Aire', colorVar: '--element-aire', glyph: `${UP} M -6 -0.6 H 6` },
-  { id: 'elemento-eter', key: 'eter', name: 'Éter', colorVar: '--element-eter', glyph: 'M 6.5 0 A 6.5 6.5 0 1 1 -6.5 0 A 6.5 6.5 0 1 1 6.5 0 Z M 2 0 A 2 2 0 1 1 -2 0 A 2 2 0 1 1 2 0 Z' }
+  { id: 'elemento-agua', key: 'agua', name: 'Agua', glyph: DOWN },
+  { id: 'elemento-fuego', key: 'fuego', name: 'Fuego', glyph: UP },
+  { id: 'elemento-tierra', key: 'tierra', name: 'Tierra', glyph: `${DOWN} M -6 0.6 H 6` },
+  { id: 'elemento-aire', key: 'aire', name: 'Aire', glyph: `${UP} M -6 -0.6 H 6` },
+  { id: 'elemento-eter', key: 'eter', name: 'Éter', glyph: 'M 6.5 0 A 6.5 6.5 0 1 1 -6.5 0 A 6.5 6.5 0 1 1 6.5 0 Z M 2 0 A 2 2 0 1 1 -2 0 A 2 2 0 1 1 2 0 Z' }
 ];
 
 /** Grupo en que se lista lo que impregna un elemento (página /elementos/ y su modal). */

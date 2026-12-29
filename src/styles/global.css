@@ -14,7 +14,7 @@
 
 html {
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 93.75%; /* 15px a raíz de 16px; respeta la preferencia de texto del navegador y el escalado al 200 % */
   line-height: 1.55;
   color: var(--color-text-primary);
   background-color: var(--color-bg-base);

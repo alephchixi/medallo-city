@@ -11,8 +11,17 @@ const servidor = createServer((pide, da) => {
   if (!cuerpo) { da.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('No está.'); return; }
   const tipo = TIPOS[extname(nombre).toLowerCase()] ?? 'application/octet-stream', texto = /text|json/.test(tipo) ? '; charset=utf-8' : '';
   const cabeza = { 'Content-Type': tipo + texto, 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' };
-  const tramo = /^bytes=(\d+)-(\d*)$/.exec(pide.headers.range ?? '');
-  if (tramo && Number(tramo[1]) < cuerpo.length) { const a = Number(tramo[1]), b = Math.min(tramo[2] ? Number(tramo[2]) : Infinity, cuerpo.length - 1); da.writeHead(206, { ...cabeza, 'Content-Range': `bytes ${a}-${b}/${cuerpo.length}`, 'Content-Length': b - a + 1 }).end(cuerpo.subarray(a, b + 1)); return; }
+  const tramo = /^bytes=(\d*)-(\d*)$/i.exec((pide.headers.range ?? '').trim());
+  if (tramo && (tramo[1] || tramo[2])) {
+    const a = tramo[1] ? Number(tramo[1]) : Math.max(0, cuerpo.length - Number(tramo[2]));
+    const b = tramo[1] && tramo[2] ? Math.min(Number(tramo[2]), cuerpo.length - 1) : cuerpo.length - 1;
+    if (a >= cuerpo.length || a > b || (!tramo[1] && Number(tramo[2]) === 0)) {
+      da.writeHead(416, { ...cabeza, 'Content-Range': `bytes */${cuerpo.length}`, 'Content-Length': 0 }).end();
+      return;
+    }
+    da.writeHead(206, { ...cabeza, 'Content-Range': `bytes ${a}-${b}/${cuerpo.length}`, 'Content-Length': b - a + 1 }).end(cuerpo.subarray(a, b + 1));
+    return;
+  }
   da.writeHead(200, { ...cabeza, 'Content-Length': cuerpo.length }).end(cuerpo);
 });
 servidor.on('error', (error) => { console.error(error.code === 'EADDRINUSE' ? `El puerto ${puerto} está ocupado. Prueba PUERTO=${puerto + 1} npm start` : error.message); process.exit(1); });

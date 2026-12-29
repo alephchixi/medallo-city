@@ -1,15 +1,20 @@
 // Arranque ligero del Visor y del Lector con Circuito por defecto. El motor WebGL 3D de Maquinaria (`./spine.js`)
 // y `/data/navigator-spine.json` se cargan bajo demanda.
 import { reciprocal, relationArrow } from '../../domain/relation-direction.mjs';
-import { openingNode } from '../../domain/console-entry.mjs';
-import { versionId } from '../../domain/console-address.mjs';
-import { terminalBody, terminalGroup } from "./terminal-document.js";
+import { versionId, worldNodeId, resolveConsoleParams } from '../../domain/console-address.mjs';
 import { createModes } from "./modes.js";
-import { readingGraph } from "./reading.js";
 import * as codex from "./codex.js";
 import { versionTrack } from "./section-playback.js";
 import { opening as opensWith } from "./opens-with.js";
 import { arrive, part, renew } from "./net.js";
+
+import { termDoc, loadTermDoc, terminalGroup as fetchTerminalGroup } from "./terminal-doc.js";
+let readingGraphMod = null, readingGraphPromise = null;
+const loadReadingGraph = () => readingGraphMod
+  ? Promise.resolve(readingGraphMod)
+  : (readingGraphPromise ??= arrive(() => import("./reading.js"))
+      .then((m) => (readingGraphMod = m.readingGraph))
+      .catch((err) => { readingGraphPromise = null; throw err; }));
 
 const errors = JSON.parse(document.getElementById("error").dataset.messages);
 const WORLDS = ["init-ana-metellinum", "b01", "b02", "b03", "b04", "b05", "b06", "b07"];
@@ -39,18 +44,15 @@ function fromModesCatalog(c) {
   };
 }
 
-function start() {
+export function bootVisor() {
   const $ = (s) => document.querySelector(s);
   const canvas = $("#scene"), summary = $("#summary"), copy = JSON.parse(summary.dataset.messages);
   const initialQuery = new URLSearchParams(location.search);
   const missing = $("#sp-missing"), absent = JSON.parse(missing.dataset.messages);
   missing.querySelector("button").onclick = () => { missing.hidden = true; };
   const reduceMotion = matchMedia("(prefers-reduced-motion:reduce)");
-  const worldKeyToNode = new Map([
-    ["origen", "init-ana-metellinum"],
-    ["medallo-city", "b07"],
-    ...[...document.querySelectorAll("[data-world-link]")].map((a) => [a.dataset.worldLink, a.dataset.nodeId]),
-  ]);
+  let termRenderToken = 0;
+  let readingGraphToken = 0;
 
   let booting = true;
   let catalog = null;
@@ -64,6 +66,45 @@ function start() {
   let resumeScene = null;
   const scroll = $(".sp-reading-scroll");
   let returning = null;
+  let loadingRecord = false;
+
+  // Portada inicial compacta (CTAs en fila horizontal + acceso directo a lo abierto desde el principio)
+  const firstListen = $(".sp-first-listen");
+  if (firstListen && !firstListen.querySelector(".sp-landing-actions")) {
+    const ctaButtons = [...firstListen.querySelectorAll(":scope > button.mc-key")];
+    if (ctaButtons.length) {
+      const actions = document.createElement("div");
+      actions.className = "sp-landing-actions";
+      ctaButtons[0].before(actions);
+      actions.append(...ctaButtons);
+    }
+    const openLinks = [...document.querySelectorAll("#sp-home ul li a")];
+    if (openLinks.length && !firstListen.querySelector(".sp-landing-open")) {
+      const openBar = document.createElement("nav");
+      openBar.className = "sp-landing-open";
+      openBar.setAttribute("aria-label", "Abierto desde el principio");
+      const lead = document.createElement("span");
+      lead.textContent = "Abierto desde el principio: ";
+      openBar.append(lead);
+      openLinks.forEach((a, i) => {
+        if (i) openBar.append(" · ");
+        openBar.append(a.cloneNode(true));
+      });
+      firstListen.append(openBar);
+    }
+  }
+  const incidentBtn = $("#circuit-incident");
+  const isColdLanding = () => {
+    const box = $(".sp-reading");
+    return box.hasAttribute("data-entry") && box.dataset.reading === "init-ana-metellinum" && box.dataset.decoded !== "2" && !box.dataset.file;
+  };
+  const syncColdIncident = () => {
+    if (incidentBtn && !incidentBtn.hidden && isColdLanding()) incidentBtn.hidden = true;
+  };
+  if (incidentBtn) {
+    new MutationObserver(syncColdIncident).observe(incidentBtn, { attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(syncColdIncident).observe($(".sp-reading"), { attributes: true, attributeFilter: ["data-entry", "data-reading", "data-decoded", "data-file"] });
+  }
 
   const worldOf = (n) => {
     if (!n) return null;
@@ -73,7 +114,7 @@ function start() {
       const obj = catalog?.nodes.find((x) => x.id === id);
       if (obj) return worldOf(obj);
       const home = codex.homeOf(id);
-      return home ? (worldKeyToNode.get(home.split(":")[0]) ?? null) : null;
+      return home ? worldNodeId(home.split(":")[0]) : null;
     }
     return WORLDS.includes(n.id)
       ? n.id
@@ -143,6 +184,7 @@ function start() {
   }
 
   function terminalReading(e) {
+    loadingRecord = false;
     remember({ id: e.href, file: true });
     lector().removeAttribute("data-parts");
     $(".sp-reading").dataset.file = e.href || "archivo";
@@ -153,9 +195,41 @@ function start() {
     currentObject();
     summary.textContent = e.body ?? e.subtitle ?? "";
     $("#sp-connections").replaceChildren();
-    delete $("#sp-support").dataset.record;
-    terminalBody($("#sp-support"), e);
-    if (!e.pending) { resumeScene?.(); restorePlace(); }
+    const support = $("#sp-support");
+    delete support.dataset.record;
+    const renderToken = ++termRenderToken;
+    const mountRetry = () => {
+      if (!e.retry) return;
+      const again = document.createElement("button");
+      again.type = "button";
+      again.className = "mc-key";
+      again.textContent = "Reintentar";
+      again.onclick = e.retry;
+      support.append(again);
+    };
+    const hasStructured = Boolean(e.sections?.length || e.links?.length || e.meta?.length || e.note);
+    if (!hasStructured) {
+      support.replaceChildren();
+      mountRetry();
+      if (!e.pending) { resumeScene?.(); restorePlace(); }
+      return;
+    }
+    if (termDoc()) {
+      termDoc().terminalBody(support, e);
+      mountRetry();
+      if (!e.pending) { resumeScene?.(); restorePlace(); }
+      return;
+    }
+    support.replaceChildren();
+    void loadTermDoc().then(({ terminalBody }) => {
+      if (renderToken !== termRenderToken) return;
+      terminalBody(support, e);
+      mountRetry();
+      if (!e.pending) { resumeScene?.(); restorePlace(); }
+    }, () => {
+      if (renderToken !== termRenderToken) return;
+      mountRetry();
+    });
   }
 
   let restored = false;
@@ -193,7 +267,7 @@ function start() {
     if (version) {
       // Una entrada del Método lleva a la señal que le falta a su versión; completa, a la primera
       const next = ["", ":flujos", ":partes"].findIndex((stage) => !codex.hasKey(version + stage));
-      return versionAudio(worldKeyToNode.get(version), Math.max(0, next), play);
+      return versionAudio(worldNodeId(version), Math.max(0, next), play);
     }
     const ids = entry?.anchor?.startsWith('n-') ? [entry.anchor.slice(2)] : entry?.decode?.all ?? entry?.decode?.any ?? [];
     if (ids.length <= 1) {
@@ -214,11 +288,17 @@ function start() {
     $("#name").textContent = t?.t ?? codex.cipher(n.id);
     showObject("node", n.id);
     summary.textContent = t ? (t.s ?? t.u ?? "") : st === 2 ? copy.unlocking : locked(st ? copy.partial : copy.piece, "node", n.id);
-    if (catalog && WORLDS.includes(n.id)) {
+    const graphToken = ++readingGraphToken;
+    if (catalog && WORLDS.includes(n.id) && (st > 0 || !replaced.has(n.id))) {
       const rels = n.id === 'b07'
         ? catalog.cityLinks.map((r) => ({ ...r, kind: catalog.relations.find((e) => e.id === r.id)?.kind }))
         : catalog.relations.filter((r) => r.sourceId === n.id || r.targetId === n.id);
-      readingGraph($("#sp-connections"), n, rels, catalog.nodes, (id, kind) => kind ? modes.choose(kind, id) : selectNode(id, true));
+      const paintGraph = (fn) => {
+        if (graphToken !== readingGraphToken || reading.id !== n.id || $(".sp-reading").dataset.file) return;
+        fn($("#sp-connections"), n, rels, catalog.nodes, (id, kind) => kind ? modes.choose(kind, id) : selectNode(id, true));
+      };
+      if (readingGraphMod) paintGraph(readingGraphMod);
+      else void loadReadingGraph().then(paintGraph, () => {});
     } else $("#sp-connections").replaceChildren();
     if (st === 2 && !replaced.has(n.id)) void fullRecord(n.id, codex.fileOf(n.id));
     else bareRecord();
@@ -227,30 +307,40 @@ function start() {
   // Tocar una pieza abre su ficha entera, debajo del resumen; no hay que pedirla
   const replaced = new Set($(".sp-reading").dataset.replaces.split(" "));
   function bareRecord() {
+    loadingRecord = false;
     delete $("#sp-support").dataset.record;
     $("#sp-support").replaceChildren();
   }
   async function fullRecord(id, href) {
     const host = $("#sp-support");
-    if (host.dataset.record === id && host.childElementCount) return;
+    if (host.dataset.record === id && host.childElementCount) {
+      loadingRecord = false;
+      restorePlace();
+      return;
+    }
     bareRecord();
     if (!href) return;
     host.dataset.record = id;
+    loadingRecord = true;
     const still = () => host.dataset.record === id && reading.id === id && !$(".sp-reading").dataset.file;
     try {
-      const entry = (await terminalGroup(href.split("/")[2])).get(href.split("#")[1]);
-      if (!still() || !entry) return;
+      const [{ terminalBody }, group] = await Promise.all([loadTermDoc(), fetchTerminalGroup(href.split("/")[2])]);
+      const entry = group.get(href.split("#")[1]);
+      if (!still() || !entry) { if (still()) loadingRecord = false; return; }
       terminalBody(host, entry);
+      loadingRecord = false;
       document.dispatchEvent(new CustomEvent("mcs-record"));
       restorePlace();
     } catch {
       if (!still()) return;
+      loadingRecord = false;
       const again = document.createElement("button");
       again.type = "button";
       again.className = "mc-key";
       again.textContent = copy.retry;
       again.onclick = () => { bareRecord(); void fullRecord(id, href); };
       host.replaceChildren(again);
+      restorePlace();
     }
   }
 
@@ -263,8 +353,8 @@ function start() {
   }
   function verify(q) {
     codex.ready.then((map) => {
-      const kind = q.has("relation") ? "relation" : q.has("event") ? "event" : "node";
-      const id = versionId(q.get(kind) ?? (kind === "node" ? q.get("nodo") : null));
+      const resolved = resolveConsoleParams(q);
+      const { kind, id } = resolved;
       if (id && !map[kind + "s"].some(([known]) => known === id)) {
         // lo que se haya elegido mientras llegaba el mapa se queda
         if (modes.selection.id === id) {
@@ -273,10 +363,9 @@ function start() {
         }
         notify(kind, id);
       }
-      const group = versionId(q.get("aislar"));
+      const group = resolved.isolate;
       if (group && !WORLDS.includes(group) && !["codigo", "todo"].includes(group) && !(map.elements ?? []).some(([e]) => "elemento:" + e === group)) dropParam("aislar", group);
-      const world = q.get("mundo");
-      if (world && !worldKeyToNode.has(world)) dropParam("mundo", world);
+      if (resolved.rawWorld && !resolved.worldNode) dropParam("mundo", resolved.rawWorld);
     });
   }
   function dropParam(name, value) {
@@ -445,9 +534,10 @@ function start() {
         const nodeObj = catalog.nodes.find((node) => node.id === id);
         const world = worldOf(nodeObj);
         const isCore = !world || (nodeObj?.worldIds?.length ?? 0) > 1 || ["kernel", "programa-medellin", "cpu", "zero-day-bugs"].includes(id);
+        const askedNode = initialResolved.kind === "node" ? initialResolved.id : null;
         if (!opening) {
           if (isCore) document.dispatchEvent(new CustomEvent("mcs-version-audio", { detail: "codigo" }));
-          else if (!locateOnLoad && versionId(initialQuery.get("node") ?? initialQuery.get("nodo")) === id) versionAudio(world);
+          else if (!locateOnLoad && askedNode === id) versionAudio(world);
         }
       } else if (!hasFile) record(kind, id, true, false);
     }
@@ -529,7 +619,7 @@ function start() {
     onHistory(q) {
       if (q.has("aislar")) void ensureMachine3D().then((m) => m?.restoreGroup(q));
       else machine3d?.restoreGroup(q);
-      if (!q.has("file")) restorePlace();
+      if (!q.has("file") && !loadingRecord) restorePlace();
     },
     onMode: (mode) => {
       machine3d?.onMode();
@@ -710,18 +800,20 @@ function start() {
     project: (...args) => machine3d?.project(...args) ?? [0, 0],
   };
 
-  const opening = openingNode(initialQuery);
-  if (opening) {
-    initialQuery.set('node', opening);
-    $(".sp-reading").dataset.entry = "";
-    history.replaceState({ ...history.state, cover: true }, "", location.href);
+  const initialResolved = resolveConsoleParams(initialQuery);
+  const opening = initialResolved.opening;
+  function restoreInitial() {
+    if (opening) {
+      initialQuery.set("node", opening);
+      $(".sp-reading").dataset.entry = "";
+      history.replaceState({ ...history.state, cover: true }, "", location.href);
+    }
+    modes.restore(initialQuery);
+    restored = true;
+    booting = false;
+    // «Sigue» no hace falta para abrir la consola; llega cuando el navegador descansa
+    const guide = () => part("Sigue", () => import("./guide.js").then(({ installGuide }) => installGuide()), guide);
+    (window.requestIdleCallback ?? ((f) => setTimeout(f, 400)))(guide);
   }
-  modes.restore(initialQuery);
-  restored = true;
-  booting = false;
-  // «Sigue» no hace falta para abrir la consola; llega cuando el navegador descansa
-  const guide = () => part("Sigue", () => import("./guide.js").then(({ installGuide }) => installGuide()), guide);
-  (window.requestIdleCallback ?? ((f) => setTimeout(f, 400)))(guide);
+  return { restoreInitial };
 }
-
-start();

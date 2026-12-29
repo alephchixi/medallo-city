@@ -1,13 +1,11 @@
 // Franja de transporte y lectura continua por destino.
 import { readSession } from './reader-clock.js';
-import { crossings } from './crossing.js';
 import { folio, placeFolio, focusPassage, forgetFolios } from './reader-folio.js';
-import { readerDocument } from './reader-document.js';
 import * as codex from './codex.js';
 import { sectionPlayback } from './section-playback.js';
 import { foreground } from './foreground';
-import { guidedListening } from './guided-listening.js';
 import { say } from './say.js';
+import { arrive } from './net.js';
 
 const names = { sonico: 'Lectura sónica', data: 'Documento', operacion: 'Operación' };
 // lo que abre cada señal de una versión, con su verbo
@@ -34,8 +32,41 @@ export function decoder() {
   // La versión que muestra el Monitor: la elegida, la de la señal que suena o la de lo que se lee
   const versionOf = Object.fromEntries([...document.querySelectorAll('#experience-dec-worlds [data-node]')].map(row => [row.dataset.node, row.dataset.version]));
   let shownVersion = '', versionSignature = '', captioned = '', chosen = '', phase = '', going = null, asked = null;
-  const crossing = crossings($('vm-cross'));
-  const closeDocument = readerDocument(reader.parentElement);
+  const crossBox = $('vm-cross'), crossMembers = JSON.parse(crossBox.dataset.members);
+  let crossingApi = null, crossingPromise = null, lastCross = null;
+  function updateCrossing(piece, fragments, opened) {
+    lastCross = [piece, fragments, opened];
+    if (crossingApi) { crossingApi.update(piece, fragments, opened); return; }
+    if (!fragments.some(f => Object.hasOwn(crossMembers, f.id) && opened.includes(f.id))) { crossBox.hidden = true; return; }
+    crossingPromise ??= arrive(() => import('./crossing.js'))
+      .then(m => {
+        crossingApi = m.crossings(crossBox);
+        if (lastCross) crossingApi.update(...lastCross);
+        return crossingApi;
+      })
+      .catch(() => { crossingPromise = null; });
+  }
+  const docDialog = $('vm-document');
+  const closeDocument = () => { if (docDialog?.open) docDialog.close(); };
+  let openReaderDoc = null, readerDocPromise = null;
+  reader.parentElement.addEventListener('click', e => {
+    const a = e.target.closest('a[data-doc]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (openReaderDoc) { openReaderDoc(a); return; }
+    if (docDialog && !docDialog.open) {
+      docDialog.querySelector('h2').textContent = 'Cargando el documento…';
+      docDialog.querySelector('.vm-address').href = a.dataset.doc;
+      docDialog.querySelector('.vm-document-body').replaceChildren();
+      docDialog.showModal();
+    }
+    readerDocPromise ??= arrive(() => import('./reader-document.js'))
+      .then(m => (openReaderDoc = m.readerDocument(reader.parentElement)))
+      .catch(err => { readerDocPromise = null; throw err; });
+    void readerDocPromise.then(open => open(a), () => {
+      if (docDialog?.open) docDialog.querySelector('h2').textContent = 'Documento sin cargar';
+    });
+  });
   const seen = new Set(), offsets = new Map();
   let scrollRoom = 0, want = 0;
   // la altura se anota al moverse: cuando cambia la pieza, su texto ya no está y el navegador la ha recortado
@@ -106,7 +137,44 @@ export function decoder() {
   for (const b of turns) b.onclick = () => turn(b.dataset.decTo);
   beside.addEventListener('change', () => turn());
   turn();
-  const guide = guidedListening({ session: () => view, ready: refresh, trackOf: id => tracks.get(id), reveal });
+  const guideBtn = $('dec-guide'), guideLabel = guideBtn.lastElementChild, guideIcon = guideBtn.querySelector('use');
+  const guideStatus = $('dec-guide-state'), guideNext = $('dec-guide-next'), guideCopy = JSON.parse(guideStatus.dataset.copy);
+  let guideApi = null, guidePromise = null, guideOffered = '';
+  const loadGuide = () => guideApi
+    ? Promise.resolve(guideApi)
+    : (guidePromise ??= arrive(() => import('./guided-listening.js'))
+        .then(m => {
+          guideApi = m.guidedListening({ session: () => view, ready: refresh, trackOf: id => tracks.get(id), reveal });
+          return guideApi;
+        })
+        .catch(err => { guidePromise = null; throw err; }));
+  const startGuide = version => { void loadGuide().then(g => g.start(version), () => {}); };
+  guideBtn.onclick = () => startGuide(guideOffered);
+  guideNext.onclick = () => { const held = document.activeElement === guideNext; startGuide(guideNext.dataset.version); if (held) guideBtn.focus({ preventScroll: true }); };
+  document.addEventListener('click', e => {
+    if (guideApi) return;
+    const ask = e.target.closest('[data-guide-version]');
+    if (ask) startGuide(ask.dataset.guideVersion);
+  });
+  function paintGuideIdle(version) {
+    guideOffered = version;
+    const stages = view?.rules.fragments.filter(f => f.version === version) ?? [];
+    const missing = stages.filter(f => !view.state.granted.includes(f.id)).length;
+    if (guideNext.dataset.after !== version) guideNext.hidden = true;
+    guideBtn.hidden = !stages.length || !guideNext.hidden;
+    versionBox.toggleAttribute('data-guiding', false);
+    guideBtn.setAttribute('aria-pressed', 'false');
+    guideIcon.setAttribute('href', '#i-play');
+    const [lbl, name] = guideCopy[!missing ? 'again' : missing < stages.length ? 'rest' : 'start'];
+    if (guideLabel.textContent !== lbl) { guideLabel.textContent = lbl; guideBtn.setAttribute('aria-label', name); guideBtn.title = name; }
+  }
+  const guide = {
+    get version() { return guideApi?.version; },
+    paint(version) {
+      if (guideApi) guideApi.paint(version);
+      else paintGuideIdle(version);
+    },
+  };
   // El pasaje recién abierto entra en la hoja sin llevarse el foco: quien escucha sigue en su mando
   async function reveal(f) {
     await refresh();
@@ -118,8 +186,8 @@ export function decoder() {
     scroll.scrollTo({ top: scroll.scrollTop + page.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   }
   /** Lo que falta oír de una señal, en su fila de la lista y en el Monitor. */
-  function mark(host, state, seconds) {
-    const said = state === '1' ? copy.heard : state === 'p' ? copy.passed : '';
+  function mark(host, state, seconds, customSaid) {
+    const said = customSaid ?? (state === '1' ? copy.heard : state === 'p' ? copy.passed : '');
     text(host, state === '1' ? '✓' : state === 'p' ? '↷' : seconds > 0 ? fill(copy.seconds, Math.ceil(seconds)) : copy.heard);
     host.dataset.mark = state;
     if (host.title !== said) { host.title = said; said ? host.setAttribute('aria-label', said) : host.removeAttribute('aria-label'); said ? host.setAttribute('role', 'img') : host.removeAttribute('role'); }
@@ -129,18 +197,28 @@ export function decoder() {
     const need = Number(embedRow(id)?.dataset.threshold) || 0, open = codex.heardMark(key);
     return { need, state: open, seconds: open === '0' ? Math.max(0, need - codex.listened(key)) : 0 };
   };
+  // Fuente única de verdad para `dataset.heard` y `--heard` en las 25 filas
   function paintRows(fragments, opened) {
     for (const [id, row] of tracks) {
       const f = fragments.find(f => f.source === id), key = row.dataset.listeningKey ?? row.dataset.key, host = row.querySelector('.xp-left');
       if (f) {
-        const [requirement] = f.alternatives[0], done = opened.includes(f.id) || !!f.key && codex.hasKey(f.key), passed = done && unheard(f, view.state);
-        row.dataset.heard = passed ? 'p' : done ? '1' : '0';
-        row.style.setProperty('--heard', done && !passed ? '100%' : Math.min(100, 100 * (view.state.audio[requirement.recording]?.seconds ?? 0) / Math.max(1, requirement.seconds)) + '%');
-        mark(host, row.dataset.heard, remaining(requirement));
+        const [requirement] = f.alternatives[0], done = opened.includes(f.id) || !!f.key && codex.hasKey(f.key), isPassed = unheard(f, view.state);
+        row.dataset.heard = isPassed ? 'p' : done ? '1' : '0';
+        row.style.setProperty('--heard', done && !isPassed ? '100%' : Math.min(100, 100 * (view.state.audio[requirement.recording]?.seconds ?? 0) / Math.max(1, requirement.seconds)) + '%');
+        mark(host, row.dataset.heard, remaining(requirement), isPassed && !done ? fill(copy.passedLater ?? copy.passed, before(f)) : undefined);
       } else {
         const { need, state, seconds } = alone(id, key);
-        // sin las reglas todavía, la fila conserva lo que trae escrito
-        if (state !== '0' || need && !row.dataset.trackId) mark(host, state, seconds);
+        if (!row.dataset.trackId) {
+          row.dataset.heard = state;
+          const pct = state === '1' ? 100 : need ? Math.min(100, Math.max(0, need - seconds) / need * 100) : 0;
+          row.style.setProperty('--heard', pct.toFixed(1) + '%');
+          mark(host, state, seconds);
+        } else if (state !== '0') {
+          // sin las reglas de versión todavía, conserva marcas ya abiertas en V1 (o ?decodificado=todo)
+          row.dataset.heard = state;
+          row.style.setProperty('--heard', state === '1' ? '100%' : '0%');
+          mark(host, state, seconds);
+        }
       }
     }
   }
@@ -158,9 +236,9 @@ export function decoder() {
     }
     let percent = 0;
     chapters.forEach((f, i) => {
-      const done = opened.includes(f.id);
+      const done = opened.includes(f.id), isPassed = unheard(f, view.state);
       if (done) percent += f.weight;
-      mark(versionTracks.children[i].lastElementChild, done ? unheard(f, view.state) ? 'p' : '1' : '0', remaining(f.alternatives[0][0]));
+      mark(versionTracks.children[i].lastElementChild, isPassed ? 'p' : done ? '1' : '0', remaining(f.alternatives[0][0]), isPassed && !done ? fill(copy.passedLater ?? copy.passed, before(f)) : undefined);
     });
     for (const track of versionTracks.querySelectorAll('[data-code-key]')) {
       const { state, seconds } = alone(track.dataset.source, track.dataset.codeKey);
@@ -189,7 +267,7 @@ export function decoder() {
     // La señal de una pieza se ofrece también en cifra; es la que la abre
     const ownTrack = source ? sectionTrack : undefined;
     for (const control of contextControls) sectionPlayback(control, ownTrack);
-    crossing.update(current, fragments, opened);
+    updateCrossing(current, fragments, opened);
     const inPilot = !!version || piece.length > 0;
     legacy.hidden = replaces.includes(current);
     const sonic = piece.find(f => f.mode === 'sonico');
@@ -219,6 +297,7 @@ export function decoder() {
       const [requirement] = own.alternatives[0], left = remaining(requirement), [part, verb] = parts[own.label] ?? [own.label, 'abre'];
       const heard = view.state.audio[requirement.recording]?.seconds ?? 0, value = 100 * heard / requirement.seconds;
       if (opened.includes(own.id)) return unheard(own, view.state) ? progress('passed', value, copy.passed) : progress('done', 100, copy.decoded);
+      if (unheard(own, view.state)) return progress('passed', value, fill(copy.passedLater ?? copy.passed, before(own)));
       if (left <= 0) return progress('later', 100, fill(copy.later, before(own)));
       return progress(...order(counted(heard, left, copy.wait, copy.count, part, view.rules.versions[own.version], verb), value));
     }
@@ -240,7 +319,7 @@ export function decoder() {
   }
   function selection() {
     // La entrada de la primera visita se retira al completarse su versión: el foco que tuviera pasa a la lectura
-    if (first.contains(document.activeElement) && !first.checkVisibility()) article.focus({ preventScroll: true });
+    if (first.contains(document.activeElement) && !(first.checkVisibility?.() ?? first.offsetParent !== null)) article.focus({ preventScroll: true });
     const id = reader.dataset.file || reader.dataset.reading || '';
     if (id === current) return paint();
     const pending = (destination?.file ?? destination?.target?.id) === id ? destination : null;
@@ -320,8 +399,10 @@ export function decoder() {
   document.addEventListener('mcs-listening', ({ detail: d }) => {
     going = !d.done && d.seconds >= 1 && d.seconds < d.need ? d : null;
     if (d.source !== active && d.source !== activeKey || view?.rules.sources[active]?.verified && tracks.get(active)?.dataset.trackId) return;
-    paintProgress(view?.rules.fragments ?? [], view?.state.granted ?? []);
-    paintRows(view?.rules.fragments ?? [], view?.state.granted ?? []);
+    const fragments = view?.rules.fragments ?? [], granted = view?.state.granted ?? [];
+    paintProgress(fragments, granted);
+    paintRows(fragments, granted);
+    paintVersion(shownVersion, granted);
   });
   document.addEventListener('mcs-lector-avance', ({ detail }) => {
     const changed = view?.state.granted.length !== detail.state.granted.length || view.state.passed?.length !== detail.state.passed?.length;
@@ -330,7 +411,7 @@ export function decoder() {
     if (track) {
       if (codex.unheard(track.key) && !unheard(track, view.state)) codex.unlock(track.key);
       const requirement = track.alternatives[0][0];
-      document.dispatchEvent(new CustomEvent('mcs-listening', { detail: { source: track.key, title: title(requirement), seconds: view.state.audio[requirement.recording]?.seconds ?? 0, need: requirement.seconds, done: view.state.granted.includes(track.id), later: view.state.granted.includes(track.id) || remaining(requirement) > 0 ? undefined : before(track) } }));
+      document.dispatchEvent(new CustomEvent('mcs-listening', { detail: { id: track.source, source: track.key, title: title(requirement), seconds: view.state.audio[requirement.recording]?.seconds ?? 0, need: requirement.seconds, done: view.state.granted.includes(track.id), later: view.state.granted.includes(track.id) || remaining(requirement) > 0 ? undefined : before(track) } }));
     }
     latest ??= view.rules.fragments.find((f) => f.id === view.state.grants.at(-1)?.id);
     if (changed) paint();

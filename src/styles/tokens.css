@@ -30,17 +30,8 @@
   --color-text-primary: #f0f3f6;
   --color-text-secondary: #9aa5b5;
 
-  /* Cosmograma */
-  --color-hanan: #93c5fd;
-  --color-kay: #f59e0b;
-  --color-uku: #a855f7;
-
-  /* Los cinco elementos: colores simbólicos, legibles sobre el fondo */
-  --element-agua: #5b9bd5;
-  --element-fuego: #f0643c;
-  --element-tierra: #b49a5e;
-  --element-aire: #cfd8e3;
-  --element-eter: #c9a7f2;
+  /* Piezas y trazos sin decodificar (respaldo global; cada acabado define el suyo en console-finishes.css) */
+  --c-undecoded: #788a9a;
 
   /* =========================================================================
    * Capas de Apilamiento (Z-Index Tokens - M09.4)

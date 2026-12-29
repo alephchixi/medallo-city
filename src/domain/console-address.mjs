@@ -7,12 +7,11 @@ export function consoleAddress(input, origin = 'https://medallo.city') {
   const out = new URL('/', origin), a = out.searchParams;
   const h = legacyAnchor(u);
   const node = (id) => { if (id) a.set('node', id); };
-  const worlds = { origen: 'init-ana-metellinum', 'tacita-de-plata': 'b01', 'capital-industrial': 'b02', 'eterna-primavera': 'b03', 'medellin-de-las-nieves': 'b04', 'ciudad-podrida': 'b05', 'medallo-city': 'b07', medellinnovation: 'b07' };
   const sections = { '/kernel/': 'kernel', '/territorio/': 'territorio', '/modelos/': 'modelos', '/cosmograma/': 'cosmograma', '/elementos/': 'elementos' };
   if (p === '/experiencia/' || p === '/objeto/') {
     for (const [k, v] of q) if (!['pagina', 'intro', 'desde'].includes(k)) a.set(k, v);
   } else if (p.startsWith('/experiencia/')) {
-    const id = worlds[p.split('/')[2]];
+    const id = worldNodeId(p.split('/')[2]);
     if (!id) return null;
     a.set('aislar', id);
   } else if (p === '/arquitectura/' || p === '/circuito/') {
@@ -53,7 +52,7 @@ export function consoleAddress(input, origin = 'https://medallo.city') {
       "/elementos/#meridiano-psicotropico": "runtime-meridiano",
       "/territorio/#metro-medellin": "infra-metro-medellin"
 };
-    node(aliases[p + "#" + h] || h || sections[p] || worlds[p === '/origen/' ? 'origen' : p.split('/')[2]]);
+    node(aliases[p + "#" + h] || h || sections[p] || worldNodeId(p === '/origen/' ? 'origen' : p.split('/')[2]));
     if (!a.has('node')) return null;
   } else if (!['/estilos/', '/recorridos/'].includes(p)) return null;
   for (const key of ['node', 'aislar']) if (a.has(key)) a.set(key, versionId(a.get(key)));
@@ -79,8 +78,8 @@ export function circuitParams(q, h, a) {
 
 export function methodParams(h, a, article) {
   // Las anclas del método y de Acerca llegan a su archivo del directorio método/
-  const l = h.match(/^log-(\d\d)/), m = { resumen: 't-log-00', referencias: 't-log-10', 'grabaciones-citadas': 't-log-11' };
-  const anchor = h && (/^t-log-\d\d$/.test(h) ? h : l ? 't-log-' + String(+l[1] + 1).padStart(2, '0') : m[h] ?? (/^glos/.test(h) ? 'glosario' : /experiencia|codifica|reproduc/.test(h) ? 'creditos' : 'estatuto'));
+  const l = h.match(/^log-(\d\d)/), m = { resumen: 't-log-00', referencias: 't-log-10', 'grabaciones-citadas': 't-log-11', creditos: 'creditos' };
+  const anchor = h && (/^t-log-\d\d$/.test(h) ? h : l ? 't-log-' + String(+l[1] + 1).padStart(2, '0') : m[h] ?? (/^glos/.test(h) ? 'glosario' : /creditos|experiencia|codifica|reproduc/.test(h) ? 'creditos' : 'estatuto'));
   a.set('mode', 'terminal'); a.set('file', '/terminal/metodo/' + (anchor ? '#' + anchor : ''));
   // El artículo se lee sin escuchar; el estatuto, los créditos y el glosario ya están abiertos
   if (anchor ? anchor.startsWith('t-log-') : article) a.set('metodo', 'completo');
@@ -88,6 +87,18 @@ export function methodParams(h, a, article) {
 
 // Las dos direcciones históricas de Medallo City abren la misma versión.
 export function versionId(id) { return id === 'b06' ? 'b07' : id; }
+export function worldKey(key) { return key === 'medallo-city' ? 'medellinnovation' : key; }
+export function worldNodeId(key) {
+  return {
+    origen: 'init-ana-metellinum',
+    'tacita-de-plata': 'b01',
+    'capital-industrial': 'b02',
+    'eterna-primavera': 'b03',
+    'medellin-de-las-nieves': 'b04',
+    'ciudad-podrida': 'b05',
+    medellinnovation: 'b07',
+  }[worldKey(key)] ?? null;
+}
 
 /* Dos hechos que estaban registrados dos veces: la dirección del que salió abre el que queda. */
 const SAME_EVENT = { 'event-nn5-lira-antioquena-1910': 'event-u12-lira-ny-1910', 'event-nn5-provenza-2022': 'event-isc2-provenza-edicion' };
@@ -96,4 +107,30 @@ export function eventId(id) { return SAME_EVENT[id] ?? id; }
 export function versionFile(file) {
   return file?.replace(/#n-b06$/, '#n-b07')
     .replace(/#d-(?:b05-b06|b06-b07)$/, '#d-b05-b07') ?? null;
+}
+
+/** Resolución única de parámetros de entrada de la consola (modo, pieza/conexión/acontecimiento, mundo, archivo y apertura). */
+export function resolveConsoleParams(input) {
+  const q = input instanceof URLSearchParams ? input : new URLSearchParams(input ?? '');
+  const mode = q.get('mode');
+  const kind = q.has('relation') ? 'relation' : q.has('event') ? 'event' : 'node';
+  const rawId = q.get(kind) ?? (kind === 'node' ? q.get('nodo') : null);
+  const rawWorld = q.get('mundo');
+  const world = rawWorld ? worldKey(rawWorld) : null;
+  const worldNode = world ? worldNodeId(world) : null;
+  const id = kind === 'event' ? (rawId ? eventId(rawId) : null) : kind === 'node' ? (rawId ? versionId(rawId) : worldNode) : rawId;
+  const rawFile = q.get('file');
+  const file = versionFile(rawFile);
+  const rawIsolate = q.get('aislar');
+  const isolate = rawIsolate ? versionId(rawIsolate) : null;
+  const opening = ['circuit', 'machine'].includes(mode ?? 'circuit') &&
+    !['node', 'nodo', 'mundo', 'relation', 'event', 'file', 'aislar'].some((k) => q.has(k))
+    ? 'init-ana-metellinum' : null;
+  return {
+    mode, kind, rawId, id,
+    rawWorld, world, worldNode,
+    rawFile, file,
+    rawIsolate, isolate,
+    opening,
+  };
 }

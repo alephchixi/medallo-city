@@ -25,7 +25,7 @@ export const MACHINE_VERTEX = `#version 300 es
  vMember=mem;mat3 m=mat3(X,Y,Z);
  // uGrow agranda el volumen hacia afuera, en unidades del mundo (el contorno de la pieza elegida y el resplandor);
  // vG dice cuánto de ese margen hay en cada eje
- vec3 e=vec3(length(X),length(Y),length(Z)),gp=aPos+sign(aPos)*uGrow/e;vG=(abs(gp)-.5)*e/max(uGrow,1e-4);vec3 w=C+m*gp*mix(1.,mem,uIso),p=w-uTarget;if(iz>-.5&&iz<8.){vec4 s=uZones[int(iz)];vL=length(w-s.xyz)-s.w*ir;}vH=w.z;vD=dot(p,uForward);gl_Position=vec4(dot(p,uRight)*uScale.x,dot(p,uUp)*uScale.y,-dot(p,uForward)/90.,1.);vNormal=normalize(mat3(X/max(dot(X,X),1e-8),Y/max(dot(Y,Y),1e-8),Z/max(dot(Z,Z),1e-8))*aNormal);vColor=aColor;vFace=aUV;vB=aPos.z;
+ vec3 e=vec3(length(X),length(Y),length(Z));float me=min(e.x,min(e.y,e.z));vec3 gp=aPos+sign(aPos)*(me>1e-4?uGrow*min(1.,me*50.)/e:vec3(0.));vG=(abs(gp)-.5)*e/max(uGrow,1e-4);vec3 w=C+m*gp*mix(1.,mem,uIso),p=w-uTarget;if(iz>-.5&&iz<8.){vec4 s=uZones[int(iz)];vL=length(w-s.xyz)-s.w*ir;}vH=w.z;vD=dot(p,uForward);gl_Position=vec4(dot(p,uRight)*uScale.x,dot(p,uUp)*uScale.y,-dot(p,uForward)/90.,1.);vNormal=normalize(mat3(X/max(dot(X,X),1e-8),Y/max(dot(Y,Y),1e-8),Z/max(dot(Z,Z),1e-8))*aNormal);vColor=aColor;vFace=aUV;vB=aPos.z;
  // Cada volumen empieza su dibujo en otra casilla del atlas (el dibujo se repite cada cuatro); la sombra se busca
  // en el lugar del fragmento visto desde la luz, corrido un poco a lo largo de la normal; la capa del atlas sale
  // de la tabla de pieles (material y zona; las piezas y lo que fluye, en sus filas)
@@ -90,7 +90,7 @@ export const MACHINE_FRAGMENT = `#version 300 es
  if(!flow)col*=mix(lamp,vec3(1.),lit);
  col+=vec3(.55,1.,.86)*st.g*.55;
  // Oclusión por altura (lo hondo, más oscuro) y profundidad de aire hacia el fondo, sin tocar lo que emite luz
- col*=mix(.84+.16*smoothstep(-7.,9.,vH),1.,lit);col=mix(col,vec3(.05,.12,.11),(1.-smoothstep(-24.,6.,vD))*.38*(1.-lit));
+ col*=mix(.84+.16*smoothstep(-7.,9.,vH),1.,lit);col=mix(col,mix(vec3(.02,.04,.07),vec3(.07,.05,.04),uSolar),(1.-smoothstep(-24.,6.,vD))*.38*(1.-lit));
  bool selected=abs(vMeta.y-uSelected)<.1&&uSelected>0.,hovered=abs(vMeta.y-uHovered)<.1&&uHovered>0.;
 
  // La pieza elegida se tiñe apenas; su contorno lo dibuja otra pasada, por fuera de su silueta, y ya no el borde
@@ -157,22 +157,76 @@ export const MACHINE_ATLAS = `#version 300 es
 // línea donde la profundidad salta: las capas de la maraña se separan. La profundidad es lineal (la vista no
 // tiene fuga).
 export const MACHINE_POST = '#version 300 es\n precision highp float;uniform sampler2D uC,uD;uniform vec3 uPx;uniform float uOn;out vec4 o;\n void main(){vec2 v=gl_FragCoord.xy*uPx.xy;vec4 c=texture(uC,v);if(uOn>.5&&c.a>.01){float d=texture(uD,v).r,s=0.,e=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 k=vec2(cos(a),sin(a))*uPx.xy;s+=texture(uD,v+k*uPx.z).r;e=max(e,d-texture(uD,v+k*1.3).r);}c.rgb*=1.-.36*clamp((d-s/8.)*300.,0.,1.);c.rgb*=1.-.4*smoothstep(.0012,.004,e);}o=c;}';
+/* Nombres abreviados de uniformes y atributos compartidos con `renderer.js`. */
+export const SHADER_UNIFORMS: Record<string, string> = {
+  uState: 'V', uShift: 'W', uTime: 'T',
+  uForward: 'u2', uLF: 'uk', uPass: 'ud', uIso: 'un',
+  uRight: 'u0', uUp: 'u1', uTarget: 'u3', uScale: 'u4', uFollow: 'ua', uMount: 'ub', uGrow: 'ue',
+  uLR: 'ui', uLU: 'uj', uLT: 'ul', uLS: 'um', uRot: 'uo', uPiv: 'up', uZones: 'uq', uMove: 'ur', uSkin: 'us',
+  uPicking: 'A', uSelected: 'B', uHovered: 'C', uFocus: 'M', uLite: 'P', uFx: 'R', uKind: 'X', uTint: 'Y', uSolar: 'Z', uAtlas: 'a', uSM: 'b',
+};
+export const SHADER_ATTRS: readonly string[] = ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'];
+const VARYINGS: Record<string, string> = {
+  vMeta: 'D', vZone: 'E', vColor: 'F', vFace: 'G', vNormal: 'H', vLay: 'I', vMember: 'J',
+  vUV: 'K', vS: 'L', vG: 'N', vH: 'O', vD: 'Q', vB: 'S', vL: 'U',
+};
+const ATTRS: Record<string, string> = {
+  aPos: 'a0', aNormal: 'a1', aUV: 'a2', aCenter: 'a3', aX: 'a4', aY: 'a5', aZ: 'a6', aColor: 'a7', aMeta: 'a8',
+};
+const V_LOCAL: Record<string, string> = {
+  zoneOf: 'v', mem: 'j', id: 'a', fl: 'b', pc: 'c', mz: 'd', zq: 'f', zi: 'h', sh: 'i', zs: 'n', hz: 'o', iz: 'q', ir: 'r', gp: 't', tt: 'u', me: 'x', ratio: 'y',
+};
+const F_LOCAL: Record<string, string> = {
+  outColor: 'o', rand: 'r', col: 'q', lit: 'l', edge: 'e', flow: 'w', mono: 'm', calm: 'd',
+  lamp: 'h', spec: 'k', gloss: 'j', layer: 'v', shade: 'u', selected: 's', hovered: 'y',
+  T: 'x', st: 's0', pc: 'p0', sh: 'h0', dk: 'd0', on: 'n0', ci: 'c0', op: 'o0', tn: 't0', fr: 'f0',
+};
+const A_LOCAL: Record<string, string> = {
+  rand: 'n', brick: 'b', rivet: 'v', rust: 's', tile: 't', yarn: 'd', fold: 'f', LINE: 'G', row: 'e', bk: 'i', bq: 'j',
+};
+const applyAlias = (source: string, map: Record<string, string>) =>
+  source.replace(new RegExp('(?<!\\.)\\b(?:' + Object.keys(map).join('|') + ')\\b', 'g'), name => map[name]);
 /** Conserva las líneas del preprocesador. Entre instrucciones GLSL, el delimitador ya separa los tokens. */
 export function bare(source: string) {
-  const short: Record<string, string> = {
-    vNormal:'vn', vColor:'vc', vFace:'vf', vMeta:'vm', vLay:'va', vZone:'vz', vMember:'vi',
-    aPos:'ap', aNormal:'an', aUV:'au', aCenter:'ac', aColor:'ak', aMeta:'am',
-    outColor:'o', zoneOf:'zf', rand:'rn', selected:'sl', hovered:'hv', shade:'sd',
-    gloss:'gs', layer:'ly', spec:'sp', lamp:'lp', calm:'cm', mono:'mn', edge:'eg',
-    flow:'fw', ratio:'rt', brick:'br', rivet:'rv', rust:'ru', tile:'tl', yarn:'yn', fold:'fd'
-  };
-  source = source.replace(/\b(?:v(?:Normal|Color|Face|Meta|Lay|Zone|Member)|a(?:Pos|Normal|UV|Center|Color|Meta)|outColor|zoneOf|rand|selected|hovered|shade|gloss|layer|spec|lamp|calm|mono|edge|flow|ratio|brick|rivet|rust|tile|yarn|fold)\b/g, name => short[name]);
+  const isV = source.includes('gl_Position') && source.includes('aPos');
+  const isF = source.includes('outColor');
+  const isA = source.includes('#define H(k)');
+  if (isV) source = applyAlias(source, { ...VARYINGS, ...SHADER_UNIFORMS, ...ATTRS, ...V_LOCAL });
+  else if (isF) source = applyAlias(source, { ...VARYINGS, ...SHADER_UNIFORMS, ...F_LOCAL });
+  else if (isA) source = applyAlias(source, A_LOCAL);
+  else source = applyAlias(source, { ...VARYINGS, ...ATTRS });
   const lines = source.split('\n').map(line => line.replace(/\/\/.*$/, '').trim()).filter(Boolean);
-  return lines.map((line, i) => {
+  let out = lines.map((line, i) => {
     const next = lines[i + 1];
     if (!next || (!line.startsWith('#') && !next.startsWith('#') && /[;{}]$/.test(line))) return line;
     return line + '\n';
   }).join('');
+  if (isV) {
+    out = out
+      .replace('precision highp float;', '')
+      .replace(
+        'layout(location=0)in vec3 a0;layout(location=1)in vec3 a1;layout(location=2)in vec2 a2;layout(location=3)in vec3 a3;layout(location=4)in vec3 a4;layout(location=5)in vec3 a5;layout(location=6)in vec3 a6;layout(location=7)in vec3 a7;layout(location=8)in vec3 a8;',
+        'in vec3 a0,a1,a3,a4,a5,a6,a7,a8;in vec2 a2;',
+      )
+      .replace(/texelFetch\(V,ivec2\(int\((.+?)\+\.5\),(\d+)\),0\)/g, 'fs($1,$2)')
+      .replace(/texelFetch\(V,ivec2\((\d+),(\d+)\),0\)/g, 'fs($1.,$2)')
+      .replace(/texelFetch\(W,ivec2\(int\((.+?)\+\.5\),0\),0\)/g, 'ft($1)')
+      .replace(/texelFetch\(W,ivec2\((\d+),0\),0\)/g, 'ft($1.)')
+      .replace(/texelFetch\(W,ivec2\(([^,]+),0\),0\)/g, 'ft(float($1))')
+      .replace('void main(){', 'vec4 fs(float x,int y){return texelFetch(V,ivec2(int(x+.5),y),0);}vec4 ft(float x){return texelFetch(W,ivec2(int(x+.5),0),0);}void main(){');
+  } else if (isF) {
+    out = out
+      .replace(/texelFetch\(V,ivec2\(int\((.+?)\+\.5\),(\d+)\),0\)/g, 'fs($1,$2)')
+      .replace(/texelFetch\(V,ivec2\((\d+),(\d+)\),0\)/g, 'fs($1.,$2)')
+      .replace('void main(){', 'vec4 fs(float x,int y){return texelFetch(V,ivec2(int(x+.5),y),0);}void main(){');
+  } else if (isA) {
+    out = out
+      .replace('n(mod(floor(u*vec2(4.,3.)),vec2(16.,12.)))', 'H(vec2(4.,3.))')
+      .replace('n(mod(floor(u*vec2(3.,2.)),vec2(12.,8.)))', 'H(vec2(3.,2.))')
+      .replace(/\bsmoothstep\b/g, 'S')
+      .replace('#define H(', '#define S smoothstep\n#define H(');
+  }
+  return out;
 }
 /* Todos los shaders de la máquina, como viajan, para su cota. */
 export const MACHINE_SHADERS = [MACHINE_VERTEX, MACHINE_FRAGMENT, MACHINE_ATLAS, MACHINE_POST].map(bare);

@@ -1,15 +1,14 @@
-import { circuitParams, methodParams, legacyAnchor, versionId, versionFile, eventId } from '../../domain/console-address.mjs';
+import { circuitParams, methodParams, legacyAnchor, versionId, versionFile, resolveConsoleParams } from '../../domain/console-address.mjs';
 // Controladores comunes sobre Circuito y Git (en el Visor) y la Terminal unificada en el módulo Terminal · Lector.
 import { readSession } from "./reader-clock.js";
-import { terminalGroup as group } from "./terminal-document.js";
 import { el } from "./mode-dom.js";
 import { compactConsole } from "./layout";
 import { on as onCodex, title as nodeTitle, entryText, nodeByHref, entryState, nodeText, relationText, eventText, isAll, methodOpen, openMethod } from "./codex.js";
-import { arrive, once, retrying } from "./net.js";
-import { openingNode } from "../../domain/console-entry.mjs";
+import { arrive, once, retrying, settled } from "./net.js";
 import { METHOD_TRANCHES } from "../../domain/method-tranches";
 import { opening } from "./opens-with.js";
 import { filterChips } from "./filter-chips.js";
+import { loadTermDoc, terminalGroup as group } from "./terminal-doc.js";
 export function createModes({ select, onMode, onReading, onHistory, onAddress, onMissing, versionAudio, fileAudio }) {
   const host = document.querySelector("#navigator-mode-view"),
     readerRoot = document.querySelector("#sp-reader"),
@@ -59,7 +58,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
     termShell.dataset.explorer = open ? "open" : "closed";
     treeToggle.setAttribute("aria-expanded", String(open));
     treeToggle.setAttribute("aria-label", open ? "Ocultar el índice de directorios y archivos" : "Mostrar el índice de directorios y archivos");
-    if (open) void ensureTerminal();
+    if (open) void ensureTerminal().catch(() => {});
   }
   async function ensureTerminal(preloadFile = null) {
     if (term) return term;
@@ -68,6 +67,9 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
       if (status && !status.textContent) status.textContent = messages.loadingView + "Terminal…";
       termPromise = Promise.all([terminal(), arrive(() => import("./terminal-view.js")).then(m => m.makeTerminalView)])
         .then(([data, makeView]) => {
+          settled("Terminal");
+          output.querySelectorAll("[data-term-retry]").forEach((n) => n.remove());
+          if (!output.childElementCount && !waiting.length) output.hidden = output.parentElement.hidden = true;
           const candidate = preloadFile || requestedFile;
           if (candidate) {
             const entry = data.index.files.get(candidate);
@@ -75,6 +77,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
           }
           term = makeTerminal(data, makeView);
           term.apply();
+          showFilters();
           openRequested();
           if (waiting.length) void drain(term);
           return term;
@@ -82,11 +85,42 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
         .catch(error => {
           termPromise = null;
           console.error(error);
+          const action = retrying("Terminal", () => void ensureTerminal(preloadFile).catch(() => {}));
+          const runRetry = () => {
+            if (!action.reload) {
+              document.getElementById("mc-retry")?.querySelector('[data-missing="Terminal"]')?.remove();
+              output.querySelectorAll("[data-term-retry]").forEach((n) => n.remove());
+            }
+            void action.run();
+          };
           if (status) {
             status.replaceChildren(el("span", messages.viewFailed + " "));
-            const retry = el("button", messages.retry, "mc-key");
-            retry.onclick = retrying("Terminal", () => void ensureTerminal(preloadFile).catch(() => {})).run;
+            const retry = el("button", action.reload ? "Recargar" : messages.retry, "mc-key");
+            retry.type = "button";
+            retry.onclick = runRetry;
             status.append(retry);
+          }
+          if (explorer.hidden) {
+            const retryHost = document.getElementById("mc-retry");
+            if (retryHost) {
+              const old = retryHost.querySelector('[data-missing="Terminal"]');
+              const btn = old ?? el("button", "", "mc-key");
+              btn.type = "button";
+              btn.dataset.missing = "Terminal";
+              btn.textContent = (action.reload ? "Recargar · " : "Reintentar · ") + "Terminal";
+              btn.onclick = runRetry;
+              if (!old) retryHost.append(btn);
+            }
+            output.querySelectorAll("[data-term-retry]").forEach((n) => n.remove());
+            const note = el("p", messages.viewFailed + " ");
+            note.dataset.termRetry = "";
+            note.setAttribute("role", "alert");
+            const retryOut = el("button", action.reload ? "Recargar" : messages.retry, "mc-key");
+            retryOut.type = "button";
+            retryOut.onclick = runRetry;
+            note.append(retryOut);
+            output.append(note);
+            output.hidden = output.parentElement.hidden = false;
           }
           throw error;
         });
@@ -102,7 +136,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
       treeToggle.focus({ preventScroll: true });
     }
   });
-  const bootTerm = (fn) => { if (!term) void ensureTerminal().then(fn); };
+  const bootTerm = (fn) => { if (!term) void ensureTerminal().then(fn, () => {}); };
   // Lo que se escribe antes de que lleguen los datos espera su turno y corre en orden, una línea tras otra
   const waiting = [], output = termShell.querySelector(".nav-terminal-out");
   let draining = false;
@@ -249,9 +283,13 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
     dock();
     host.textContent = messages.loadingView + labels[next] + "…";
     try {
-      const [data, makeView] = await Promise.all([get(), views[next]()]);
+      const [data, makeView, gitData] = await Promise.all([
+        get(),
+        views[next](),
+        next === "git" ? load("navigator-git") : Promise.resolve(null),
+      ]);
       if (token !== epoch) return;
-      state = makeDiagram(data, makeView);
+      state = makeDiagram(gitData ? { ...data, git: gitData } : data, makeView);
       states.set(next, state);
       host.replaceChildren(state.root);
       dock(state);
@@ -315,6 +353,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
         const raw = key ? (data.groups.find(g => g.key === key)?.label ?? key) : "Terminal";
         activeDirectoryTitle = raw[0].toUpperCase() + raw.slice(1);
         title();
+        showFilters();
       },
       open: openEntry,
       locked(e, push, play) {
@@ -356,7 +395,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
       try {
         const reader = document.querySelector(".sp-reading").dataset;
         if (reader.file !== e.href || reader.decoded !== "2") onReading({ ...e, pending: true, title: messages.loadingFile });
-        const data = await group(e.group);
+        const [data] = await Promise.all([group(e.group), loadTermDoc()]);
         if (token !== readEpoch) return;
         if (!granted && !entryText(e)) return;
         const entry = data.get(e.anchor);
@@ -374,6 +413,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
             meta: [],
             sections: [],
             links: [],
+            retry: () => void openEntry(e, false, granted, play),
           });
       }
     }
@@ -389,7 +429,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
     }),
   );
   document.addEventListener("click", (e) => {
-    const a = e.target.closest?.(".sp-reading a,.mc-dropdown a:not([data-nav-mode]),#error a");
+    const a = e.target.closest?.(".sp-reading a,#mc-explain a,#mc-keymap a,#error a");
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; }
     if (a.dataset.crossMode || a.dataset.compare) { e.preventDefault(); activate(a.dataset.crossMode || 'git'); return; }
@@ -404,7 +444,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
     const path = url.pathname.replace(/\/?$/, "/");
     if (path === "/arquitectura/" || path === "/circuito/") circuitParams(new URLSearchParams(q), legacyAnchor(url), q);
     else if (path === "/metodo/" || path === "/acerca/") {
-      methodParams(legacyAnchor(url), q);
+      methodParams(legacyAnchor(url), q, path === "/metodo/");
       if (mode !== "circuit") q.set("mode", mode);
       else q.delete("mode");
     } else if (path.startsWith("/terminal/")) {
@@ -418,6 +458,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
     if (q.has("file") && !q.has("node") && !q.has("event") && !q.has("relation") && selected.id) q.set(selected.kind, selected.id);
     if (a.dataset.doc || q.has("aislar") || q.has("decodificado")) return; // El arranque de la bahía lee su dirección completa.
     e.preventDefault();
+    a.closest("dialog")?.close();
     restore(q, true);
   });
   let repaint = 0;
@@ -467,8 +508,9 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
   }
   const chips = filterChips(messages.filters);
   function showFilters() {
-    const reading = scope.nodes ? [{ name: scope.group ? messages.group : scope.name, clear: releaseScope }] : [];
-    chips(reading, mode === "machine" ? [] : [...reading, ...(states.get(mode)?.filters?.() ?? [])]);
+    const base = scope.nodes ? [{ name: scope.group ? messages.group : scope.name, clear: releaseScope }] : [];
+    const reading = [...base, ...(term?.filters?.() ?? [])];
+    chips(reading, mode === "machine" ? [] : [...base, ...(states.get(mode)?.filters?.() ?? [])]);
   }
   const routeInfo = document.querySelector("#nav-route-info");
   const context = routeInfo.querySelector("input"), layerCount = document.querySelector("#nav-layer-count");
@@ -546,7 +588,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
     const active = () => current() && token === filterEpoch;
     markLayer(appliedLayer);
     try {
-      const [data, { routeFinder }] = await Promise.all([get(), import("./terminal-route.js")]);
+      const [data, { routeFinder }] = await Promise.all([get(), arrive(() => import("./terminal-route.js"))]);
       if (!active()) return;
       findRoute ??= routeFinder(data.circuit);
     } catch (error) {
@@ -564,24 +606,25 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
     try {
       const index = (await terminal()).index.files.get(href);
       if (!index || token !== readEpoch || !entryText(index)) return;
-      const entry = (await group(index.group)).get(index.anchor);
+      const [data] = await Promise.all([group(index.group), loadTermDoc()]);
+      const entry = data.get(index.anchor);
       if (entry && token === readEpoch && entryText(index)) onReading(entry);
     } catch {
-      if (token === readEpoch) onReading({ title: messages.unavailable, body: messages.readFailed, href });
+      if (token === readEpoch) onReading({
+        title: messages.unavailable, body: messages.readFailed, href,
+        retry: () => void readFile(href),
+      });
     }
   }
   function restore(q, push = false) {
-    const rawMode = q.get("mode");
+    const resolved = resolveConsoleParams(q);
+    const rawMode = resolved.mode;
     const wantTerminal = rawMode === "terminal";
     const badMode = rawMode && !wantTerminal && !Object.hasOwn(labels, rawMode);
     if (q.get("metodo") === "completo") openMethod();
     const fallbackMachine = wantTerminal && mode === "machine" && document.querySelector(".sp-scene")?.dataset.ready === "fallback";
     const nextMode = wantTerminal ? (fallbackMachine ? "circuit" : mode) : (rawMode ?? defaultMode(q));
-    const kind = q.has("relation") ? "relation" : q.has("event") ? "event" : "node";
-    const asked = q.get(kind);
-    const id = (kind === "event" ? eventId(asked) : asked) ?? (kind === "node" ? q.get("nodo") : null) ?? [...document.querySelectorAll("[data-world-link]")].find(a => a.dataset.worldLink === (q.get("mundo") === "medallo-city" ? "medellinnovation" : q.get("mundo")))?.dataset.nodeId;
-    const rawFile = q.get("file");
-    const file = versionFile(rawFile);
+    const { kind, rawId: asked, id, rawFile, file } = resolved;
     if (!file || (id ?? null) !== selected.id) choose(kind, id ?? null, false, !file);
     requestedFile = file;
     followFile = push;
@@ -599,9 +642,9 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
       void ensureTerminal(file).then(t => {
         openRequested();
         if (wantTerminal && !file && document.activeElement === document.body) t.focusPrompt?.();
-      });
+      }, () => {});
     }
-    if (badMode || !push && (id === 'b06' || asked && id !== asked || rawFile !== file)) address(false);
+    if (badMode || !push && (asked === 'b06' || (asked && id !== asked) || rawFile !== file)) address(false);
     // elegido dentro de la consola, el artículo entero se abre para leerlo de corrido; en el arranque lo abre la carcasa
     if (push && file === "/terminal/metodo/" && q.has("metodo")) document.dispatchEvent(new CustomEvent("mcs-method"));
     if (badMode) onMissing("mode", rawMode);
@@ -612,7 +655,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
     markLayer(appliedLayer);
     const q = new URLSearchParams(location.search);
     // Volver al primer paso repone la portada con su invitación, y no Inicio
-    const cover = e.state?.cover && openingNode(q);
+    const cover = e.state?.cover && resolveConsoleParams(q).opening;
     if (cover) q.set("node", cover);
     restore(q);
     onHistory(q);
@@ -624,7 +667,7 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
     if (isDir) setExplorer(true);
     document.dispatchEvent(new CustomEvent("mcs-terminal-focus", { detail: { file: requestedFile } }));
     address(push);
-    void ensureTerminal(requestedFile).then(() => openRequested());
+    void ensureTerminal(requestedFile).then(() => openRequested(), () => {});
   }
   return {
     activate, choose, restore, navigateFile, readFile, setExplorer, ensureTerminal,
@@ -651,9 +694,9 @@ export function createModes({ select, onMode, onReading, onHistory, onAddress, o
       if (mode !== "circuit" || !states.has("circuit")) await activate("circuit");
       if (mode === "circuit") states.get("circuit")?.place(part);
     },
-    openFile: (href) => term ? term.openFile(href) : ensureTerminal(href).then(t => t.openFile(href)),
-    directory: (dir) => term ? term.directory(dir) : ensureTerminal().then(t => t.directory(dir)),
-    locateTerminal: () => term ? term.locate(selected) : ensureTerminal().then(t => t.locate(selected)),
+    openFile: (href) => term ? term.openFile(href) : ensureTerminal(href).then(t => t.openFile(href)).catch(() => false),
+    directory: (dir) => term ? term.directory(dir) : ensureTerminal().then(t => t.directory(dir)).catch(() => {}),
+    locateTerminal: () => term ? term.locate(selected) : ensureTerminal().then(t => t.locate(selected)).catch(() => {}),
     control(id) {
       if (id === "locate" && term?.file && readerRoot.querySelector(".sp-reading")?.dataset.file === term.file) {
         term.locate(selected);
